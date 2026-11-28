@@ -1095,7 +1095,7 @@
   if (!order) return;
 
   const cleanId = String(order.id || "XXXX").replace(/^#/, "");
-  const serviceType = String(order.serviceType || "").trim();
+  const rawType = String(order.serviceType || "").trim().toLowerCase();
   const clientName = String(order.clientName || "Cliente").trim();
   const clientPhone = String(order.clientPhone || "No indicado").trim();
   const origin = String(order.origin || "No indicado").trim();
@@ -1111,19 +1111,21 @@
     order.recipientPhone || order.thirdPartyPhone || clientPhone
   ).trim();
 
-  const isParcel = serviceType.toLowerCase() === "encomiendas" || Boolean(senderInfo || parcelContent);
+  const isEncomienda = rawType.includes("encomienda") || Boolean(senderInfo || parcelContent);
+  const isDelivery = !isEncomienda && rawType.includes("delivery");
 
   const lines = [
     "¡Hola, Conductor Barry Rides! 👋",
     `Te escribe el equipo de ${clientName}.`,
     "",
-    `Id  #${cleanId}`,
-    `Cliente principal: ${clientName} (${clientPhone})`,
-    ""
+    `Id  #${cleanId}`
   ];
 
-  if (isParcel) {
+  if (isEncomienda) {
     lines.push(
+      "Servicio: Encomiendas",
+      `Cliente principal: ${clientName} (${clientPhone})`,
+      "",
       `Retiro: ${origin}`,
       `Quien entrega: ${senderInfo || `${clientName} (${clientPhone})`}`,
       ...(parcelContent ? [`Paquete: ${parcelContent}`] : []),
@@ -1132,14 +1134,23 @@
       `WhatsApp quien recibe: ${recipientPhone}`,
       `Entrega: ${destination}`
     );
-  } else {
+  } else if (isDelivery) {
     lines.push(
+      "",
       `Retiro: ${origin}`,
       `Teléfono de la tienda: ${clientPhone}`,
       "",
       `Cliente: ${recipientName}`,
       `WhatsApp del cliente: ${recipientPhone}`,
       `Entrega: ${destination}`
+    );
+  } else {
+    lines.push(
+      "",
+      `Cliente: ${clientName}`,
+      `WhatsApp del cliente: ${clientPhone}`,
+      `Búsqueda / Retiro: ${origin}`,
+      `Destino: ${destination}`
     );
   }
 
@@ -1152,7 +1163,6 @@
 
   copyTextToClipboard(lines.join("\n"), "Pedido Copiado", "Ficha del pedido lista para WhatsApp.");
 }
-
         function openDirectoryModal() {
             renderDirectoryLists();
             document.getElementById('directoryModal').classList.remove('hidden');
