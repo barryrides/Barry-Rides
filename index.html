@@ -1085,31 +1085,57 @@
         }
 
         function copyOrderWhatsApp(orderId) {
-            const order = orders.find(o => o.id === orderId);
-            if (!order) return;
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
 
-            const driverPay = (order.netAmount * 0.80).toFixed(2);
-            let text = "🛵 *BARRY RIDES - NUEVO SERVICIO* 🛵\n" +
-                       "🆔 ID: " + order.id + "\n" +
-                       "👤 Cliente: " + order.clientName + (order.clientPhone ? " (" + order.clientPhone + ")" : "") + "\n" +
-                       "📍 Origen: " + order.origin + "\n" +
-                       "🏁 Dirección (Destino): " + order.destination + "\n" +
-                       "💵 Ganancia: $" + driverPay + "\n";
-            
-            if (order.notes) {
-                text += "📝 Notas: " + order.notes + "\n";
-            }
-            if (order.driverName) {
-                text += "🚗 Conductor: " + order.driverName + " (" + order.driverPhone + ")\n";
-                text += "📊 Estado: " + order.status + "\n";
-            } else {
-                text += "📊 Estado: DISPONIBLE\n";
-            }
-            text += "\nNos encargamos de tu movilidad ✅️";
+  const cleanId = String(order.id || "XXXX").replace(/^#/, "");
+  const clientName = String(order.clientName || "Cliente").trim();
+  const clientPhone = String(order.clientPhone || "No indicado").trim();
+  const origin = String(order.origin || "No indicado").trim();
+  const destination = String(order.destination || "No indicado").trim();
+  const driverPay = ((Number(parseFloat(order.netAmount)) || 0) * 0.80).toFixed(2);
 
-            copyTextToClipboard(text, "Pedido Copiado", "Ficha del pedido lista para WhatsApp.");
-        }
+  // Busca datos de tercero/destinatario en propiedades directas o en notas si el pedido viene del portal
+  let recipientName = String(order.recipientName || order.thirdPartyName || "").trim();
+  let recipientPhone = String(order.recipientPhone || order.thirdPartyPhone || "").trim();
 
+  if (!recipientName && order.notes) {
+    const recMatch = String(order.notes).match(/Recibe:\s*([^|(\n]+)/i);
+    if (recMatch && recMatch[1]) {
+      recipientName = recMatch[1].trim();
+    }
+  }
+
+  if (!recipientPhone && order.notes) {
+    const phoneMatch = String(order.notes).match(/Recibe:\s*[^|(\n]+\(([^)\n]+)\)/i);
+    if (phoneMatch && phoneMatch[1]) {
+      recipientPhone = phoneMatch[1].trim();
+    }
+  }
+
+  if (!recipientName) recipientName = clientName;
+  if (!recipientPhone) recipientPhone = clientPhone;
+
+  const text = [
+    "¡Hola, Conductor Barry Rides! 👋",
+    `Te escribe el equipo de ${clientName}.`,
+    "",
+    `Id  #${cleanId}`,
+    "",
+    `Retiro: ${origin}`,
+    `Teléfono de la tienda: ${clientPhone}`,
+    "",
+    `Cliente: ${recipientName}`,
+    `WhatsApp del cliente: ${recipientPhone}`,
+    `Entrega: ${destination}`,
+    "",
+    `Ganancia : $ ${driverPay}.`,
+    "",
+    "Confirma tu disponibilidad y coordina la entrega con el cliente. ¡Gracias!"
+  ].join("\n");
+
+  copyTextToClipboard(text, "Pedido Copiado", "Ficha del pedido lista para WhatsApp.");
+}
         function openDirectoryModal() {
             renderDirectoryLists();
             document.getElementById('directoryModal').classList.remove('hidden');
