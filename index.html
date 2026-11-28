@@ -1095,7 +1095,8 @@
   if (!order) return;
 
   const cleanId = String(order.id || "XXXX").replace(/^#/, "");
-  const rawType = String(order.serviceType || "").trim().toLowerCase();
+  const rawType = String(order.serviceType || "").trim();
+  const lowerType = rawType.toLowerCase();
   const clientName = String(order.clientName || "Cliente").trim();
   const clientPhone = String(order.clientPhone || "No indicado").trim();
   const origin = String(order.origin || "No indicado").trim();
@@ -1111,19 +1112,34 @@
     order.recipientPhone || order.thirdPartyPhone || clientPhone
   ).trim();
 
-  const isEncomienda = rawType.includes("encomienda") || Boolean(senderInfo || parcelContent);
-  const isDelivery = !isEncomienda && rawType.includes("delivery");
+  const isEncomienda = lowerType.includes("encomienda") || Boolean(senderInfo || parcelContent);
+  const isDelivery = !isEncomienda && lowerType.includes("delivery");
+
+  const serviceLabel = isEncomienda
+    ? "Encomiendas"
+    : isDelivery
+      ? "Delivery"
+      : (rawType || "Traslado");
 
   const lines = [
-    "¡Hola, Conductor Barry Rides! 👋",
-    `Te escribe el equipo de ${clientName}.`,
-    "",
-    `Id  #${cleanId}`
+    "¡Hola, Conductor Barry Rides! 👋"
   ];
 
-  if (isEncomienda) {
+  if (!isEncomienda && !isDelivery) {
     lines.push(
-      "Servicio: Encomiendas",
+      "",
+      `Id #${cleanId} - ${serviceLabel}`,
+      "",
+      `Cliente: ${clientName}`,
+      `WhatsApp del cliente: ${clientPhone}`,
+      `Búsqueda / Retiro: ${origin}`,
+      `Destino: ${destination}`
+    );
+  } else if (isEncomienda) {
+    lines.push(
+      `Te escribe el equipo de ${clientName}.`,
+      "",
+      `Id #${cleanId} - ${serviceLabel}`,
       `Cliente principal: ${clientName} (${clientPhone})`,
       "",
       `Retiro: ${origin}`,
@@ -1134,8 +1150,11 @@
       `WhatsApp quien recibe: ${recipientPhone}`,
       `Entrega: ${destination}`
     );
-  } else if (isDelivery) {
+  } else {
     lines.push(
+      `Te escribe el equipo de ${clientName}.`,
+      "",
+      `Id #${cleanId} - ${serviceLabel}`,
       "",
       `Retiro: ${origin}`,
       `Teléfono de la tienda: ${clientPhone}`,
@@ -1143,14 +1162,6 @@
       `Cliente: ${recipientName}`,
       `WhatsApp del cliente: ${recipientPhone}`,
       `Entrega: ${destination}`
-    );
-  } else {
-    lines.push(
-      "",
-      `Cliente: ${clientName}`,
-      `WhatsApp del cliente: ${clientPhone}`,
-      `Búsqueda / Retiro: ${origin}`,
-      `Destino: ${destination}`
     );
   }
 
