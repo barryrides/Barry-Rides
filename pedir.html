@@ -690,38 +690,52 @@
         ? document.getElementById("cReference").value.trim()
         : "N/A";
 
-      let extraSummary = "";
-      if (serviceType === "Delivery") {
-        const recName = document.getElementById("delReceiverName").value.trim();
-        const recPhone = document.getElementById("delReceiverPhone").value.trim();
-        extraSummary = ` | Recibe: ${recName} (${recPhone})`;
-      } else if (serviceType === "Encomiendas") {
-        const senName = document.getElementById("parSenderName").value.trim();
-        const senPhone = document.getElementById("parSenderPhone").value.trim();
-        const itemDesc = document.getElementById("parItemDesc").value.trim();
-        const recName = document.getElementById("parReceiverName").value.trim();
-        const recPhone = document.getElementById("parReceiverPhone").value.trim();
-        extraSummary = ` | Entrega: ${senName} (${senPhone}) | Envía: ${itemDesc} | Recibe: ${recName} (${recPhone}) | Declara legalidad VE`;
-      }
+      let recName = "";
+let recPhone = "";
+let senInfo = "";
+let parContent = "";
+let extraSummary = "";
 
-      const idDocVal = document.getElementById("cIdDoc").value.trim();
-      const orderId = "BR-" + Date.now().toString().slice(-6);
-      const order = {
-        id: orderId,
-        createdAt: new Date().toISOString(),
-        clientName: document.getElementById("cName").value.trim(),
-        clientPhone: document.getElementById("cPhone").value.trim(),
-        serviceType: serviceType,
-        origin: document.getElementById("cOrigin").value.trim(),
-        destination: document.getElementById("cDestination").value.trim(),
-        netAmount: 0,
-        paymentType: paymentType,
-        paymentReference: paymentReference,
-        status: "Disponible",
-        driverName: "",
-        driverPhone: "",
-        notes: `ID/RIF: ${idDocVal} | Pago: ${paymentType} | Ref: ${paymentReference}${extraSummary}`
-      };
+if (serviceType === "Delivery") {
+  recName = document.getElementById("delReceiverName").value.trim();
+  recPhone = document.getElementById("delReceiverPhone").value.trim();
+  extraSummary = ` | Recibe: ${recName} (${recPhone})`;
+} else if (serviceType === "Encomiendas") {
+  const senName = document.getElementById("parSenderName").value.trim();
+  const senPhone = document.getElementById("parSenderPhone").value.trim();
+  const itemDesc = document.getElementById("parItemDesc").value.trim();
+  recName = document.getElementById("parReceiverName").value.trim();
+  recPhone = document.getElementById("parReceiverPhone").value.trim();
+
+  senInfo = `${senName} (${senPhone})`;
+  parContent = `${itemDesc} | Declara legalidad VE`;
+  extraSummary = ` | Entrega: ${senInfo} | Envía: ${itemDesc} | Recibe: ${recName} (${recPhone}) | Declara legalidad VE`;
+}
+
+const idDocVal = document.getElementById("cIdDoc").value.trim();
+const orderId = "BR-" + Date.now().toString().slice(-6);
+
+const order = {
+  id: orderId,
+  createdAt: new Date().toISOString(),
+  clientName: document.getElementById("cName").value.trim(),
+  clientPhone: document.getElementById("cPhone").value.trim(),
+  serviceType: serviceType,
+  origin: document.getElementById("cOrigin").value.trim(),
+  destination: document.getElementById("cDestination").value.trim(),
+  netAmount: 0,
+  paymentType: paymentType,
+  paymentReference: paymentReference,
+  status: "Disponible",
+  driverName: "",
+  driverPhone: "",
+  idDocument: idDocVal,
+  recipientName: recName,
+  recipientPhone: recPhone,
+  senderInfo: senInfo,
+  parcelContent: parContent,
+  notes: `ID/RIF: ${idDocVal} | Pago: ${paymentType} | Ref: ${paymentReference}${extraSummary}`
+};
 
       try {
         await fetch(CLOUD_URL, {
