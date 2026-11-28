@@ -1095,26 +1095,13 @@
   const destination = String(order.destination || "No indicado").trim();
   const driverPay = ((Number(parseFloat(order.netAmount)) || 0) * 0.80).toFixed(2);
 
-  // Busca datos de tercero/destinatario en propiedades directas o en notas si el pedido viene del portal
-  let recipientName = String(order.recipientName || order.thirdPartyName || "").trim();
-  let recipientPhone = String(order.recipientPhone || order.thirdPartyPhone || "").trim();
-
-  if (!recipientName && order.notes) {
-    const recMatch = String(order.notes).match(/Recibe:\s*([^|(\n]+)/i);
-    if (recMatch && recMatch[1]) {
-      recipientName = recMatch[1].trim();
-    }
-  }
-
-  if (!recipientPhone && order.notes) {
-    const phoneMatch = String(order.notes).match(/Recibe:\s*[^|(\n]+\(([^)\n]+)\)/i);
-    if (phoneMatch && phoneMatch[1]) {
-      recipientPhone = phoneMatch[1].trim();
-    }
-  }
-
-  if (!recipientName) recipientName = clientName;
-  if (!recipientPhone) recipientPhone = clientPhone;
+  // Prioriza los datos del tercero/receptor que vienen de las columnas Q y R
+  const recipientName = String(
+    order.recipientName || order.thirdPartyName || clientName
+  ).trim();
+  const recipientPhone = String(
+    order.recipientPhone || order.thirdPartyPhone || clientPhone
+  ).trim();
 
   const text = [
     "¡Hola, Conductor Barry Rides! 👋",
