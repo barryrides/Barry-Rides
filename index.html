@@ -1095,13 +1095,15 @@
   if (!order) return;
 
   const cleanId = String(order.id || "XXXX").replace(/^#/, "");
+  const serviceType = String(order.serviceType || "").trim();
   const clientName = String(order.clientName || "Cliente").trim();
   const clientPhone = String(order.clientPhone || "No indicado").trim();
   const origin = String(order.origin || "No indicado").trim();
   const destination = String(order.destination || "No indicado").trim();
   const driverPay = ((Number(parseFloat(order.netAmount)) || 0) * 0.80).toFixed(2);
 
-  // Prioriza los datos del tercero/receptor que vienen de las columnas Q y R
+  const senderInfo = String(order.senderInfo || "").trim();
+  const parcelContent = String(order.parcelContent || "").trim();
   const recipientName = String(
     order.recipientName || order.thirdPartyName || clientName
   ).trim();
@@ -1109,23 +1111,47 @@
     order.recipientPhone || order.thirdPartyPhone || clientPhone
   ).trim();
 
-  const text = [
+  const isParcel = serviceType.toLowerCase() === "encomiendas" || Boolean(senderInfo || parcelContent);
+
+  const lines = [
     "¡Hola, Conductor Barry Rides! 👋",
     `Te escribe el equipo de ${clientName}.`,
     "",
     `Id  #${cleanId}`,
-    "",
-    `Retiro: ${origin}`,
-    `Teléfono de la tienda: ${clientPhone}`,
-    "",
-    `Cliente: ${recipientName}`,
-    `WhatsApp del cliente: ${recipientPhone}`,
-    `Entrega: ${destination}`,
+    `Cliente principal: ${clientName} (${clientPhone})`,
+    ""
+  ];
+
+  if (isParcel) {
+    lines.push(
+      `Retiro: ${origin}`,
+      `Quien entrega: ${senderInfo || `${clientName} (${clientPhone})`}`,
+      ...(parcelContent ? [`Paquete: ${parcelContent}`] : []),
+      "",
+      `Quien recibe: ${recipientName}`,
+      `WhatsApp quien recibe: ${recipientPhone}`,
+      `Entrega: ${destination}`
+    );
+  } else {
+    lines.push(
+      `Retiro: ${origin}`,
+      `Teléfono de la tienda: ${clientPhone}`,
+      "",
+      `Cliente: ${recipientName}`,
+      `WhatsApp del cliente: ${recipientPhone}`,
+      `Entrega: ${destination}`
+    );
+  }
+
+  lines.push(
     "",
     `Ganancia : $ ${driverPay}.`,
     "",
     "Confirma tu disponibilidad y coordina la entrega con el cliente. ¡Gracias!"
-  ].join("\n");
+  );
+
+  copyTextToClipboard(lines.join("\n"), "Pedido Copiado", "Ficha del pedido lista para WhatsApp.");
+}
 
   copyTextToClipboard(text, "Pedido Copiado", "Ficha del pedido lista para WhatsApp.");
 }
