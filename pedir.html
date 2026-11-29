@@ -388,6 +388,8 @@
     const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
     const STORAGE_KEY = "barry_rides_client_session";
     let currentClient = null;
+    let clientSyncInterval = null;
+    let isRefreshingClientOrders = false;
 
     window.addEventListener("DOMContentLoaded", () => {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -403,6 +405,27 @@
       }
       handleServiceTypeChange();
       handlePaymentChange();
+    });
+
+    function startClientAutoSync() {
+      stopClientAutoSync();
+      clientSyncInterval = setInterval(() => {
+        if (!currentClient || document.hidden) return;
+        refreshClientOrders(true);
+      }, 12000);
+    }
+
+    function stopClientAutoSync() {
+      if (clientSyncInterval) {
+        clearInterval(clientSyncInterval);
+        clientSyncInterval = null;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && currentClient) {
+        refreshClientOrders(true);
+      }
     });
 
     function openTermsModal() {
@@ -455,7 +478,7 @@
         navHistory.className = "py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white transition cursor-pointer";
         navOrder.className = "py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer";
       }
-      refreshClientOrders();
+      refreshClientOrders(false);
     }
 
     function showAuthError(msg) {
@@ -472,10 +495,12 @@
       document.getElementById("cName").value = client.name;
       document.getElementById("cPhone").value = client.phone;
       document.getElementById("cIdDoc").value = client.idDocument || "No registrado";
-      refreshClientOrders();
+      refreshClientOrders(false);
+      startClientAutoSync();
     }
 
     function logoutClient() {
+      stopClientAutoSync();
       localStorage.removeItem(STORAGE_KEY);
       currentClient = null;
       document.getElementById("portalSection").classList.add("hidden");
@@ -524,9 +549,9 @@
 
       if (paymentType === "Pago Móvil") {
         refInput.readOnly = false;
-        refInput.required = true;
+        refInput.required = false;
         refInput.value = "";
-        refInput.placeholder = "N° de referencia *";
+        refInput.placeholder = "Opcional (se paga al asignar tarifa)";
         refInput.className = "w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500";
       } else {
         refInput.readOnly = true;
@@ -538,24 +563,61 @@
     }
 
     function renderOrderCard(order, isCompleted) {
+      const statusText = String(order.status || "Disponible").trim();
+      const amount = parseFloat(order.netAmount) || 0;
+      const driverName = String(order.driverName || "").trim();
+      const driverPhone = String(order.driverPhone || "").trim();
+
       const badgeColor = isCompleted
         ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-        : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+        : (driverName || amount > 0)
+          ? "bg-blue-500/15 text-blue-300 border-blue-500/30"
+          : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+
+      const priceDisplay = amount > 0
+        ? `<span class="font-bold text-emerald-400">$${amount.toFixed(2)}</span>`
+        : `<span class="text-amber-300/90 italic">Esperando tarifa...</span>`;
+
+      const driverDisplay = driverName
+        ? `<span class="font-bold text-white">${driverName}${driverPhone ? ` · ${driverPhone}` : ""}</span>`
+        : `<span class="text-slate-400 italic">Por asignar</span>`;
+
+      const hasAssignment = amount > 0 || Boolean(driverName);
+      const assignmentBox = `
+        <div class="mt-2 rounded-xl border ${hasAssignment ? "border-blue-500/30 bg-blue-950/25" : "border-slate-800/80 bg-slate-900/50"} p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div>
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400">Tarifa del Servicio</span>
+            ${priceDisplay}
+          </div>
+          <div>
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400">Conductor Asignado</span>
+            ${driverDisplay}
+          </div>
+        </div>
+      `;
+
+      const paymentNote = (order.paymentType === "Pago Móvil" && amount > 0 && (!order.paymentReference || order.paymentReference === "Por asignar / Pendiente"))
+        ? `<p class="text-[11px] text-amber-300 font-medium">Tarifa asignada: ya puedes realizar el Pago Móvil por $${amount.toFixed(2)}.</p>`
+        : "";
 
       return `
         <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-white">${order.id} · ${order.serviceType}</span>
-            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeColor}">${order.status || "Disponible"}</span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeColor}">${statusText}</span>
           </div>
           <p class="text-xs text-slate-300"><strong>Origen:</strong> ${order.origin} → <strong>Destino:</strong> ${order.destination}</p>
+          ${assignmentBox}
+          ${paymentNote}
           <p class="text-[11px] text-slate-400">Pago: ${order.paymentType} (Ref: ${order.paymentReference || "N/A"})${order.createdAt ? " · " + order.createdAt : ""}</p>
         </div>
       `;
     }
 
-    async function refreshClientOrders() {
-      if (!currentClient) return;
+    async function refreshClientOrders(isSilent = false) {
+      if (!currentClient || isRefreshingClientOrders) return;
+      isRefreshingClientOrders = true;
+
       const activeContainer = document.getElementById("activeOrdersList");
       const completedContainer = document.getElementById("completedOrdersList");
       const badgeCount = document.getElementById("completedCountBadge");
@@ -592,7 +654,11 @@
           completedContainer.innerHTML = completedOrders.map(o => renderOrderCard(o, true)).join("");
         }
       } catch (err) {
-        activeContainer.innerHTML = `<p class="text-xs text-red-400">No se pudieron cargar tus solicitudes.</p>`;
+        if (!isSilent) {
+          activeContainer.innerHTML = `<p class="text-xs text-red-400">No se pudieron cargar tus solicitudes.</p>`;
+        }
+      } finally {
+        isRefreshingClientOrders = false;
       }
     }
 
@@ -686,56 +752,57 @@
 
       const serviceType = document.getElementById("cType").value;
       const paymentType = document.getElementById("cPayment").value;
+      const rawRef = document.getElementById("cReference").value.trim();
       const paymentReference = paymentType === "Pago Móvil"
-        ? document.getElementById("cReference").value.trim()
+        ? (rawRef || "Por asignar / Pendiente")
         : "N/A";
 
       let recName = "";
-let recPhone = "";
-let senInfo = "";
-let parContent = "";
-let extraSummary = "";
+      let recPhone = "";
+      let senInfo = "";
+      let parContent = "";
+      let extraSummary = "";
 
-if (serviceType === "Delivery") {
-  recName = document.getElementById("delReceiverName").value.trim();
-  recPhone = document.getElementById("delReceiverPhone").value.trim();
-  extraSummary = ` | Recibe: ${recName} (${recPhone})`;
-} else if (serviceType === "Encomiendas") {
-  const senName = document.getElementById("parSenderName").value.trim();
-  const senPhone = document.getElementById("parSenderPhone").value.trim();
-  const itemDesc = document.getElementById("parItemDesc").value.trim();
-  recName = document.getElementById("parReceiverName").value.trim();
-  recPhone = document.getElementById("parReceiverPhone").value.trim();
+      if (serviceType === "Delivery") {
+        recName = document.getElementById("delReceiverName").value.trim();
+        recPhone = document.getElementById("delReceiverPhone").value.trim();
+        extraSummary = ` | Recibe: ${recName} (${recPhone})`;
+      } else if (serviceType === "Encomiendas") {
+        const senName = document.getElementById("parSenderName").value.trim();
+        const senPhone = document.getElementById("parSenderPhone").value.trim();
+        const itemDesc = document.getElementById("parItemDesc").value.trim();
+        recName = document.getElementById("parReceiverName").value.trim();
+        recPhone = document.getElementById("parReceiverPhone").value.trim();
 
-  senInfo = `${senName} (${senPhone})`;
-  parContent = `${itemDesc} | Declara legalidad VE`;
-  extraSummary = ` | Entrega: ${senInfo} | Envía: ${itemDesc} | Recibe: ${recName} (${recPhone}) | Declara legalidad VE`;
-}
+        senInfo = `${senName} (${senPhone})`;
+        parContent = `${itemDesc} | Declara legalidad VE`;
+        extraSummary = ` | Entrega: ${senInfo} | Envía: ${itemDesc} | Recibe: ${recName} (${recPhone}) | Declara legalidad VE`;
+      }
 
-const idDocVal = document.getElementById("cIdDoc").value.trim();
-const orderId = "BR-" + Date.now().toString().slice(-6);
+      const idDocVal = document.getElementById("cIdDoc").value.trim();
+      const orderId = "BR-" + Date.now().toString().slice(-6);
 
-const order = {
-  id: orderId,
-  createdAt: new Date().toISOString(),
-  clientName: document.getElementById("cName").value.trim(),
-  clientPhone: document.getElementById("cPhone").value.trim(),
-  serviceType: serviceType,
-  origin: document.getElementById("cOrigin").value.trim(),
-  destination: document.getElementById("cDestination").value.trim(),
-  netAmount: 0,
-  paymentType: paymentType,
-  paymentReference: paymentReference,
-  status: "Disponible",
-  driverName: "",
-  driverPhone: "",
-  idDocument: idDocVal,
-  recipientName: recName,
-  recipientPhone: recPhone,
-  senderInfo: senInfo,
-  parcelContent: parContent,
-  notes: `ID/RIF: ${idDocVal} | Pago: ${paymentType} | Ref: ${paymentReference}${extraSummary}`
-};
+      const order = {
+        id: orderId,
+        createdAt: new Date().toISOString(),
+        clientName: document.getElementById("cName").value.trim(),
+        clientPhone: document.getElementById("cPhone").value.trim(),
+        serviceType: serviceType,
+        origin: document.getElementById("cOrigin").value.trim(),
+        destination: document.getElementById("cDestination").value.trim(),
+        netAmount: 0,
+        paymentType: paymentType,
+        paymentReference: paymentReference,
+        status: "Disponible",
+        driverName: "",
+        driverPhone: "",
+        idDocument: idDocVal,
+        recipientName: recName,
+        recipientPhone: recPhone,
+        senderInfo: senInfo,
+        parcelContent: parContent,
+        notes: `ID/RIF: ${idDocVal} | Pago: ${paymentType} | Ref: ${paymentReference}${extraSummary}`
+      };
 
       try {
         await fetch(CLOUD_URL, {
@@ -750,9 +817,9 @@ const order = {
         handleServiceTypeChange();
         handlePaymentChange();
 
-        box.innerHTML = `<strong>¡Solicitud enviada!</strong> Código <strong>${orderId}</strong>. Ya está en cola para asignación por un operador.`;
+        box.innerHTML = `<strong>¡Solicitud enviada!</strong> Código <strong>${orderId}</strong>. En breve verás aquí la tarifa y el conductor asignado.`;
         box.classList.remove("hidden");
-        refreshClientOrders();
+        refreshClientOrders(false);
       } catch (err) {
         alert("No se pudo enviar la solicitud: " + err.message);
       } finally {
