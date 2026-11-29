@@ -697,8 +697,9 @@ function playNewOrderAlert() {
   hasInitializedOrdersSnapshot = true;
 
   if (statusText) statusText.textContent = "Sincronizado: " + new Date().toLocaleTimeString();
-  if (showAlert) showToast('Datos Actualizados', 'Se cargaron los registros más recientes.');
-}
+    if (showAlert) showToast('Datos Actualizados', 'Se cargaron los registros más recientes.');
+  }
+  }
             })
             .catch(err => {
                 console.log("Error al descargar de la nube:", err);
