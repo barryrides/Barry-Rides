@@ -547,12 +547,16 @@
                 enterDashboard();
             }
 
-            // Sincronización automática cada 60 segundos para no pisar registros recién creados
-            setInterval(() => {
-                if (localStorage.getItem('barry_rides_logged') === 'true' && !isSyncingToCloud) {
-                    fetchFromCloud(false);
-                }
-            }, 60000);
+            // Sincronización automática cada 20 segundos para respuesta ágil del operador
+setInterval(() => {
+  if (
+    !document.hidden &&
+    localStorage.getItem('barry_rides_logged') === 'true' &&
+    !isSyncingToCloud
+  ) {
+    fetchFromCloud(false);
+  }
+}, 20000);
         });
 
         function formatDateTime(dateObj) {
@@ -591,6 +595,55 @@
             localStorage.setItem('barry_rides_drivers', JSON.stringify(directoryDrivers));
         }
 
+        let barryAudioCtx = null;
+let hasInitializedOrdersSnapshot = false;
+
+function unlockBarryAudio() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!barryAudioCtx) {
+      barryAudioCtx = new AudioCtx();
+    }
+    if (barryAudioCtx.state === 'suspended') {
+      barryAudioCtx.resume();
+    }
+  } catch (e) {
+    console.warn('Audio no disponible:', e);
+  }
+}
+
+document.addEventListener('click', unlockBarryAudio, { once: true });
+document.addEventListener('touchstart', unlockBarryAudio, { once: true });
+
+function playNewOrderAlert() {
+  try {
+    unlockBarryAudio();
+    if (!barryAudioCtx) return;
+
+    const now = barryAudioCtx.currentTime;
+    const notes = [784, 1046.5]; // G5 -> C6 (doble tono claro de aviso)
+
+    notes.forEach((freq, idx) => {
+      const osc = barryAudioCtx.createOscillator();
+      const gain = barryAudioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.16 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.28);
+
+      osc.connect(gain);
+      gain.connect(barryAudioCtx.destination);
+
+      osc.start(now + idx * 0.16);
+      osc.stop(now + idx * 0.16 + 0.3);
+    });
+  } catch (e) {
+    console.warn('No se pudo reproducir la alerta:', e);
+  }
+}
         function fetchFromCloud(showAlert) {
             if (isSyncingToCloud && !showAlert) return;
 
@@ -611,6 +664,10 @@
                 if (Array.isArray(data)) {
                     // Solo sobrescribe si hay datos en la nube o si la lista local está vacía
                    if (data.length > 0 || orders.length === 0) {
+  const previousIds = new Set(
+    (Array.isArray(orders) ? orders : []).map(o => String(o.id ?? '').trim()).filter(Boolean)
+  );
+
   orders = data.map(item => ({
     ...item,
     idDocument: String(item.idDocument || "").trim(),
@@ -619,11 +676,29 @@
     senderInfo: String(item.senderInfo || "").trim(),
     parcelContent: String(item.parcelContent || "").trim()
   }));
+
+  const incomingNewOrders = orders.filter(o => {
+    const oid = String(o.id ?? '').trim();
+    return oid && !previousIds.has(oid);
+  });
+
   saveToStorage();
   renderApp();
-}                    if (statusText) statusText.textContent = "Sincronizado: " + new Date().toLocaleTimeString();
-                    if (showAlert) showToast('Datos Actualizados', 'Se cargaron los registros más recientes.');
-                }
+
+  if (hasInitializedOrdersSnapshot && incomingNewOrders.length > 0) {
+    playNewOrderAlert();
+    const first = incomingNewOrders[0];
+    const detail = incomingNewOrders.length === 1
+      ? `ID #${first.id} - ${first.serviceType || 'Servicio'} (${first.clientName || 'Cliente'})`
+      : `Llegaron ${incomingNewOrders.length} solicitudes nuevas.`;
+    showToast('¡Nueva Solicitud Entrante!', detail);
+  }
+
+  hasInitializedOrdersSnapshot = true;
+
+  if (statusText) statusText.textContent = "Sincronizado: " + new Date().toLocaleTimeString();
+  if (showAlert) showToast('Datos Actualizados', 'Se cargaron los registros más recientes.');
+}
             })
             .catch(err => {
                 console.log("Error al descargar de la nube:", err);
