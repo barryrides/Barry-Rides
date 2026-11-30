@@ -387,9 +387,26 @@
   <script>
     const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
     const STORAGE_KEY = "barry_rides_client_session";
+    const RATE_STORAGE_KEY = "barry_rides_ves_rate";
+    const DEFAULT_VES_RATE = 48.00;
+
+    const PAGO_MOVIL_DATA = {
+      phone: "04125484181",
+      idDoc: "30349697",
+      bank: "0114 Bancaribe"
+    };
+
     let currentClient = null;
     let clientSyncInterval = null;
     let isRefreshingClientOrders = false;
+    let currentQuote = {
+      netAmount: 0,
+      distanceKm: 0,
+      vesAmount: 0,
+      vesRate: DEFAULT_VES_RATE,
+      rateUpdatedAt: "",
+      step: "cotizar" // "cotizar" | "pagar"
+    };
 
     window.addEventListener("DOMContentLoaded", () => {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -403,9 +420,308 @@
           localStorage.removeItem(STORAGE_KEY);
         }
       }
+      ensurePagoMovilUI();
+      fetchLatestExchangeRate();
       handleServiceTypeChange();
       handlePaymentChange();
     });
+
+    async function fetchLatestExchangeRate() {
+      const cached = localStorage.getItem(RATE_STORAGE_KEY);
+      if (cached && Number(cached) > 0) {
+        currentQuote.vesRate = Number(cached);
+        updatePagoMovilAmountsUI();
+      }
+
+      try {
+        const res = await fetch(CLOUD_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "getExchangeRate" })
+        });
+        const data = await res.json();
+        if (data && data.ok && Number(data.rate) > 0) {
+          currentQuote.vesRate = Number(data.rate);
+          currentQuote.rateUpdatedAt = String(data.updatedAt || "").trim();
+          localStorage.setItem(RATE_STORAGE_KEY, currentQuote.vesRate.toFixed(2));
+          updatePagoMovilAmountsUI();
+        }
+      } catch (e) {
+        // Conserva la tasa en caché o el valor por defecto si falla la red
+      }
+    }
+
+    function ensurePagoMovilUI() {
+      const paymentSelect = document.getElementById("cPayment");
+      if (!paymentSelect) return;
+
+      // Oculta el contenedor del input antiguo de referencia para evitar duplicados cuando sea Pago Móvil
+      const legacyRefInput = document.getElementById("cReference");
+      if (legacyRefInput) {
+        const legacyWrapper = legacyRefInput.closest(".space-y-1, .form-group, div");
+        if (legacyWrapper) {
+          legacyWrapper.id = "legacyReferenceWrapper";
+        }
+      }
+
+      if (!document.getElementById("pagoMovilWorkflowBox")) {
+        const container = document.createElement("div");
+        container.id = "pagoMovilWorkflowBox";
+        container.className = "hidden mt-3 rounded-2xl border border-blue-500/30 bg-slate-900/95 p-4 space-y-3";
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-300">Pago Móvil · Barry Rides</span>
+            <span id="pmStepBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">Paso 1: Cotizar</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button type="button" id="pmTabCotizar" onclick="setPagoMovilStep('cotizar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
+              1. Cotizar Viaje
+            </button>
+            <button type="button" id="pmTabPagar" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
+              2. Datos de Pago
+            </button>
+            <button type="button" id="pmTabRef" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
+              3. Referencia
+            </button>
+          </div>
+
+          <!-- PASO 1: COTIZAR VIAJE -->
+          <div id="pmSectionCotizar" class="space-y-2.5">
+            <p class="text-xs text-slate-300">
+              Cotiza tu recorrido antes de transferir ($2.00 hasta 5 km + $0.80 por km extra en Guarenas / Guatire).
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnCotizarViaje" onclick="cotizarViajePagoMovil()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+                Cotizar Viaje
+              </button>
+              <span id="pmQuoteStatus" class="text-xs text-slate-400"></span>
+            </div>
+
+            <div id="pmQuoteResult" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs text-slate-300">
+                <span>Distancia estimada:</span>
+                <strong id="pmDistanceText" class="text-white">0.00 km</strong>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-slate-200 font-semibold">Tarifa en Dólares ($):</span>
+                <strong id="pmUsdText" class="text-emerald-400 text-base">$0.00</strong>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-slate-200 font-semibold">Total en Bolívares (Bs.):</span>
+                <strong id="pmVesText" class="text-amber-300 text-base">Bs. 0,00</strong>
+              </div>
+              <p id="pmRateCaption" class="text-[11px] text-slate-400"></p>
+              <div class="pt-1.5">
+                <button type="button" onclick="setPagoMovilStep('pagar')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+                  Ir a Pagar y Reportar Referencia →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 2 Y 3: DATOS DE PAGO + REFERENCIA -->
+          <div id="pmSectionPagar" class="hidden space-y-3">
+            <div class="rounded-xl border border-slate-700 bg-slate-950 p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1 border-b border-slate-800 pb-1.5">
+                <span class="text-[11px] uppercase tracking-wider font-bold text-amber-300">Datos Pago Móvil</span>
+                <span id="pmPayAmountBadge" class="text-xs font-bold text-emerald-400">$0.00 · Bs. 0,00</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800">
+                  <span class="block text-[10px] text-slate-400 uppercase">Teléfono</span>
+                  <strong class="font-mono text-white select-all">${PAGO_MOVIL_DATA.phone}</strong>
+                </div>
+                <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800">
+                  <span class="block text-[10px] text-slate-400 uppercase">Cédula / RIF</span>
+                  <strong class="font-mono text-white select-all">${PAGO_MOVIL_DATA.idDoc}</strong>
+                </div>
+                <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800">
+                  <span class="block text-[10px] text-slate-400 uppercase">Banco</span>
+                  <strong class="text-white select-all">${PAGO_MOVIL_DATA.bank}</strong>
+                </div>
+              </div>
+              <p id="pmPayRateNote" class="text-[11px] text-slate-400"></p>
+            </div>
+
+            <div class="space-y-1">
+              <label for="pmRefInput" class="block text-xs font-semibold text-slate-200">
+                N° de Referencia del Pago Móvil *
+              </label>
+              <input
+                type="text"
+                id="pmRefInput"
+                oninput="syncPagoMovilRefFromBox()"
+                placeholder="Ingresa los dígitos de tu referencia"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+              />
+              <p class="text-[11px] text-slate-400">
+                Una vez realizada la transferencia por el monto indicado, coloca la referencia y pulsa <strong>Enviar Solicitud</strong>.
+              </p>
+            </div>
+          </div>
+        `;
+
+        const parentEl = paymentSelect.closest(".space-y-1, .form-group, div") || paymentSelect.parentElement;
+        parentEl.appendChild(container);
+      }
+    }
+
+    function formatBolivares(amountVes) {
+      const num = Number(amountVes) || 0;
+      return "Bs. " + num.toLocaleString("es-VE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function setPagoMovilStep(step) {
+      currentQuote.step = step;
+      const box = document.getElementById("pagoMovilWorkflowBox");
+      if (!box) return;
+
+      const tabCotizar = document.getElementById("pmTabCotizar");
+      const tabPagar = document.getElementById("pmTabPagar");
+      const tabRef = document.getElementById("pmTabRef");
+      const secCotizar = document.getElementById("pmSectionCotizar");
+      const secPagar = document.getElementById("pmSectionPagar");
+      const badge = document.getElementById("pmStepBadge");
+
+      if (step === "pagar") {
+        secCotizar.classList.add("hidden");
+        secPagar.classList.remove("hidden");
+        tabPagar.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg bg-emerald-600 text-white transition cursor-pointer";
+        tabRef.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer";
+        tabCotizar.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer";
+        badge.textContent = "Paso 2–3: Pagar y Referencia";
+      } else {
+        secCotizar.classList.remove("hidden");
+        secPagar.classList.add("hidden");
+        tabCotizar.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer";
+        tabPagar.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer";
+        tabRef.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer";
+        badge.textContent = "Paso 1: Cotizar";
+      }
+      updatePagoMovilAmountsUI();
+    }
+
+    function updatePagoMovilAmountsUI() {
+      const usd = Number(currentQuote.netAmount) || 0;
+      const rate = Number(currentQuote.vesRate) || DEFAULT_VES_RATE;
+      const ves = Number((usd * rate).toFixed(2));
+      currentQuote.vesAmount = ves;
+
+      const rateSuffix = currentQuote.rateUpdatedAt ? ` (${currentQuote.rateUpdatedAt})` : "";
+      const rateInfoText = `Tasa vigente: Bs. ${rate.toFixed(2)} por $1.00${rateSuffix}`;
+
+      const kmEl = document.getElementById("pmDistanceText");
+      const usdEl = document.getElementById("pmUsdText");
+      const vesEl = document.getElementById("pmVesText");
+      const rateCaption = document.getElementById("pmRateCaption");
+      const payBadge = document.getElementById("pmPayAmountBadge");
+      const payRateNote = document.getElementById("pmPayRateNote");
+      const resultBox = document.getElementById("pmQuoteResult");
+
+      if (kmEl) kmEl.textContent = `${(Number(currentQuote.distanceKm) || 0).toFixed(2)} km`;
+      if (usdEl) usdEl.textContent = `$${usd.toFixed(2)}`;
+      if (vesEl) vesEl.textContent = formatBolivares(ves);
+      if (rateCaption) rateCaption.textContent = rateInfoText;
+      if (payRateNote) payRateNote.textContent = rateInfoText;
+
+      if (payBadge) {
+        payBadge.textContent = usd > 0
+          ? `$${usd.toFixed(2)} · ${formatBolivares(ves)}`
+          : `Cotiza tu viaje en el Paso 1 · ${rateInfoText}`;
+      }
+
+      if (resultBox) {
+        if (usd > 0) {
+          resultBox.classList.remove("hidden");
+        } else {
+          resultBox.classList.add("hidden");
+        }
+      }
+    }
+
+    function syncPagoMovilRefFromBox() {
+      const pmRefInput = document.getElementById("pmRefInput");
+      const mainRefInput = document.getElementById("cReference");
+      if (pmRefInput && mainRefInput) {
+        mainRefInput.value = pmRefInput.value;
+      }
+    }
+
+    async function cotizarViajePagoMovil() {
+      const serviceType = document.getElementById("cType").value;
+      const origin = document.getElementById("cOrigin").value.trim();
+      const destination = document.getElementById("cDestination").value.trim();
+      const btn = document.getElementById("btnCotizarViaje");
+      const statusEl = document.getElementById("pmQuoteStatus");
+
+      if (!origin || !destination) {
+        if (statusEl) {
+          statusEl.textContent = "Escribe primero el origen y el destino.";
+          statusEl.className = "text-xs text-amber-300";
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Cotizando...";
+      }
+      if (statusEl) {
+        statusEl.textContent = "Calculando distancia y tarifa...";
+        statusEl.className = "text-xs text-slate-300";
+      }
+
+      try {
+        await fetchLatestExchangeRate();
+
+        const res = await fetch(CLOUD_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "quotePagoMovil",
+            serviceType: serviceType,
+            paymentType: "Pago Móvil",
+            origin: origin,
+            destination: destination
+          })
+        });
+        const data = await res.json();
+        const amount = Number(data.netAmount) || 0;
+        const km = Number(data.distanceKm) || 0;
+
+        if (amount > 0) {
+          currentQuote.netAmount = amount;
+          currentQuote.distanceKm = km;
+          updatePagoMovilAmountsUI();
+          if (statusEl) {
+            statusEl.textContent = "Cotización calculada.";
+            statusEl.className = "text-xs text-emerald-400 font-semibold";
+          }
+        } else {
+          currentQuote.netAmount = 0;
+          currentQuote.distanceKm = 0;
+          updatePagoMovilAmountsUI();
+          if (statusEl) {
+            statusEl.textContent = "No se ubicó la ruta exacta; especifica sector/urbanización en Guarenas o Guatire.";
+            statusEl.className = "text-xs text-amber-300";
+          }
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = "Error al cotizar: " + err.message;
+          statusEl.className = "text-xs text-red-400";
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Cotizar Viaje";
+        }
+      }
+    }
 
     function startClientAutoSync() {
       stopClientAutoSync();
@@ -544,16 +860,29 @@
     }
 
     function handlePaymentChange() {
+      ensurePagoMovilUI();
       const paymentType = document.getElementById("cPayment").value;
       const refInput = document.getElementById("cReference");
+      const legacyWrapper = document.getElementById("legacyReferenceWrapper");
+      const pmBox = document.getElementById("pagoMovilWorkflowBox");
+      const pmRefInput = document.getElementById("pmRefInput");
+      const statusEl = document.getElementById("pmQuoteStatus");
 
       if (paymentType === "Pago Móvil") {
+        fetchLatestExchangeRate();
+        if (pmBox) pmBox.classList.remove("hidden");
+        if (legacyWrapper) legacyWrapper.classList.add("hidden");
+        setPagoMovilStep("cotizar");
+        if (statusEl) statusEl.textContent = "";
         refInput.readOnly = false;
         refInput.required = false;
         refInput.value = "";
-        refInput.placeholder = "Opcional (se paga al asignar tarifa)";
-        refInput.className = "w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500";
+        if (pmRefInput) pmRefInput.value = "";
       } else {
+        if (pmBox) pmBox.classList.add("hidden");
+        if (legacyWrapper) legacyWrapper.classList.remove("hidden");
+        currentQuote.netAmount = 0;
+        currentQuote.distanceKm = 0;
         refInput.readOnly = true;
         refInput.required = false;
         refInput.value = "N/A";
@@ -596,10 +925,6 @@
         </div>
       `;
 
-      const paymentNote = (order.paymentType === "Pago Móvil" && amount > 0 && (!order.paymentReference || order.paymentReference === "Por asignar / Pendiente"))
-        ? `<p class="text-[11px] text-amber-300 font-medium">Tarifa asignada: ya puedes realizar el Pago Móvil por $${amount.toFixed(2)}.</p>`
-        : "";
-
       return `
         <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
@@ -608,7 +933,6 @@
           </div>
           <p class="text-xs text-slate-300"><strong>Origen:</strong> ${order.origin} → <strong>Destino:</strong> ${order.destination}</p>
           ${assignmentBox}
-          ${paymentNote}
           <p class="text-[11px] text-slate-400">Pago: ${order.paymentType} (Ref: ${order.paymentReference || "N/A"})${order.createdAt ? " · " + order.createdAt : ""}</p>
         </div>
       `;
@@ -746,16 +1070,28 @@
       e.preventDefault();
       const btn = document.getElementById("btnSubmitOrder");
       const box = document.getElementById("orderConfirmation");
-      btn.disabled = true;
-      btn.textContent = "Enviando...";
       box.classList.add("hidden");
 
       const serviceType = document.getElementById("cType").value;
       const paymentType = document.getElementById("cPayment").value;
-      const rawRef = document.getElementById("cReference").value.trim();
-      const paymentReference = paymentType === "Pago Móvil"
-        ? (rawRef || "Por asignar / Pendiente")
-        : "N/A";
+      const pmRefVal = document.getElementById("pmRefInput") ? document.getElementById("pmRefInput").value.trim() : "";
+      const mainRefVal = document.getElementById("cReference").value.trim();
+      const chosenRef = pmRefVal || mainRefVal;
+
+      if (paymentType === "Pago Móvil" && !chosenRef) {
+        setPagoMovilStep("pagar");
+        alert("Por favor realiza el Pago Móvil con los datos indicados e ingresa el número de referencia antes de solicitar el viaje.");
+        if (document.getElementById("pmRefInput")) {
+          document.getElementById("pmRefInput").focus();
+        }
+        return;
+      }
+
+      const paymentReference = paymentType === "Pago Móvil" ? chosenRef : "N/A";
+      const netAmountToSend = paymentType === "Pago Móvil" ? (Number(currentQuote.netAmount) || 0) : 0;
+
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
 
       let recName = "";
       let recPhone = "";
@@ -790,7 +1126,7 @@
         serviceType: serviceType,
         origin: document.getElementById("cOrigin").value.trim(),
         destination: document.getElementById("cDestination").value.trim(),
-        netAmount: 0,
+        netAmount: netAmountToSend,
         paymentType: paymentType,
         paymentReference: paymentReference,
         status: "Disponible",
@@ -814,10 +1150,12 @@
         document.getElementById("cOrigin").value = "";
         document.getElementById("cDestination").value = "";
         document.getElementById("cPayment").value = "Corporativo";
+        currentQuote.netAmount = 0;
+        currentQuote.distanceKm = 0;
         handleServiceTypeChange();
         handlePaymentChange();
 
-        box.innerHTML = `<strong>¡Solicitud enviada!</strong> Código <strong>${orderId}</strong>. En breve verás aquí la tarifa y el conductor asignado.`;
+        box.innerHTML = `<strong>¡Solicitud enviada!</strong> Código <strong>${orderId}</strong>. Ya está registrada con tu referencia y en cola de asignación.`;
         box.classList.remove("hidden");
         refreshClientOrders(false);
       } catch (err) {
