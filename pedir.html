@@ -13,8 +13,12 @@
   <!-- PANTALLA DE ACCESO / REGISTRO -->
   <div id="authSection" class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-7 shadow-2xl space-y-6">
     <div class="text-center space-y-3">
-      <div class="w-24 h-24 bg-white border border-slate-800 rounded-2xl mx-auto flex items-center justify-center shadow-lg p-2 overflow-hidden">
-        <img src="logo-barry-rides.png" alt="Barry Rides Logo" class="w-full h-full object-contain">
+      <div class="w-24 h-24 bg-white border border-slate-800 rounded-2xl mx-auto flex items-center justify-center shadow-lg p-2 overflow-hidden relative">
+        <img src="logo-barry-rides.png" alt="Barry Rides Logo"
+          onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');"
+          onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+          class="w-full h-full object-contain">
+        <span class="hidden text-xl font-black tracking-tight text-slate-900">BR</span>
       </div>
       <div>
         <h1 class="text-2xl font-bold text-white">Barry Rides</h1>
@@ -212,8 +216,12 @@
   <div id="portalSection" class="hidden w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
     <div class="flex items-center justify-between border-b border-slate-800 pb-4">
       <div class="flex items-center gap-3">
-        <div class="w-12 h-12 bg-white rounded-xl p-1.5 flex items-center justify-center overflow-hidden">
-          <img src="logo-barry-rides.png" alt="Barry Rides" class="w-full h-full object-contain">
+        <div class="w-12 h-12 bg-white rounded-xl p-1.5 flex items-center justify-center overflow-hidden relative">
+          <img src="logo-barry-rides.png" alt="Barry Rides"
+            onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            class="w-full h-full object-contain">
+          <span class="hidden text-xs font-black text-slate-900">BR</span>
         </div>
         <div>
           <h2 class="text-lg font-bold text-white">Portal de Clientes</h2>
@@ -242,6 +250,8 @@
         Mis Solicitudes (<span id="completedCountBadge">0</span>)
       </button>
     </div>
+
+    <div id="portalNotice" class="hidden rounded-2xl border p-3 text-xs"></div>
 
     <div id="viewOrder" class="space-y-6">
       <form id="clientOrderForm" class="space-y-4">
@@ -458,6 +468,9 @@
     let currentClient = null;
     let clientSyncInterval = null;
     let isRefreshingClientOrders = false;
+    let previousOrderSnapshots = {};
+    let portalNoticeTimer = null;
+
     let currentQuote = {
       netAmount: 0,
       distanceKm: 0,
@@ -478,6 +491,27 @@
     let mapTargetInputId = null;
     let pickedLatLng = { lat: 10.4685, lng: -66.6075 };
     let pickedPlaceName = "";
+
+    function showPortalNotice(message, tone = "info") {
+      const box = document.getElementById("portalNotice");
+      if (!box) return;
+
+      const styles = {
+        info: "bg-blue-500/10 border-blue-500/30 text-blue-200",
+        warn: "bg-amber-500/10 border-amber-500/30 text-amber-200",
+        success: "bg-emerald-500/10 border-emerald-500/30 text-emerald-200",
+        error: "bg-red-500/10 border-red-500/30 text-red-200"
+      };
+
+      box.className = `rounded-2xl border p-3 text-xs ${styles[tone] || styles.info}`;
+      box.textContent = message;
+      box.classList.remove("hidden");
+
+      clearTimeout(portalNoticeTimer);
+      portalNoticeTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 5000);
+    }
 
     function getRecentPlaces() {
       try {
@@ -1211,6 +1245,7 @@
 
     function showOrderPortal(client) {
       currentClient = client;
+      previousOrderSnapshots = {};
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("portalSection").classList.remove("hidden");
       document.getElementById("welcomeLabel").textContent = "Hola, " + client.name;
@@ -1226,9 +1261,11 @@
       stopClientAutoSync();
       localStorage.removeItem(STORAGE_KEY);
       currentClient = null;
+      previousOrderSnapshots = {};
       document.getElementById("portalSection").classList.add("hidden");
       document.getElementById("authSection").classList.remove("hidden");
       document.getElementById("orderConfirmation").classList.add("hidden");
+      document.getElementById("portalNotice").classList.add("hidden");
     }
 
     function handleServiceTypeChange() {
@@ -1297,7 +1334,7 @@
       }
     }
 
-    function renderOrderCard(order, isCompleted) {
+    function renderOrderCard(order, isCompleted, justUpdated = false) {
       const statusText = String(order.status || "Disponible").trim();
       const amount = parseFloat(order.netAmount) || 0;
       const driverName = String(order.driverName || "").trim();
@@ -1331,10 +1368,21 @@
         </div>
       `;
 
+      const highlightClass = justUpdated
+        ? "border-emerald-400/60 ring-1 ring-emerald-400/40 bg-slate-900/95"
+        : "border-slate-800 bg-slate-950/80";
+
+      const updatedTag = justUpdated
+        ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Actualizado</span>`
+        : "";
+
       return `
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
+        <div class="border rounded-2xl p-3.5 space-y-1.5 transition ${highlightClass}">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-white">${order.id} · ${order.serviceType}</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold text-white">${order.id} · ${order.serviceType}</span>
+              ${updatedTag}
+            </div>
             <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeColor}">${statusText}</span>
           </div>
           <p class="text-xs text-slate-300"><strong>Origen:</strong> ${order.origin} → <strong>Destino:</strong> ${order.destination}</p>
@@ -1367,6 +1415,25 @@
         const data = await res.json();
         const orders = Array.isArray(data.orders) ? data.orders : [];
 
+        const hasExistingSnapshot = Object.keys(previousOrderSnapshots).length > 0;
+        const updatedOrderIds = new Set();
+        const nextSnapshots = {};
+
+        orders.forEach((o) => {
+          const id = String(o.id || "");
+          const sig = `${String(o.status || "").trim()}|${Number(o.netAmount) || 0}|${String(o.driverName || "").trim()}|${String(o.driverPhone || "").trim()}`;
+          nextSnapshots[id] = sig;
+          if (hasExistingSnapshot && previousOrderSnapshots[id] && previousOrderSnapshots[id] !== sig) {
+            updatedOrderIds.add(id);
+          }
+        });
+
+        previousOrderSnapshots = nextSnapshots;
+
+        if (isSilent && updatedOrderIds.size > 0) {
+          showPortalNotice("Se actualizó el estado, tarifa o conductor de una de tus solicitudes.", "success");
+        }
+
         const activeOrders = orders.filter(o => String(o.status || "").trim().toLowerCase() !== "completado");
         const completedOrders = orders.filter(o => String(o.status || "").trim().toLowerCase() === "completado");
 
@@ -1375,13 +1442,17 @@
         if (activeOrders.length === 0) {
           activeContainer.innerHTML = `<p class="text-xs text-slate-500">No tienes solicitudes activas en este momento.</p>`;
         } else {
-          activeContainer.innerHTML = activeOrders.map(o => renderOrderCard(o, false)).join("");
+          activeContainer.innerHTML = activeOrders
+            .map(o => renderOrderCard(o, false, updatedOrderIds.has(String(o.id || ""))))
+            .join("");
         }
 
         if (completedOrders.length === 0) {
           completedContainer.innerHTML = `<p class="text-xs text-slate-500">Aún no tienes solicitudes completadas.</p>`;
         } else {
-          completedContainer.innerHTML = completedOrders.map(o => renderOrderCard(o, true)).join("");
+          completedContainer.innerHTML = completedOrders
+            .map(o => renderOrderCard(o, true, updatedOrderIds.has(String(o.id || ""))))
+            .join("");
         }
       } catch (err) {
         if (!isSilent) {
@@ -1472,7 +1543,7 @@
 
     function useCurrentGpsInPicker() {
       if (!navigator.geolocation) {
-        alert("Tu navegador no soporta geolocalización.");
+        showPortalNotice("Tu navegador no soporta geolocalización.", "warn");
         return;
       }
       const placeEl = document.getElementById("mapSelectedPlace");
@@ -1484,7 +1555,7 @@
           }
           setPickedCoords(pos.coords.latitude, pos.coords.longitude, true, true);
         },
-        () => alert("No se pudo obtener tu ubicación GPS. Revisa los permisos del navegador.")
+        () => showPortalNotice("No se pudo obtener tu ubicación GPS. Revisa los permisos del navegador.", "warn")
       );
     }
 
@@ -1644,7 +1715,7 @@
           if (routeChanged) {
             resetQuoteState("Cambiaste la dirección o falta cotizar. Cotiza nuevamente antes de enviar.");
             setPagoMovilStep("cotizar");
-            alert("Cambiaste el origen o destino después de cotizar (o aún no has cotizado). Por favor cotiza el viaje nuevamente.");
+            showPortalNotice("Cambiaste el origen o destino después de cotizar (o aún no has cotizado). Cotiza el viaje nuevamente.", "warn");
             const cotizarBtn = document.getElementById("btnCotizarViaje");
             if (cotizarBtn) cotizarBtn.focus();
             return;
@@ -1652,14 +1723,14 @@
 
           if (!chosenRef) {
             setPagoMovilStep("pagar");
-            alert("Por favor realiza el Pago Móvil con los datos indicados e ingresa el número de referencia antes de solicitar el viaje.");
+            showPortalNotice("Realiza el Pago Móvil con los datos indicados e ingresa el número de referencia antes de enviar.", "warn");
             if (pmRefInput) pmRefInput.focus();
             return;
           }
 
           if (!isValidPaymentReference(chosenRef)) {
             setPagoMovilStep("pagar");
-            alert("Ingresa una referencia válida de al menos 4 caracteres sin espacios extra.");
+            showPortalNotice("Ingresa una referencia válida de al menos 4 caracteres sin espacios extra.", "warn");
             if (pmRefInput) pmRefInput.focus();
             return;
           }
@@ -1740,7 +1811,7 @@
           box.classList.remove("hidden");
           refreshClientOrders(false);
         } catch (err) {
-          alert("No se pudo enviar la solicitud: " + err.message);
+          showPortalNotice("No se pudo enviar la solicitud: " + err.message, "error");
         } finally {
           setOrderSubmissionLock(false);
           btn.disabled = false;
