@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pedir Servicio - Barry Rides</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
 
@@ -274,16 +276,28 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Ubicación *</label>
-            <input type="text" id="cOrigin" required placeholder="¿Dónde te buscamos / recogemos?"
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+            <div class="flex gap-2">
+              <input type="text" id="cOrigin" required placeholder="¿Dónde te buscamos / recogemos?"
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+              <button type="button" onclick="openMapPicker('cOrigin', 'Ubicación')" title="Elegir en el mapa"
+                class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
+                📍 Mapa
+              </button>
+            </div>
           </div>
+
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Destino *</label>
-            <input type="text" id="cDestination" required placeholder="¿Hacia dónde va?"
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+            <div class="flex gap-2">
+              <input type="text" id="cDestination" required placeholder="¿Hacia dónde va?"
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+              <button type="button" onclick="openMapPicker('cDestination', 'Destino')" title="Elegir en el mapa"
+                class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
+                📍 Mapa
+              </button>
+            </div>
           </div>
         </div>
-
         <div id="deliveryFields" class="hidden bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
           <p class="text-xs font-bold text-blue-400 uppercase tracking-wider">Datos de Recepción (Delivery)</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -382,7 +396,27 @@
       </div>
     </div>
   </div>
+</div>
+  </div>
+</div>
 
+<!-- Modal Selector de Ubicación en Mapa -->
+<div id="mapPickerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+  <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700 p-4 text-slate-100 shadow-2xl">
+    <div class="flex items-center justify-between mb-3">
+      <h3 id="mapPickerTitle" class="text-sm font-bold">Seleccionar ubicación exacta</h3>
+      <button type="button" onclick="closeMapPicker()" class="text-slate-400 hover:text-white text-sm px-2 py-1 cursor-pointer">Cerrar</button>
+    </div>
+    <div id="mapPickerCanvas" class="w-full h-72 rounded-xl overflow-hidden border border-slate-800 mb-3"></div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span id="mapSelectedCoords" class="text-xs text-slate-400">Toca el mapa o mueve el pin</span>
+      <div class="flex gap-2">
+        <button type="button" onclick="useCurrentGpsInPicker()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer">Usar mi GPS</button>
+        <button type="button" onclick="confirmMapLocation()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white cursor-pointer">Confirmar punto</button>
+      </div>
+    </div>
+  </div>
+</div>
   <script>
     const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
     const STORAGE_KEY = "barry_rides_client_session";
@@ -1162,8 +1196,102 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Enviar Solicitud";
+    let mapPickerInstance = null;
+let mapPickerMarker = null;
+let mapTargetInputId = null;
+let pickedLatLng = { lat: 10.4685, lng: -66.6075 }; // Guarenas / Guatire / Caracas
+
+function openMapPicker(inputId, labelText) {
+  mapTargetInputId = inputId;
+  const modal = document.getElementById("mapPickerModal");
+  const title = document.getElementById("mapPickerTitle");
+  const coordsLabel = document.getElementById("mapSelectedCoords");
+  const inputEl = document.getElementById(inputId);
+
+  if (title) title.textContent = "Seleccionar " + (labelText || "ubicación");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+
+  if (inputEl && inputEl.value.includes(",")) {
+    const parts = inputEl.value.split(",").map(v => parseFloat(v.trim()));
+    if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+      pickedLatLng = { lat: parts[0], lng: parts[1] };
+    }
+  }
+
+  setTimeout(() => {
+    if (!mapPickerInstance) {
+      mapPickerInstance = L.map("mapPickerCanvas").setView([pickedLatLng.lat, pickedLatLng.lng], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(mapPickerInstance);
+
+      mapPickerMarker = L.marker([pickedLatLng.lat, pickedLatLng.lng], { draggable: true }).addTo(mapPickerInstance);
+
+      mapPickerMarker.on("dragend", () => {
+        const pos = mapPickerMarker.getLatLng();
+        setPickedCoords(pos.lat, pos.lng, false);
+      });
+
+      mapPickerInstance.on("click", (e) => {
+        setPickedCoords(e.latlng.lat, e.latlng.lng, true);
+      });
+    } else {
+      mapPickerInstance.invalidateSize();
+      setPickedCoords(pickedLatLng.lat, pickedLatLng.lng, true);
+    }
+    if (coordsLabel) {
+      coordsLabel.textContent = `Ubicación: ${pickedLatLng.lat.toFixed(6)}, ${pickedLatLng.lng.toFixed(6)}`;
+    }
+  }, 120);
+}
+
+function setPickedCoords(lat, lng, moveMarker) {
+  pickedLatLng = { lat, lng };
+  if (moveMarker && mapPickerMarker) {
+    mapPickerMarker.setLatLng([lat, lng]);
+  }
+  if (mapPickerInstance && moveMarker) {
+    mapPickerInstance.panTo([lat, lng]);
+  }
+  const coordsLabel = document.getElementById("mapSelectedCoords");
+  if (coordsLabel) {
+    coordsLabel.textContent = `Ubicación: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  }
+}
+
+function useCurrentGpsInPicker() {
+  if (!navigator.geolocation) {
+    alert("Tu navegador no soporta geolocalización.");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      if (mapPickerInstance) {
+        mapPickerInstance.setView([pos.coords.latitude, pos.coords.longitude], 16);
       }
-    });
-  </script>
+      setPickedCoords(pos.coords.latitude, pos.coords.longitude, true);
+    },
+    () => alert("No se pudo obtener tu ubicación GPS. Revisa los permisos del navegador.")
+  );
+}
+
+function confirmMapLocation() {
+  const inputEl = document.getElementById(mapTargetInputId);
+  if (inputEl) {
+    inputEl.value = `${pickedLatLng.lat.toFixed(6)}, ${pickedLatLng.lng.toFixed(6)}`;
+    inputEl.dispatchEvent(new Event("change"));
+  }
+  closeMapPicker();
+}
+
+function closeMapPicker() {
+  const modal = document.getElementById("mapPickerModal");
+  if (modal) {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+}
+</script>
 </body>
 </html>
