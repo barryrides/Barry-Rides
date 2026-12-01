@@ -370,7 +370,7 @@
             </select>
           </div>
 
-          <div class="sm:col-span-2">
+          <div id="legacyReferenceWrapper" class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-300 mb-1">Referencia</label>
             <input type="text" id="cReference" value="N/A" readonly
               class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-400 cursor-not-allowed" />
@@ -462,7 +462,13 @@
     let reverseGeocodeTimer = null;
     let lastReverseRequestId = 0;
 
-    function resetQuoteState(statusMsg = "") {
+    let mapPickerInstance = null;
+    let mapPickerMarker = null;
+    let mapTargetInputId = null;
+    let pickedLatLng = { lat: 10.4685, lng: -66.6075 };
+    let pickedPlaceName = "";
+
+    function resetQuoteState(statusMsg) {
       currentQuote.netAmount = 0;
       currentQuote.distanceKm = 0;
       currentQuote.vesAmount = 0;
@@ -478,13 +484,17 @@
     }
 
     function invalidateQuoteIfRouteChanged() {
-      const paymentType = document.getElementById("cPayment")?.value;
-      if (paymentType !== "Pago Móvil") return;
+      const paymentEl = document.getElementById("cPayment");
+      if (!paymentEl || paymentEl.value !== "Pago Móvil") return;
 
-      const curOrigin = document.getElementById("cOrigin")?.value.trim() || "";
-      const curDest = document.getElementById("cDestination")?.value.trim() || "";
+      const curOrigin = document.getElementById("cOrigin").value.trim();
+      const curDest = document.getElementById("cDestination").value.trim();
 
-      const hadQuote = Number(currentQuote.netAmount) > 0 || Boolean(currentQuote.quotedOrigin || currentQuote.quotedDestination);
+      const hadQuote =
+        Number(currentQuote.netAmount) > 0 ||
+        Boolean(currentQuote.quotedOrigin) ||
+        Boolean(currentQuote.quotedDestination);
+
       if (!hadQuote) return;
 
       if (curOrigin !== currentQuote.quotedOrigin || curDest !== currentQuote.quotedDestination) {
@@ -492,33 +502,6 @@
         setPagoMovilStep("cotizar");
       }
     }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          const client = JSON.parse(saved);
-          if (client && client.name && client.phone) {
-            showOrderPortal(client);
-          }
-        } catch (e) {
-          localStorage.removeItem(STORAGE_KEY);
-        }
-      }
-      ensurePagoMovilUI();
-      fetchLatestExchangeRate();
-      handleServiceTypeChange();
-      handlePaymentChange();
-
-      document.addEventListener("click", (e) => {
-        if (!e.target.closest("#cOrigin") && !e.target.closest("#originSuggestions")) {
-          hideSuggestions("originSuggestions");
-        }
-        if (!e.target.closest("#cDestination") && !e.target.closest("#destinationSuggestions")) {
-          hideSuggestions("destinationSuggestions");
-        }
-      });
-    });
 
     function hideSuggestions(boxId) {
       const box = document.getElementById(boxId);
@@ -547,8 +530,8 @@
         "";
 
       const state = addr.state || "";
-
       const parts = [];
+
       if (mainTitle) parts.push(mainTitle);
       if (zone && !parts.some(p => p.toLowerCase() === zone.toLowerCase())) {
         parts.push(zone);
@@ -585,7 +568,7 @@
           url.searchParams.set("accept-language", "es");
 
           const res = await fetch(url.toString(), {
-            headers: { "Accept": "application/json" }
+            headers: { Accept: "application/json" }
           });
           if (!res.ok) return;
           const results = await res.json();
@@ -612,8 +595,7 @@
           buttons.forEach((btn, idx) => {
             btn.addEventListener("click", () => {
               const chosen = results[idx];
-              const finalText = formatShortPlaceName(chosen);
-              inputEl.value = finalText;
+              inputEl.value = formatShortPlaceName(chosen);
               if (!isNaN(Number(chosen.lat)) && !isNaN(Number(chosen.lon))) {
                 pickedLatLng = { lat: Number(chosen.lat), lng: Number(chosen.lon) };
               }
@@ -641,7 +623,7 @@
         url.searchParams.set("accept-language", "es");
 
         const res = await fetch(url.toString(), {
-          headers: { "Accept": "application/json" }
+          headers: { Accept: "application/json" }
         });
         if (!res.ok) throw new Error("Error de geocodificación");
         const data = await res.json();
@@ -684,121 +666,111 @@
           updatePagoMovilAmountsUI();
         }
       } catch (e) {
-        // Conserva la tasa en caché o el valor por defecto si falla la red
+        // Conserva la tasa en caché si falla la red
       }
     }
 
     function ensurePagoMovilUI() {
       const paymentSelect = document.getElementById("cPayment");
-      if (!paymentSelect) return;
+      if (!paymentSelect || document.getElementById("pagoMovilWorkflowBox")) return;
 
-      const legacyRefInput = document.getElementById("cReference");
-      if (legacyRefInput) {
-        const legacyWrapper = legacyRefInput.closest(".space-y-1, .form-group, div");
-        if (legacyWrapper) {
-          legacyWrapper.id = "legacyReferenceWrapper";
-        }
-      }
+      const container = document.createElement("div");
+      container.id = "pagoMovilWorkflowBox";
+      container.className = "hidden mt-3 rounded-2xl border border-blue-500/30 bg-slate-900/95 p-4 space-y-3";
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-300">Pago Móvil · Barry Rides</span>
+          <span id="pmStepBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">Paso 1: Cotizar</span>
+        </div>
 
-      if (!document.getElementById("pagoMovilWorkflowBox")) {
-        const container = document.createElement("div");
-        container.id = "pagoMovilWorkflowBox";
-        container.className = "hidden mt-3 rounded-2xl border border-blue-500/30 bg-slate-900/95 p-4 space-y-3";
-        container.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-blue-300">Pago Móvil · Barry Rides</span>
-            <span id="pmStepBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">Paso 1: Cotizar</span>
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button type="button" id="pmTabCotizar" onclick="setPagoMovilStep('cotizar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
+            1. Cotizar Viaje
+          </button>
+          <button type="button" id="pmTabPagar" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
+            2. Datos de Pago
+          </button>
+          <button type="button" id="pmTabRef" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
+            3. Referencia
+          </button>
+        </div>
+
+        <div id="pmSectionCotizar" class="space-y-2.5">
+          <p class="text-xs text-slate-300">
+            Cotiza tu recorrido antes de transferir ($2.00 hasta 5 km + $0.80 por km extra en Guarenas / Guatire).
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnCotizarViaje" onclick="cotizarViajePagoMovil()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+              Cotizar Viaje
+            </button>
+            <span id="pmQuoteStatus" class="text-xs text-slate-400"></span>
           </div>
 
-          <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            <button type="button" id="pmTabCotizar" onclick="setPagoMovilStep('cotizar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
-1. Cotizar Viaje
-            </button>
-            <button type="button" id="pmTabPagar" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
-2. Datos de Pago
-            </button>
-            <button type="button" id="pmTabRef" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
-3. Referencia
-            </button>
-          </div>
-
-          <div id="pmSectionCotizar" class="space-y-2.5">
-            <p class="text-xs text-slate-300">
-              Cotiza tu recorrido antes de transferir ($2.00 hasta 5 km + $0.80 por km extra en Guarenas / Guatire).
-            </p>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btnCotizarViaje" onclick="cotizarViajePagoMovil()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
-                Cotizar Viaje
+          <div id="pmQuoteResult" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>Distancia estimada:</span>
+              <strong id="pmDistanceText" class="text-white">0.00 km</strong>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-200 font-semibold">Tarifa en Dólares ($):</span>
+              <strong id="pmUsdText" class="text-emerald-400 text-base">$0.00</strong>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-200 font-semibold">Total en Bolívares (Bs.):</span>
+              <strong id="pmVesText" class="text-amber-300 text-base">Bs. 0,00</strong>
+            </div>
+            <p id="pmRateCaption" class="text-[11px] text-slate-400"></p>
+            <div class="pt-1.5">
+              <button type="button" onclick="setPagoMovilStep('pagar')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+                Ir a Pagar y Reportar Referencia →
               </button>
-              <span id="pmQuoteStatus" class="text-xs text-slate-400"></span>
-            </div>
-
-            <div id="pmQuoteResult" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
-              <div class="flex items-center justify-between text-xs text-slate-300">
-                <span>Distancia estimada:</span>
-                <strong id="pmDistanceText" class="text-white">0.00 km</strong>
-              </div>
-              <div class="flex items-center justify-between text-sm">
-                <span class="text-slate-200 font-semibold">Tarifa en Dólares ($):</span>
-                <strong id="pmUsdText" class="text-emerald-400 text-base">$0.00</strong>
-              </div>
-              <div class="flex items-center justify-between text-sm">
-                <span class="text-slate-200 font-semibold">Total en Bolívares (Bs.):</span>
-                <strong id="pmVesText" class="text-amber-300 text-base">Bs. 0,00</strong>
-              </div>
-              <p id="pmRateCaption" class="text-[11px] text-slate-400"></p>
-              <div class="pt-1.5">
-                <button type="button" onclick="setPagoMovilStep('pagar')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
-                  Ir a Pagar y Reportar Referencia →
-                </button>
-              </div>
             </div>
           </div>
+        </div>
 
-          <div id="pmSectionPagar" class="hidden space-y-3">
-            <div class="rounded-xl border border-slate-700 bg-slate-950 p-3.5 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-1 border-b border-slate-800 pb-1.5">
-                <span class="text-[11px] uppercase tracking-wider font-bold text-amber-300">Datos Pago Móvil</span>
-                <span id="pmPayAmountBadge" class="text-xs font-bold text-emerald-400">$0.00 · Bs. 0,00</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800">
-                  <span class="block text-[10px] text-slate-400 uppercase">Teléfono</span>
-                  <strong class="font-mono text-white select-all">${PAGO_MOVIL_DATA.phone}</strong>
-                </div>
-                <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800">
-                  <span class="block text-[10px] text-slate-400 uppercase">Cédula / RIF</span>
-                  <strong class="font-mono text-white select-all">${PAGO_MOVIL_DATA.idDoc}</strong>
-                </div>
-                <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800">
-                  <span class="block text-[10px] text-slate-400 uppercase">Banco</span>
-                  <strong class="text-white select-all">${PAGO_MOVIL_DATA.bank}</strong>
-                </div>
-              </div>
-              <p id="pmPayRateNote" class="text-[11px] text-slate-400"></p>
+        <div id="pmSectionPagar" class="hidden space-y-3">
+          <div class="rounded-xl border border-slate-700 bg-slate-950 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1 border-b border-slate-800 pb-1.5">
+              <span class="text-[11px] uppercase tracking-wider font-bold text-amber-300">Datos Pago Móvil</span>
+              <span id="pmPayAmountBadge" class="text-xs font-bold text-emerald-400">$0.00 · Bs. 0,00</span>
             </div>
-
-            <div class="space-y-1">
-              <label for="pmRefInput" class="block text-xs font-semibold text-slate-200">
-                N° de Referencia del Pago Móvil *
-              </label>
-              <input
-                type="text"
-                id="pmRefInput"
-                oninput="syncPagoMovilRefFromBox()"
-                placeholder="Ingresa los dígitos de tu referencia"
-                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
-              />
-              <p class="text-[11px] text-slate-400">
-                Una vez realizada la transferencia por el monto indicado, coloca la referencia y pulsa <strong>Enviar Solicitud</strong>.
-              </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800">
+                <span class="block text-[10px] text-slate-400 uppercase">Teléfono</span>
+                <strong class="font-mono text-white select-all">${PAGO_MOVIL_DATA.phone}</strong>
+              </div>
+              <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800">
+                <span class="block text-[10px] text-slate-400 uppercase">Cédula / RIF</span>
+                <strong class="font-mono text-white select-all">${PAGO_MOVIL_DATA.idDoc}</strong>
+              </div>
+              <div class="bg-slate-900/90 rounded-lg p-2 border border-slate-800">
+                <span class="block text-[10px] text-slate-400 uppercase">Banco</span>
+                <strong class="text-white select-all">${PAGO_MOVIL_DATA.bank}</strong>
+              </div>
             </div>
+            <p id="pmPayRateNote" class="text-[11px] text-slate-400"></p>
           </div>
-        `;
 
-        const parentEl = paymentSelect.closest(".space-y-1, .form-group, div") || paymentSelect.parentElement;
-        parentEl.appendChild(container);
-      }
+          <div class="space-y-1">
+            <label for="pmRefInput" class="block text-xs font-semibold text-slate-200">
+              N° de Referencia del Pago Móvil *
+            </label>
+            <input
+              type="text"
+              id="pmRefInput"
+              oninput="syncPagoMovilRefFromBox()"
+              placeholder="Ingresa los dígitos de tu referencia"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+            />
+            <p class="text-[11px] text-slate-400">
+              Una vez realizada la transferencia por el monto indicado, coloca la referencia y pulsa <strong>Enviar Solicitud</strong>.
+            </p>
+          </div>
+        </div>
+      `;
+
+      const parentEl = paymentSelect.closest(".sm\\:col-span-2") || paymentSelect.parentElement;
+      parentEl.appendChild(container);
     }
 
     function formatBolivares(amountVes) {
@@ -1075,17 +1047,17 @@
       if (type === "Delivery") {
         delBox.classList.remove("hidden");
         parBox.classList.add("hidden");
-        delInputs.forEach(el => el.required = true);
+        delInputs.forEach(el => { el.required = true; });
         parInputs.forEach(el => { el.required = false; el.value = ""; });
       } else if (type === "Encomiendas") {
         parBox.classList.remove("hidden");
         delBox.classList.add("hidden");
-        parInputs.forEach(el => el.required = true);
+        parInputs.forEach(el => { el.required = true; });
         delInputs.forEach(el => { el.required = false; el.value = ""; });
       } else {
         delBox.classList.add("hidden");
         parBox.classList.add("hidden");
-        delInputs.forEach(el => el.required = false; el.value = ""; });
+        delInputs.forEach(el => { el.required = false; el.value = ""; });
         parInputs.forEach(el => { el.required = false; el.value = ""; });
       }
     }
@@ -1216,210 +1188,6 @@
       }
     }
 
-    document.getElementById("registerForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("btnRegister");
-      btn.disabled = true;
-      btn.textContent = "Registrando...";
-      document.getElementById("authError").classList.add("hidden");
-
-      const payload = {
-        action: "registerClient",
-        client: {
-          name: document.getElementById("regName").value.trim(),
-          idDocument: document.getElementById("regIdDoc").value.trim().toUpperCase(),
-          phone: document.getElementById("regPhone").value.trim(),
-          username: document.getElementById("regUser").value.trim(),
-          password: document.getElementById("regPass").value.trim(),
-          acceptedTerms: document.getElementById("regTerms").checked
-        }
-      };
-
-      try {
-        const res = await fetch(CLOUD_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-
-        if (data.status === "success") {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.client));
-          showOrderPortal(data.client);
-          e.target.reset();
-        } else {
-          showAuthError(data.message || "No se pudo completar el registro.");
-        }
-      } catch (err) {
-        showAuthError("Error de conexión: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Registrarme y Entrar";
-      }
-    });
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("btnLogin");
-      btn.disabled = true;
-      btn.textContent = "Verificando...";
-      document.getElementById("authError").classList.add("hidden");
-
-      const payload = {
-        action: "loginClient",
-        credentials: {
-          username: document.getElementById("loginUser").value.trim(),
-          password: document.getElementById("loginPass").value.trim()
-        }
-      };
-
-      try {
-        const res = await fetch(CLOUD_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-
-        if (data.status === "success") {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.client));
-          showOrderPortal(data.client);
-          e.target.reset();
-        } else {
-          showAuthError(data.message || "Credenciales inválidas.");
-        }
-      } catch (err) {
-        showAuthError("Error de conexión: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Ingresar";
-      }
-    });
-
-    document.getElementById("clientOrderForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("btnSubmitOrder");
-      const box = document.getElementById("orderConfirmation");
-      box.classList.add("hidden");
-
-      const serviceType = document.getElementById("cType").value;
-      const originVal = document.getElementById("cOrigin").value.trim();
-      const destVal = document.getElementById("cDestination").value.trim();
-      const paymentType = document.getElementById("cPayment").value;
-      const pmRefVal = document.getElementById("pmRefInput") ? document.getElementById("pmRefInput").value.trim() : "";
-      const mainRefVal = document.getElementById("cReference").value.trim();
-      const chosenRef = pmRefVal || mainRefVal;
-
-      if (paymentType === "Pago Móvil") {
-        const routeChanged =
-          !currentQuote.quotedOrigin ||
-          !currentQuote.quotedDestination ||
-          originVal !== currentQuote.quotedOrigin ||
-          destVal !== currentQuote.quotedDestination ||
-          Number(currentQuote.netAmount) <= 0;
-
-        if (routeChanged) {
-          resetQuoteState("Cambiaste la dirección o falta cotizar. Cotiza nuevamente antes de enviar.");
-          setPagoMovilStep("cotizar");
-          alert("Cambiaste el origen o destino después de cotizar (o aún no has cotizado). Por favor cotiza el viaje nuevamente.");
-          document.getElementById("btnCotizarViaje")?.focus();
-          return;
-        }
-
-        if (!chosenRef) {
-          setPagoMovilStep("pagar");
-          alert("Por favor realiza el Pago Móvil con los datos indicados e ingresa el número de referencia antes de solicitar el viaje.");
-          if (document.getElementById("pmRefInput")) {
-            document.getElementById("pmRefInput").focus();
-          }
-          return;
-        }
-      }
-
-      const paymentReference = paymentType === "Pago Móvil" ? chosenRef : "N/A";
-      const netAmountToSend = paymentType === "Pago Móvil" ? (Number(currentQuote.netAmount) || 0) : 0;
-
-      btn.disabled = true;
-      btn.textContent = "Enviando...";
-
-      let recName = "";
-      let recPhone = "";
-      let senInfo = "";
-      let parContent = "";
-      let extraSummary = "";
-
-      if (serviceType === "Delivery") {
-        recName = document.getElementById("delReceiverName").value.trim();
-        recPhone = document.getElementById("delReceiverPhone").value.trim();
-        extraSummary = ` | Recibe: ${recName} (${recPhone})`;
-      } else if (serviceType === "Encomiendas") {
-        const senName = document.getElementById("parSenderName").value.trim();
-        const senPhone = document.getElementById("parSenderPhone").value.trim();
-        const itemDesc = document.getElementById("parItemDesc").value.trim();
-        recName = document.getElementById("parReceiverName").value.trim();
-        recPhone = document.getElementById("parReceiverPhone").value.trim();
-
-        senInfo = `${senName} (${senPhone})`;
-        parContent = `${itemDesc} | Declara legalidad VE`;
-        extraSummary = ` | Entrega: ${senInfo} | Envía: ${itemDesc} | Recibe: ${recName} (${recPhone}) | Declara legalidad VE`;
-      }
-
-      const idDocVal = document.getElementById("cIdDoc").value.trim();
-      const orderId = "BR-" + Date.now().toString().slice(-6);
-
-      const order = {
-        id: orderId,
-        createdAt: new Date().toISOString(),
-        clientName: document.getElementById("cName").value.trim(),
-        clientPhone: document.getElementById("cPhone").value.trim(),
-        serviceType: serviceType,
-        origin: originVal,
-        destination: destVal,
-        netAmount: netAmountToSend,
-        paymentType: paymentType,
-        paymentReference: paymentReference,
-        status: "Disponible",
-        driverName: "",
-        driverPhone: "",
-        idDocument: idDocVal,
-        recipientName: recName,
-        recipientPhone: recPhone,
-        senderInfo: senInfo,
-        parcelContent: parContent,
-        notes: `ID/RIF: ${idDocVal} | Pago: ${paymentType} | Ref: ${paymentReference}${extraSummary}`
-      };
-
-      try {
-        await fetch(CLOUD_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "addOrder", order: order })
-        });
-
-        document.getElementById("cOrigin").value = "";
-        document.getElementById("cDestination").value = "";
-        document.getElementById("cPayment").value = "Corporativo";
-        resetQuoteState("");
-        handleServiceTypeChange();
-        handlePaymentChange();
-
-        box.innerHTML = `<strong>¡Solicitud enviada!</strong> Código <strong>${orderId}</strong>. Ya está registrada con tu referencia y en cola de asignación.`;
-        box.classList.remove("hidden");
-        refreshClientOrders(false);
-      } catch (err) {
-        alert("No se pudo enviar la solicitud: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Enviar Solicitud";
-      }
-    });
-
-    let mapPickerInstance = null;
-    let mapPickerMarker = null;
-    let mapTargetInputId = null;
-    let pickedLatLng = { lat: 10.4685, lng: -66.6075 }; // Guarenas / Guatire / Caracas
-    let pickedPlaceName = "";
-
     function openMapPicker(inputId, labelText) {
       mapTargetInputId = inputId;
       const modal = document.getElementById("mapPickerModal");
@@ -1538,6 +1306,231 @@
         modal.classList.remove("flex");
       }
     }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const client = JSON.parse(saved);
+          if (client && client.name && client.phone) {
+            showOrderPortal(client);
+          }
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+      ensurePagoMovilUI();
+      fetchLatestExchangeRate();
+      handleServiceTypeChange();
+      handlePaymentChange();
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#cOrigin") && !e.target.closest("#originSuggestions")) {
+          hideSuggestions("originSuggestions");
+        }
+        if (!e.target.closest("#cDestination") && !e.target.closest("#destinationSuggestions")) {
+          hideSuggestions("destinationSuggestions");
+        }
+      });
+
+      document.getElementById("registerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnRegister");
+        btn.disabled = true;
+        btn.textContent = "Registrando...";
+        document.getElementById("authError").classList.add("hidden");
+
+        const payload = {
+          action: "registerClient",
+          client: {
+            name: document.getElementById("regName").value.trim(),
+            idDocument: document.getElementById("regIdDoc").value.trim().toUpperCase(),
+            phone: document.getElementById("regPhone").value.trim(),
+            username: document.getElementById("regUser").value.trim(),
+            password: document.getElementById("regPass").value.trim(),
+            acceptedTerms: document.getElementById("regTerms").checked
+          }
+        };
+
+        try {
+          const res = await fetch(CLOUD_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (data.status === "success") {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.client));
+            showOrderPortal(data.client);
+            e.target.reset();
+          } else {
+            showAuthError(data.message || "No se pudo completar el registro.");
+          }
+        } catch (err) {
+          showAuthError("Error de conexión: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Registrarme y Entrar";
+        }
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnLogin");
+        btn.disabled = true;
+        btn.textContent = "Verificando...";
+        document.getElementById("authError").classList.add("hidden");
+
+        const payload = {
+          action: "loginClient",
+          credentials: {
+            username: document.getElementById("loginUser").value.trim(),
+            password: document.getElementById("loginPass").value.trim()
+          }
+        };
+
+        try {
+          const res = await fetch(CLOUD_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (data.status === "success") {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.client));
+            showOrderPortal(data.client);
+            e.target.reset();
+          } else {
+            showAuthError(data.message || "Credenciales inválidas.");
+          }
+        } catch (err) {
+          showAuthError("Error de conexión: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Ingresar";
+        }
+      });
+
+      document.getElementById("clientOrderForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnSubmitOrder");
+        const box = document.getElementById("orderConfirmation");
+        box.classList.add("hidden");
+
+        const serviceType = document.getElementById("cType").value;
+        const originVal = document.getElementById("cOrigin").value.trim();
+        const destVal = document.getElementById("cDestination").value.trim();
+        const paymentType = document.getElementById("cPayment").value;
+        const pmRefInput = document.getElementById("pmRefInput");
+        const pmRefVal = pmRefInput ? pmRefInput.value.trim() : "";
+        const mainRefVal = document.getElementById("cReference").value.trim();
+        const chosenRef = pmRefVal || mainRefVal;
+
+        if (paymentType === "Pago Móvil") {
+          const routeChanged =
+            !currentQuote.quotedOrigin ||
+            !currentQuote.quotedDestination ||
+            originVal !== currentQuote.quotedOrigin ||
+            destVal !== currentQuote.quotedDestination ||
+            Number(currentQuote.netAmount) <= 0;
+
+          if (routeChanged) {
+            resetQuoteState("Cambiaste la dirección o falta cotizar. Cotiza nuevamente antes de enviar.");
+            setPagoMovilStep("cotizar");
+            alert("Cambiaste el origen o destino después de cotizar (o aún no has cotizado). Por favor cotiza el viaje nuevamente.");
+            const cotizarBtn = document.getElementById("btnCotizarViaje");
+            if (cotizarBtn) cotizarBtn.focus();
+            return;
+          }
+
+          if (!chosenRef) {
+            setPagoMovilStep("pagar");
+            alert("Por favor realiza el Pago Móvil con los datos indicados e ingresa el número de referencia antes de solicitar el viaje.");
+            if (pmRefInput) pmRefInput.focus();
+            return;
+          }
+        }
+
+        const paymentReference = paymentType === "Pago Móvil" ? chosenRef : "N/A";
+        const netAmountToSend = paymentType === "Pago Móvil" ? (Number(currentQuote.netAmount) || 0) : 0;
+
+        btn.disabled = true;
+        btn.textContent = "Enviando...";
+
+        let recName = "";
+        let recPhone = "";
+        let senInfo = "";
+        let parContent = "";
+        let extraSummary = "";
+
+        if (serviceType === "Delivery") {
+          recName = document.getElementById("delReceiverName").value.trim();
+          recPhone = document.getElementById("delReceiverPhone").value.trim();
+          extraSummary = ` | Recibe: ${recName} (${recPhone})`;
+        } else if (serviceType === "Encomiendas") {
+          const senName = document.getElementById("parSenderName").value.trim();
+          const senPhone = document.getElementById("parSenderPhone").value.trim();
+          const itemDesc = document.getElementById("parItemDesc").value.trim();
+          recName = document.getElementById("parReceiverName").value.trim();
+          recPhone = document.getElementById("parReceiverPhone").value.trim();
+
+          senInfo = `${senName} (${senPhone})`;
+          parContent = `${itemDesc} | Declara legalidad VE`;
+          extraSummary = ` | Entrega: ${senInfo} | Envía: ${itemDesc} | Recibe: ${recName} (${recPhone}) | Declara legalidad VE`;
+        }
+
+        const idDocVal = document.getElementById("cIdDoc").value.trim();
+        const orderId = "BR-" + Date.now().toString().slice(-6);
+
+        const order = {
+          id: orderId,
+          createdAt: new Date().toISOString(),
+          clientName: document.getElementById("cName").value.trim(),
+          clientPhone: document.getElementById("cPhone").value.trim(),
+          serviceType: serviceType,
+          origin: originVal,
+          destination: destVal,
+          netAmount: netAmountToSend,
+          paymentType: paymentType,
+          paymentReference: paymentReference,
+          status: "Disponible",
+          driverName: "",
+          driverPhone: "",
+          idDocument: idDocVal,
+          recipientName: recName,
+          recipientPhone: recPhone,
+          senderInfo: senInfo,
+          parcelContent: parContent,
+          notes: `ID/RIF: ${idDocVal} | Pago: ${paymentType} | Ref: ${paymentReference}${extraSummary}`
+        };
+
+        try {
+          await fetch(CLOUD_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "addOrder", order: order })
+          });
+
+          document.getElementById("cOrigin").value = "";
+          document.getElementById("cDestination").value = "";
+          document.getElementById("cPayment").value = "Corporativo";
+          resetQuoteState("");
+          handleServiceTypeChange();
+          handlePaymentChange();
+
+          box.innerHTML = `<strong>¡Solicitud enviada!</strong> Código <strong>${orderId}</strong>. Ya está registrada con tu referencia y en cola de asignación.`;
+          box.classList.remove("hidden");
+          refreshClientOrders(false);
+        } catch (err) {
+          alert("No se pudo enviar la solicitud: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Enviar Solicitud";
+        }
+      });
+    });
   </script>
 </body>
 </html>
