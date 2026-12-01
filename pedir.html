@@ -273,37 +273,47 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="relative">
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Ubicación *</label>
-            <div class="flex gap-2">
-              <input type="text" id="cOrigin" autocomplete="off" required placeholder="Escribe un lugar (ej. Buen...) o usa el mapa"
-                oninput="handleLocationInput('cOrigin', 'originSuggestions'); invalidateQuoteIfRouteChanged();"
-                onchange="invalidateQuoteIfRouteChanged();"
-                onfocus="handleLocationInput('cOrigin', 'originSuggestions')"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-              <button type="button" onclick="openMapPicker('cOrigin', 'Ubicación')" title="Elegir en el mapa"
-                class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
-                📍 Mapa
-              </button>
+        <div class="space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="relative">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Ubicación *</label>
+              <div class="flex gap-2">
+                <input type="text" id="cOrigin" autocomplete="off" required placeholder="Escribe un lugar (ej. Buen...) o usa el mapa"
+                  oninput="handleLocationInput('cOrigin', 'originSuggestions'); invalidateQuoteIfRouteChanged();"
+                  onchange="invalidateQuoteIfRouteChanged();"
+                  onfocus="handleLocationInput('cOrigin', 'originSuggestions')"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                <button type="button" onclick="openMapPicker('cOrigin', 'Ubicación')" title="Elegir en el mapa"
+                  class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
+                  📍 Mapa
+                </button>
+              </div>
+              <div id="originSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
             </div>
-            <div id="originSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
+
+            <div class="relative">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Destino *</label>
+              <div class="flex gap-2">
+                <input type="text" id="cDestination" autocomplete="off" required placeholder="Escribe un lugar o usa el mapa"
+                  oninput="handleLocationInput('cDestination', 'destinationSuggestions'); invalidateQuoteIfRouteChanged();"
+                  onchange="invalidateQuoteIfRouteChanged();"
+                  onfocus="handleLocationInput('cDestination', 'destinationSuggestions')"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                <button type="button" onclick="openMapPicker('cDestination', 'Destino')" title="Elegir en el mapa"
+                  class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
+                  📍 Mapa
+                </button>
+              </div>
+              <div id="destinationSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
+            </div>
           </div>
 
-          <div class="relative">
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Destino *</label>
-            <div class="flex gap-2">
-              <input type="text" id="cDestination" autocomplete="off" required placeholder="Escribe un lugar o usa el mapa"
-                oninput="handleLocationInput('cDestination', 'destinationSuggestions'); invalidateQuoteIfRouteChanged();"
-                onchange="invalidateQuoteIfRouteChanged();"
-                onfocus="handleLocationInput('cDestination', 'destinationSuggestions')"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-              <button type="button" onclick="openMapPicker('cDestination', 'Destino')" title="Elegir en el mapa"
-                class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
-                📍 Mapa
-              </button>
-            </div>
-            <div id="destinationSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <div id="recentPlacesBar" class="hidden flex-wrap items-center gap-1.5 text-[11px] text-slate-400"></div>
+            <button type="button" id="btnSwapRoute" onclick="swapOriginAndDestination()"
+              class="ml-auto px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+              ⇄ Intercambiar origen y destino
+            </button>
           </div>
         </div>
 
@@ -433,6 +443,7 @@
     const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
     const STORAGE_KEY = "barry_rides_client_session";
     const RATE_STORAGE_KEY = "barry_rides_ves_rate";
+    const RECENT_PLACES_KEY = "barry_rides_recent_places";
     const DEFAULT_VES_RATE = 48.00;
 
     // Radio operativo: Guarenas, Guatire y Caracas (Gran Caracas / Miranda)
@@ -467,6 +478,107 @@
     let mapTargetInputId = null;
     let pickedLatLng = { lat: 10.4685, lng: -66.6075 };
     let pickedPlaceName = "";
+
+    function getRecentPlaces() {
+      try {
+        const raw = localStorage.getItem(RECENT_PLACES_KEY);
+        const list = JSON.parse(raw);
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecentPlace(placeText) {
+      const clean = String(placeText || "").trim();
+      if (clean.length < 3) return;
+      const current = getRecentPlaces().filter(item => item.toLowerCase() !== clean.toLowerCase());
+      current.unshift(clean);
+      const trimmed = current.slice(0, 4);
+      localStorage.setItem(RECENT_PLACES_KEY, JSON.stringify(trimmed));
+      renderRecentPlacesBar();
+    }
+
+    function applyRecentPlace(placeText) {
+      const originEl = document.getElementById("cOrigin");
+      const destEl = document.getElementById("cDestination");
+      if (!originEl) return;
+
+      if (!originEl.value.trim()) {
+        originEl.value = placeText;
+        invalidateQuoteIfRouteChanged();
+        originEl.dispatchEvent(new Event("change"));
+      } else if (destEl && !destEl.value.trim()) {
+        destEl.value = placeText;
+        invalidateQuoteIfRouteChanged();
+        destEl.dispatchEvent(new Event("change"));
+      } else {
+        originEl.value = placeText;
+        invalidateQuoteIfRouteChanged();
+        originEl.dispatchEvent(new Event("change"));
+      }
+    }
+
+    function renderRecentPlacesBar() {
+      const bar = document.getElementById("recentPlacesBar");
+      if (!bar) return;
+      const places = getRecentPlaces();
+      if (!places.length) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+
+      bar.innerHTML = `<span class="text-slate-500">Recientes:</span>` + places.map((p, idx) => `
+        <button type="button" data-recent-idx="${idx}"
+          class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-300 truncate max-w-[160px] transition cursor-pointer"
+          title="${p}">
+          ${p}
+        </button>
+      `).join("");
+
+      bar.querySelectorAll("button[data-recent-idx]").forEach((btn, idx) => {
+        btn.addEventListener("click", () => applyRecentPlace(places[idx]));
+      });
+      bar.classList.remove("hidden");
+      bar.classList.add("flex");
+    }
+
+    function swapOriginAndDestination() {
+      const originEl = document.getElementById("cOrigin");
+      const destEl = document.getElementById("cDestination");
+      if (!originEl || !destEl) return;
+
+      const temp = originEl.value;
+      originEl.value = destEl.value;
+      destEl.value = temp;
+      invalidateQuoteIfRouteChanged();
+      originEl.dispatchEvent(new Event("change"));
+    }
+
+    function setOrderSubmissionLock(isLocked) {
+      const fieldsToLock = [
+        "cType",
+        "cOrigin",
+        "cDestination",
+        "cPayment",
+        "pmRefInput",
+        "cReference",
+        "btnCotizarViaje",
+        "btnSwapRoute"
+      ];
+      fieldsToLock.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === "cReference" && document.getElementById("cPayment")?.value !== "Pago Móvil") return;
+        el.disabled = isLocked;
+      });
+    }
+
+    function isValidPaymentReference(ref) {
+      const clean = String(ref || "").trim();
+      return /^[A-Za-z0-9-]{4,24}$/.test(clean);
+    }
 
     function copyToClipboardText(text, btnEl, defaultLabel) {
       const val = String(text || "").trim();
@@ -598,6 +710,16 @@
       return parts.join(", ") || item.display_name || "";
     }
 
+    function scoreLocalPriority(item) {
+      const text = `${item.display_name || ""} ${JSON.stringify(item.address || {})}`.toLowerCase();
+      let score = 0;
+      if (text.includes("guarenas")) score += 30;
+      if (text.includes("guatire")) score += 30;
+      if (text.includes("caracas") || text.includes("libertador") || text.includes("chacao") || text.includes("baruta") || text.includes("sucre") || text.includes("hatillo")) score += 25;
+      if (text.includes("miranda")) score += 10;
+      return score;
+    }
+
     function handleLocationInput(inputId, boxId) {
       const inputEl = document.getElementById(inputId);
       const boxEl = document.getElementById(boxId);
@@ -617,7 +739,7 @@
           url.searchParams.set("q", query + ", Venezuela");
           url.searchParams.set("format", "jsonv2");
           url.searchParams.set("addressdetails", "1");
-          url.searchParams.set("limit", "6");
+          url.searchParams.set("limit", "8");
           url.searchParams.set("viewbox", SERVICE_VIEWBOX);
           url.searchParams.set("bounded", "0");
           url.searchParams.set("accept-language", "es");
@@ -626,13 +748,15 @@
             headers: { Accept: "application/json" }
           });
           if (!res.ok) return;
-          const results = await res.json();
+          const rawResults = await res.json();
 
-          if (!Array.isArray(results) || results.length === 0) {
+          if (!Array.isArray(rawResults) || rawResults.length === 0) {
             boxEl.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400">No se encontraron lugares con "${query}" en el radio.</div>`;
             boxEl.classList.remove("hidden");
             return;
           }
+
+          const results = [...rawResults].sort((a, b) => scoreLocalPriority(b) - scoreLocalPriority(a)).slice(0, 6);
 
           boxEl.innerHTML = results.map((item, idx) => {
             const shortLabel = formatShortPlaceName(item);
@@ -838,7 +962,7 @@
               type="text"
               id="pmRefInput"
               oninput="syncPagoMovilRefFromBox()"
-              placeholder="Ingresa los dígitos de tu referencia"
+              placeholder="Ingresa los dígitos de tu referencia (mín. 4)"
               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
             />
             <p class="text-[11px] text-slate-400">
@@ -932,7 +1056,7 @@
       const pmRefInput = document.getElementById("pmRefInput");
       const mainRefInput = document.getElementById("cReference");
       if (pmRefInput && mainRefInput) {
-        mainRefInput.value = pmRefInput.value;
+        mainRefInput.value = pmRefInput.value.trim();
       }
     }
 
@@ -985,7 +1109,7 @@
           currentQuote.quotedDestination = destination;
           updatePagoMovilAmountsUI();
           if (statusEl) {
-            statusEl.textContent = "Cotización calculada.";
+            statusEl.textContent = "Cotización calculada. Revisa el monto y pasa a Datos de Pago.";
             statusEl.className = "text-xs text-emerald-400 font-semibold";
           }
         } else {
@@ -1093,6 +1217,7 @@
       document.getElementById("cName").value = client.name;
       document.getElementById("cPhone").value = client.phone;
       document.getElementById("cIdDoc").value = client.idDocument || "No registrado";
+      renderRecentPlacesBar();
       refreshClientOrders(false);
       startClientAutoSync();
     }
@@ -1399,6 +1524,7 @@
         }
       }
       ensurePagoMovilUI();
+      renderRecentPlacesBar();
       fetchLatestExchangeRate();
       handleServiceTypeChange();
       handlePaymentChange();
@@ -1530,6 +1656,13 @@
             if (pmRefInput) pmRefInput.focus();
             return;
           }
+
+          if (!isValidPaymentReference(chosenRef)) {
+            setPagoMovilStep("pagar");
+            alert("Ingresa una referencia válida de al menos 4 caracteres sin espacios extra.");
+            if (pmRefInput) pmRefInput.focus();
+            return;
+          }
         }
 
         const paymentReference = paymentType === "Pago Móvil" ? chosenRef : "N/A";
@@ -1537,6 +1670,7 @@
 
         btn.disabled = true;
         btn.textContent = "Enviando...";
+        setOrderSubmissionLock(true);
 
         let recName = "";
         let recPhone = "";
@@ -1592,6 +1726,9 @@
             body: JSON.stringify({ action: "addOrder", order: order })
           });
 
+          saveRecentPlace(originVal);
+          saveRecentPlace(destVal);
+
           document.getElementById("cOrigin").value = "";
           document.getElementById("cDestination").value = "";
           document.getElementById("cPayment").value = "Corporativo";
@@ -1605,6 +1742,7 @@
         } catch (err) {
           alert("No se pudo enviar la solicitud: " + err.message);
         } finally {
+          setOrderSubmissionLock(false);
           btn.disabled = false;
           btn.textContent = "Enviar Solicitud";
         }
