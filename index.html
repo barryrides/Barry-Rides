@@ -81,59 +81,56 @@
     <div id="mainAppWrapper" class="hidden">
         <!-- Header -->
         <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-40 shadow-lg">
-            <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row justify-between items-center gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 bg-white border border-slate-700 rounded-xl flex items-center justify-center shadow-md p-1 overflow-hidden shrink-0">
-                        <img src="logo-barry-rides.png" alt="Barry Rides Logo" class="w-full h-full object-contain"> 
+            <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row justify-between items-center gap-3">
+                <!-- Izquierda: Actualizar y Respaldar + Identidad -->
+                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="fetchFromCloud(true)" id="cloudFetchBtn" class="bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-2 rounded-xl font-semibold shadow-lg shadow-sky-600/30 transition-all flex items-center gap-2 text-sm cursor-pointer" title="Descargar últimos datos de la nube">
+                            <i class="fa-solid fa-cloud-arrow-down" id="cloudFetchIcon"></i> Actualizar
+                        </button>
+                        <button type="button" onclick="syncWithCloud()" id="cloudSyncBtn" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 rounded-xl font-semibold shadow-lg shadow-cyan-600/30 transition-all flex items-center gap-2 text-sm cursor-pointer" title="Subir respaldo completo a Google Sheets">
+                            <i class="fa-solid fa-cloud-arrow-up" id="cloudIcon"></i> Respaldar
+                        </button>
                     </div>
-                    <div>
-                        <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                            Barry Rides <span class="text-[11px] uppercase px-2 py-0.5 rounded bg-green-500/20 text-green-400 font-semibold border border-green-500/30">Cloud Pro</span>
-                        </h1>
-                        <p class="text-xs text-slate-400" id="syncStatusText">Sincronización automática activa</p>
+
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 bg-white border border-slate-700 rounded-xl flex items-center justify-center shadow-md p-1 overflow-hidden shrink-0">
+                            <img src="logo-barry-rides.png" alt="Barry Rides Logo" class="w-full h-full object-contain">
+                        </div>
+                        <div>
+                            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                                Barry Rides <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-green-500/20 text-green-400 font-semibold border border-green-500/30">Cloud Pro</span>
+                            </h1>
+                            <p class="text-[11px] text-slate-400" id="syncStatusText">Sincronización automática activa</p>
+                        </div>
                     </div>
                 </div>
-                
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <div class="flex flex-wrap items-center gap-2.5">
-          <div id="adminRateBox" class="flex flex-wrap items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2">
-            <label for="adminVesRateInput" class="text-xs font-semibold text-slate-300">
-              Tasa Bs/$:
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              min="0.01"
-              id="adminVesRateInput"
-              placeholder="48.00"
-              class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-bold text-amber-300 focus:outline-none focus:border-emerald-500"
-            />
-            <button
-              type="button"
-              id="btnSaveVesRate"
-              onclick="saveAdminExchangeRate()"
-              class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer"
-            >
-              Guardar Tasa
-            </button>
-            <span id="adminRateStatus" class="text-[11px] text-slate-400"></span>
-          </div>
 
-          <button type="button" onclick="fetchFromCloud(true)" id="cloudFetchBtn" ...>  <button type="button" onclick="fetchFromCloud(true)" id="cloudFetchBtn" class="bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-2 rounded-xl font-semibold shadow-lg shadow-sky-600/30 transition-all flex items-center gap-2 text-sm cursor-pointer" title="Descargar últimos datos de la nube">
-                        <i class="fa-solid fa-cloud-arrow-down" id="cloudFetchIcon"></i> Actualizar
-                    </button>
-                    <button type="button" onclick="syncWithCloud()" id="cloudSyncBtn" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 rounded-xl font-semibold shadow-lg shadow-cyan-600/30 transition-all flex items-center gap-2 text-sm cursor-pointer" title="Subir respaldo completo a Google Sheets">
-                        <i class="fa-solid fa-cloud-arrow-up" id="cloudIcon"></i> Respaldar
-                    </button>
-                    <button type="button" onclick="openModal('serviceModal')" class="bg-green-600 hover:bg-green-500 text-white px-3.5 py-2 rounded-xl font-semibold shadow-lg shadow-green-600/30 transition-all flex items-center gap-2 text-sm cursor-pointer">
-                        <i class="fa-solid fa-plus-circle"></i> Nuevo Servicio
-                    </button>
-                    <button type="button" onclick="openDirectoryModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl font-semibold shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2 text-sm cursor-pointer">
-                        <i class="fa-solid fa-address-book"></i> Directorio
-                    <button type="button" id="btnCerrarSemana" onclick="cerrarSemana()" class="bg-amber-600 hover:bg-amber-500 text-white px-3.5 py-2 rounded-xl font-semibold shadow-lg shadow-amber-600/30 transition-all flex items-center gap-2 text-sm cursor-pointer" title="Ejecutar cierre semanal (Lunes a Domingo)">
-                        <i class="fa-solid fa-calendar-check"></i> Cierre Semanal
-                    </button>
-                    </button>
+                <!-- Derecha: Tasa Bs/$, Exportar y Cerrar Sesión -->
+                <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
+                    <div id="adminRateBox" class="flex flex-wrap items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5">
+                        <label for="adminVesRateInput" class="text-xs font-semibold text-slate-300">
+                            Tasa Bs/$:
+                        </label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0.01"
+                            id="adminVesRateInput"
+                            placeholder="48.00"
+                            class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-bold text-amber-300 focus:outline-none focus:border-emerald-500"
+                        />
+                        <button
+                            type="button"
+                            id="btnSaveVesRate"
+                            onclick="saveAdminExchangeRate()"
+                            class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer"
+                        >
+                            Guardar Tasa
+                        </button>
+                        <span id="adminRateStatus" class="text-[11px] text-slate-400"></span>
+                    </div>
+
                     <button type="button" onclick="exportToCSV()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-2 rounded-xl font-semibold border border-slate-600 transition-all flex items-center gap-2 text-sm cursor-pointer" title="Exportar CSV">
                         <i class="fa-solid fa-file-excel text-green-400"></i>
                     </button>
@@ -152,7 +149,7 @@
                 <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-4 shadow-sm">
                     <div class="flex justify-between items-start">
                         <div>
-                            <p class="text-xs uppercase tracking-wider font-semibold text-slate-400">Total Servicios</p>
+                            <p class="text-xs uppercase tracking-wider font-semibold text-slate-400">Servicios Activos</p>
                             <h3 id="kpiTotalOrders" class="text-2xl font-bold text-white mt-1">0</h3>
                         </div>
                         <div class="p-2.5 bg-blue-500/10 text-blue-400 rounded-xl">
@@ -160,7 +157,7 @@
                         </div>
                     </div>
                     <div class="mt-2.5 flex items-center gap-2 text-xs text-slate-400">
-                        <span id="kpiAvailableCount" class="text-cyan-400 font-semibold">0 disponibles</span> • 
+                        <span id="kpiAvailableCount" class="text-cyan-400 font-semibold">0 disponibles</span> •
                         <span id="kpiActiveCount" class="text-emerald-400 font-semibold">0 asignados</span>
                     </div>
                 </div>
@@ -188,7 +185,7 @@
                             <i class="fa-solid fa-money-bill-wave text-lg"></i>
                         </div>
                     </div>
-                    <div class="mt-2.5 text-xs text-slate-400">Total neto a transferir a flota</div>
+                    <div class="mt-2.5 text-xs text-slate-400">Neto menos el 20% por servicio</div>
                 </div>
 
                 <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-4 shadow-sm">
@@ -205,85 +202,217 @@
                 </div>
             </div>
 
-            <!-- Filters and Search -->
-            <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
-                <div class="w-full md:w-96 relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
-                    <input type="text" id="searchInput" oninput="renderApp()" placeholder="Buscar por cliente, teléfono, ref, conductor..." 
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-green-500">
-                </div>
+            <!-- Layout Lateral estilo pedir.html + Contenido Principal -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
 
-                <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
-                    <select id="filterType" onchange="renderApp()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-green-500">
-                        <option value="">Todos los Tipos</option>
-                        <option value="Traslados">Traslados</option>
-                        <option value="Delivery">Delivery</option>
-                        <option value="Encomiendas">Encomiendas</option>
-                    </select>
+                <!-- Menú Lateral Izquierdo -->
+                <aside class="md:col-span-3 bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3 flex flex-col gap-1.5 shadow-sm">
+                    <button type="button" data-section="dispatch" onclick="switchMainSection('dispatch')"
+                        class="side-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold bg-green-600 text-white transition-all flex items-center gap-2.5 cursor-pointer">
+                        <i class="fa-solid fa-list-check w-4 text-center"></i>
+                        <span>Servicios Activos</span>
+                    </button>
 
-                    <select id="filterPayment" onchange="renderApp()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-green-500">
-                        <option value="">Todos los Pagos</option>
-                        <option value="Corporativo">Corporativo</option>
-                        <option value="Pago Móvil">Pago Móvil</option>
-                        <option value="Convenio">Convenio</option>
-                    </select>
+                    <button type="button" onclick="openModal('serviceModal')"
+                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-700/80 transition-all flex items-center gap-2.5 cursor-pointer">
+                        <i class="fa-solid fa-plus-circle text-green-400 w-4 text-center"></i>
+                        <span>Nuevo Servicio</span>
+                    </button>
 
-                    <select id="filterStatus" onchange="renderApp()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-green-500">
-                        <option value="">Todos los Estados</option>
-                        <option value="Disponible">Disponible (Sin Asignar)</option>
-                        <option value="Pendiente">Pendiente</option>
-                        <option value="En Curso">En Curso</option>
-                        <option value="Completado">Completado</option>
-                        <option value="Cancelado">Cancelado</option>
-                    </select>
-                </div>
-            </div>
+                    <button type="button" onclick="openDirectoryModal()"
+                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-700/80 transition-all flex items-center gap-2.5 cursor-pointer">
+                        <i class="fa-solid fa-address-book text-indigo-400 w-4 text-center"></i>
+                        <span>Directorio</span>
+                    </button>
 
-            <!-- Content Grid: Table & Driver Summary Sidebar -->
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                
-                <!-- Orders Table -->
-                <div class="lg:col-span-3 bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl overflow-hidden shadow-sm">
-                    <div class="px-5 py-3.5 border-b border-slate-700/80 flex justify-between items-center">
-                        <h2 class="font-bold text-white flex items-center gap-2 text-sm">
-                            <i class="fa-solid fa-list-check text-green-400"></i> Listado de Servicios Barry Rides
-                        </h2>
-                        <span id="orderCountBadge" class="text-xs bg-slate-700 text-slate-300 px-2.5 py-1 rounded-full font-semibold">0 servicios</span>
-                    </div>
+                    <button type="button" data-section="clients" onclick="switchMainSection('clients')"
+                        class="side-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700/80 transition-all flex items-center justify-between cursor-pointer">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-users text-sky-400 w-4 text-center"></i>
+                            <span>Clientes</span>
+                        </span>
+                        <span id="sidebarClientDebtBadge" class="text-[11px] font-mono text-amber-300">$0.00</span>
+                    </button>
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead>
-                                <tr class="bg-slate-900/60 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-700/80">
-                                    <th class="py-3 px-4 font-semibold">Servicio / Cliente</th>
-                                    <th class="py-3 px-4 font-semibold">Fecha y Hora</th>
-                                    <th class="py-3 px-4 font-semibold">Ruta (Origen → Destino)</th>
-                                    <th class="py-3 px-4 font-semibold">Conductor Asignado</th>
-                                    <th class="py-3 px-4 font-semibold">Montos / Pago</th>
-                                    <th class="py-3 px-4 font-semibold">Estado</th>
-                                    <th class="py-3 px-4 font-semibold text-right">Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody id="ordersTableBody" class="divide-y divide-slate-700/50 text-slate-300">
-                                <!-- Rows injected via JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                    <button type="button" data-section="drivers" onclick="switchMainSection('drivers')"
+                        class="side-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700/80 transition-all flex items-center justify-between cursor-pointer">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-motorcycle text-amber-400 w-4 text-center"></i>
+                            <span>Conductores</span>
+                        </span>
+                        <span id="sidebarDriverBalBadge" class="text-[11px] font-mono text-emerald-300">$0.00</span>
+                    </button>
 
-                <!-- Sidebar: Driver Performance -->
-                <div class="space-y-6">
-                    <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-4 shadow-sm">
-                        <h3 class="font-bold text-white text-sm mb-3 flex items-center justify-between">
-                            <span><i class="fa-solid fa-id-card-clip text-amber-400 mr-2"></i> Rendimiento por Conductor</span>
-                            <span id="driverCountBadge" class="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full">0</span>
-                        </h3>
-                        <div id="driverSummaryList" class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
-                            <!-- Driver cards injected here -->
+                    <button type="button" data-section="completed" onclick="switchMainSection('completed')"
+                        class="side-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700/80 transition-all flex items-center justify-between cursor-pointer">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-circle-check text-emerald-400 w-4 text-center"></i>
+                            <span>Completados</span>
+                        </span>
+                        <span id="sidebarCompletedCount" class="px-2 py-0.5 rounded-full bg-slate-900 text-[11px] text-emerald-300 font-bold">0</span>
+                    </button>
+
+                    <button type="button" id="btnCerrarSemana" onclick="cerrarSemana()"
+                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-amber-300 hover:text-white hover:bg-amber-600/20 border border-amber-500/20 transition-all flex items-center gap-2.5 cursor-pointer mt-1"
+                        title="Ejecutar cierre semanal (Lunes a Domingo)">
+                        <i class="fa-solid fa-calendar-check w-4 text-center"></i>
+                        <span>Cierre Semanal</span>
+                    </button>
+                </aside>
+
+                <!-- Área Principal Derecha -->
+                <div class="md:col-span-9 space-y-6">
+
+                    <!-- SECCIÓN 1: DESPACHO ACTIVO (SIN COMPLETADOS) -->
+                    <section id="section-dispatch" class="main-section space-y-6">
+                        <!-- Filters and Search -->
+                        <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
+                            <div class="w-full md:w-80 relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
+                                <input type="text" id="searchInput" oninput="renderApp()" placeholder="Buscar por cliente, teléfono, ref, conductor..."
+                                    class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-green-500">
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+                                <select id="filterType" onchange="renderApp()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-green-500">
+                                    <option value="">Todos los Tipos</option>
+                                    <option value="Traslados">Traslados</option>
+                                    <option value="Delivery">Delivery</option>
+                                    <option value="Encomiendas">Encomiendas</option>
+                                </select>
+
+                                <select id="filterPayment" onchange="renderApp()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-green-500">
+                                    <option value="">Todos los Pagos</option>
+                                    <option value="Corporativo">Corporativo</option>
+                                    <option value="Pago Móvil">Pago Móvil</option>
+                                    <option value="Convenio">Convenio</option>
+                                </select>
+
+                                <select id="filterStatus" onchange="renderApp()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-green-500">
+                                    <option value="">Activos (Todos)</option>
+                                    <option value="Disponible">Disponible (Sin Asignar)</option>
+                                    <option value="Pendiente">Pendiente</option>
+                                    <option value="En Curso">En Curso</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
+                        <!-- Content Grid: Table & Driver Summary Sidebar -->
+                        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                            <!-- Orders Table (Active only) -->
+                            <div class="lg:col-span-3 bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl overflow-hidden shadow-sm">
+                                <div class="px-5 py-3.5 border-b border-slate-700/80 flex justify-between items-center">
+                                    <h2 class="font-bold text-white flex items-center gap-2 text-sm">
+                                        <i class="fa-solid fa-list-check text-green-400"></i> Listado de Servicios Barry Rides
+                                    </h2>
+                                    <span id="orderCountBadge" class="text-xs bg-slate-700 text-slate-300 px-2.5 py-1 rounded-full font-semibold">0 servicios</span>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse text-sm">
+                                        <thead>
+                                            <tr class="bg-slate-900/60 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-700/80">
+                                                <th class="py-3 px-4 font-semibold">Servicio / Cliente</th>
+                                                <th class="py-3 px-4 font-semibold">Fecha y Hora</th>
+                                                <th class="py-3 px-4 font-semibold">Ruta (Origen → Destino)</th>
+                                                <th class="py-3 px-4 font-semibold">Conductor Asignado</th>
+                                                <th class="py-3 px-4 font-semibold">Montos / Pago</th>
+                                                <th class="py-3 px-4 font-semibold">Estado</th>
+                                                <th class="py-3 px-4 font-semibold text-right">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="ordersTableBody" class="divide-y divide-slate-700/50 text-slate-300">
+                                            <!-- Rows injected via JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Sidebar: Driver Performance -->
+                            <div class="space-y-6">
+                                <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-4 shadow-sm">
+                                    <h3 class="font-bold text-white text-sm mb-3 flex items-center justify-between">
+                                        <span><i class="fa-solid fa-id-card-clip text-amber-400 mr-2"></i> Rendimiento por Conductor</span>
+                                        <span id="driverCountBadge" class="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                                    </h3>
+                                    <div id="driverSummaryList" class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
+                                        <!-- Driver cards injected here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SECCIÓN 2: CLIENTES (DEUDA) -->
+                    <section id="section-clients" class="main-section hidden bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-users text-sky-400"></i> Deuda de Clientes
+                                </h2>
+                                <p class="text-xs text-slate-400">Saldo pendiente por cobrar en servicios Corporativo y Convenio</p>
+                            </div>
+                            <span id="totalClientDebtSummary" class="text-sm font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-xl">
+                                Deuda total: $0.00
+                            </span>
+                        </div>
+                        <div id="clientsDebtTableContainer" class="overflow-x-auto">
+                            <!-- Injected via JS -->
+                        </div>
+                    </section>
+
+                    <!-- SECCIÓN 3: CONDUCTORES (SALDO: NETO MENOS 20%) -->
+                    <section id="section-drivers" class="main-section hidden bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-motorcycle text-amber-400"></i> Saldo de Conductores
+                                </h2>
+                                <p class="text-xs text-slate-400">Calculado como monto neto menos el 20% (80% correspondiente al conductor)</p>
+                            </div>
+                            <span id="totalDriverBalanceSummary" class="text-sm font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-xl">
+                                Saldo total flota: $0.00
+                            </span>
+                        </div>
+                        <div id="driversBalanceTableContainer" class="overflow-x-auto">
+                            <!-- Injected via JS -->
+                        </div>
+                    </section>
+
+                    <!-- SECCIÓN 4: SERVICIOS COMPLETADOS (SEPARADOS DE LA PANTALLA PRINCIPAL) -->
+                    <section id="section-completed" class="main-section hidden bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-check text-emerald-400"></i> Servicios Completados
+                                </h2>
+                                <p class="text-xs text-slate-400">Historial separado de la pantalla principal de despacho</p>
+                            </div>
+                            <span id="completedSectionCount" class="text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full font-semibold">
+                                0 completados
+                            </span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-900/60 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-700/80">
+                                        <th class="py-3 px-4 font-semibold">Servicio / Cliente</th>
+                                        <th class="py-3 px-4 font-semibold">Fecha y Hora</th>
+                                        <th class="py-3 px-4 font-semibold">Ruta (Origen → Destino)</th>
+                                        <th class="py-3 px-4 font-semibold">Conductor</th>
+                                        <th class="py-3 px-4 font-semibold">Neto / Conductor (80%)</th>
+                                        <th class="py-3 px-4 font-semibold">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="completedOrdersTableBody" class="divide-y divide-slate-700/50 text-slate-300">
+                                    <!-- Rows injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </div>
             </div>
 
         </main>
@@ -300,7 +429,7 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            
+
             <div class="flex flex-col flex-1 overflow-hidden">
                 <div class="p-4 space-y-3 overflow-y-auto flex-1">
                     <input type="hidden" id="serviceId">
@@ -327,7 +456,7 @@
 
                         <div>
                             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Contacto Cliente *</label>
-                            <input type="text" id="clientPhone" placeholder="Ej. 04121234567" 
+                            <input type="text" id="clientPhone" placeholder="Ej. 04121234567"
                                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-green-500">
                         </div>
                     </div>
@@ -353,19 +482,19 @@
 
                     <div>
                         <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Referencia de la Transacción</label>
-                        <input type="text" id="paymentReference" placeholder="Ej. Ref #458921 / N/A" 
+                        <input type="text" id="paymentReference" placeholder="Ej. Ref #458921 / N/A"
                             class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-green-500 font-mono">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Origen *</label>
-                            <input type="text" id="origin" placeholder="Ej. Altamira" 
+                            <input type="text" id="origin" placeholder="Ej. Altamira"
                                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-green-500">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Destino *</label>
-                            <input type="text" id="destination" placeholder="Ej. Las Mercedes" 
+                            <input type="text" id="destination" placeholder="Ej. Las Mercedes"
                                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-green-500">
                         </div>
                     </div>
@@ -374,7 +503,7 @@
                         <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Cobro Cliente (USD $) *</label>
                         <div class="relative">
                             <span class="absolute left-3 top-2 text-green-400 font-bold text-sm">$</span>
-                            <input type="number" step="0.01" id="netAmount" oninput="calculateSplit()" placeholder="0.00" 
+                            <input type="number" step="0.01" id="netAmount" oninput="calculateSplit()" placeholder="0.00"
                                 class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-green-500 font-bold text-green-400">
                         </div>
                     </div>
@@ -396,7 +525,7 @@
 
                     <div>
                         <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Observaciones / Notas</label>
-                        <input type="text" id="notes" placeholder="Ej. Timbre 4B, llevar cambio de $20..." 
+                        <input type="text" id="notes" placeholder="Ej. Timbre 4B, llevar cambio de $20..."
                             class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-green-500">
                     </div>
                 </div>
@@ -444,13 +573,13 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Nombre Conductor</label>
-                            <input type="text" id="assignedDriverName" placeholder="Ej. Exley Barrientos" 
+                            <input type="text" id="assignedDriverName" placeholder="Ej. Exley Barrientos"
                                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-green-500">
                         </div>
 
                         <div>
                             <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Teléfono Conductor</label>
-                            <input type="text" id="assignedDriverPhone" placeholder="Ej. 04125484181" 
+                            <input type="text" id="assignedDriverPhone" placeholder="Ej. 04125484181"
                                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-green-500">
                         </div>
                     </div>
@@ -533,11 +662,13 @@
     <!-- JavaScript Application Logic with Stabilized Two-Way Cloud Sync -->
     <script>
         const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
+        const ADMIN_RATE_STORAGE_KEY = "barry_rides_ves_rate";
         let isSyncingToCloud = false;
 
         function enterDashboard() {
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('mainAppWrapper').classList.remove('hidden');
+            loadAdminExchangeRate();
             renderApp();
             fetchFromCloud(false);
         }
@@ -569,18 +700,19 @@
         window.addEventListener('DOMContentLoaded', () => {
             if (localStorage.getItem('barry_rides_logged') === 'true') {
                 enterDashboard();
+            } else {
+                loadAdminExchangeRate();
             }
 
-            // Sincronización automática cada 20 segundos para respuesta ágil del operador
-setInterval(() => {
-  if (
-    !document.hidden &&
-    localStorage.getItem('barry_rides_logged') === 'true' &&
-    !isSyncingToCloud
-  ) {
-    fetchFromCloud(false);
-  }
-}, 20000);
+            setInterval(() => {
+                if (
+                    !document.hidden &&
+                    localStorage.getItem('barry_rides_logged') === 'true' &&
+                    !isSyncingToCloud
+                ) {
+                    fetchFromCloud(false);
+                }
+            }, 20000);
         });
 
         function formatDateTime(dateObj) {
@@ -620,54 +752,55 @@ setInterval(() => {
         }
 
         let barryAudioCtx = null;
-let hasInitializedOrdersSnapshot = false;
+        let hasInitializedOrdersSnapshot = false;
 
-function unlockBarryAudio() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!barryAudioCtx) {
-      barryAudioCtx = new AudioCtx();
-    }
-    if (barryAudioCtx.state === 'suspended') {
-      barryAudioCtx.resume();
-    }
-  } catch (e) {
-    console.warn('Audio no disponible:', e);
-  }
-}
+        function unlockBarryAudio() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!barryAudioCtx) {
+                    barryAudioCtx = new AudioCtx();
+                }
+                if (barryAudioCtx.state === 'suspended') {
+                    barryAudioCtx.resume();
+                }
+            } catch (e) {
+                console.warn('Audio no disponible:', e);
+            }
+        }
 
-document.addEventListener('click', unlockBarryAudio, { once: true });
-document.addEventListener('touchstart', unlockBarryAudio, { once: true });
+        document.addEventListener('click', unlockBarryAudio, { once: true });
+        document.addEventListener('touchstart', unlockBarryAudio, { once: true });
 
-function playNewOrderAlert() {
-  try {
-    unlockBarryAudio();
-    if (!barryAudioCtx) return;
+        function playNewOrderAlert() {
+            try {
+                unlockBarryAudio();
+                if (!barryAudioCtx) return;
 
-    const now = barryAudioCtx.currentTime;
-    const notes = [784, 1046.5]; // G5 -> C6 (doble tono claro de aviso)
+                const now = barryAudioCtx.currentTime;
+                const notes = [784, 1046.5];
 
-    notes.forEach((freq, idx) => {
-      const osc = barryAudioCtx.createOscillator();
-      const gain = barryAudioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+                notes.forEach((freq, idx) => {
+                    const osc = barryAudioCtx.createOscillator();
+                    const gain = barryAudioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.16);
 
-      gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.16 + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.28);
+                    gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
+                    gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.16 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.28);
 
-      osc.connect(gain);
-      gain.connect(barryAudioCtx.destination);
+                    osc.connect(gain);
+                    gain.connect(barryAudioCtx.destination);
 
-      osc.start(now + idx * 0.16);
-      osc.stop(now + idx * 0.16 + 0.3);
-    });
-  } catch (e) {
-    console.warn('No se pudo reproducir la alerta:', e);
-  }
-}
+                    osc.start(now + idx * 0.16);
+                    osc.stop(now + idx * 0.16 + 0.3);
+                });
+            } catch (e) {
+                console.warn('No se pudo reproducir la alerta:', e);
+            }
+        }
+
         function fetchFromCloud(showAlert) {
             if (isSyncingToCloud && !showAlert) return;
 
@@ -685,45 +818,44 @@ function playNewOrderAlert() {
                 return res.json();
             })
             .then(data => {
-                if (Array.isArray(data)) {
-                    // Solo sobrescribe si hay datos en la nube o si la lista local está vacía
-                   if (data.length > 0 || orders.length === 0) {
-  const previousIds = new Set(
-    (Array.isArray(orders) ? orders : []).map(o => String(o.id ?? '').trim()).filter(Boolean)
-  );
+                const rawOrders = Array.isArray(data) ? data : (Array.isArray(data.orders) ? data.orders : null);
+                if (rawOrders && (rawOrders.length > 0 || orders.length === 0)) {
+                    const previousIds = new Set(
+                        (Array.isArray(orders) ? orders : []).map(o => String(o.id ?? '').trim()).filter(Boolean)
+                    );
 
-  orders = data.map(item => ({
-    ...item,
-    idDocument: String(item.idDocument || "").trim(),
-    recipientName: String(item.recipientName || item.thirdPartyName || "").trim(),
-    recipientPhone: String(item.recipientPhone || item.thirdPartyPhone || "").trim(),
-    senderInfo: String(item.senderInfo || "").trim(),
-    parcelContent: String(item.parcelContent || "").trim()
-  }));
+                    orders = rawOrders.map(item => ({
+                        ...item,
+                        netAmount: Number(parseFloat(item.netAmount)) || 0,
+                        idDocument: String(item.idDocument || "").trim(),
+                        recipientName: String(item.recipientName || item.thirdPartyName || "").trim(),
+                        recipientPhone: String(item.recipientPhone || item.thirdPartyPhone || "").trim(),
+                        senderInfo: String(item.senderInfo || "").trim(),
+                        parcelContent: String(item.parcelContent || "").trim()
+                    }));
 
-  const incomingNewOrders = orders.filter(o => {
-    const oid = String(o.id ?? '').trim();
-    return oid && !previousIds.has(oid);
-  });
+                    const incomingNewOrders = orders.filter(o => {
+                        const oid = String(o.id ?? '').trim();
+                        return oid && !previousIds.has(oid);
+                    });
 
-  saveToStorage();
-  renderApp();
+                    saveToStorage();
+                    renderApp();
 
-  if (hasInitializedOrdersSnapshot && incomingNewOrders.length > 0) {
-    playNewOrderAlert();
-    const first = incomingNewOrders[0];
-    const detail = incomingNewOrders.length === 1
-      ? `ID #${first.id} - ${first.serviceType || 'Servicio'} (${first.clientName || 'Cliente'})`
-      : `Llegaron ${incomingNewOrders.length} solicitudes nuevas.`;
-    showToast('¡Nueva Solicitud Entrante!', detail);
-  }
+                    if (hasInitializedOrdersSnapshot && incomingNewOrders.length > 0) {
+                        playNewOrderAlert();
+                        const first = incomingNewOrders[0];
+                        const detail = incomingNewOrders.length === 1
+                            ? `ID #${first.id} - ${first.serviceType || 'Servicio'} (${first.clientName || 'Cliente'})`
+                            : `Llegaron ${incomingNewOrders.length} solicitudes nuevas.`;
+                        showToast('¡Nueva Solicitud Entrante!', detail);
+                    }
 
-  hasInitializedOrdersSnapshot = true;
+                    hasInitializedOrdersSnapshot = true;
 
-  if (statusText) statusText.textContent = "Sincronizado: " + new Date().toLocaleTimeString();
-    if (showAlert) showToast('Datos Actualizados', 'Se cargaron los registros más recientes.');
-  }
-  }
+                    if (statusText) statusText.textContent = "Sincronizado: " + new Date().toLocaleTimeString();
+                    if (showAlert) showToast('Datos Actualizados', 'Se cargaron los registros más recientes.');
+                }
             })
             .catch(err => {
                 console.log("Error al descargar de la nube:", err);
@@ -760,7 +892,7 @@ function playNewOrderAlert() {
         function syncWithCloud() {
             isSyncingToCloud = true;
             const btnIcon = document.getElementById('cloudIcon');
-            btnIcon.classList.add('fa-spin');
+            if (btnIcon) btnIcon.classList.add('fa-spin');
             showToast('Sincronizando', 'Enviando listado completo a Google Sheets...');
 
             const payload = {
@@ -775,20 +907,39 @@ function playNewOrderAlert() {
                 body: JSON.stringify(payload)
             }).then(() => {
                 setTimeout(() => {
-                    btnIcon.classList.remove('fa-spin');
+                    if (btnIcon) btnIcon.classList.remove('fa-spin');
                     isSyncingToCloud = false;
                     showToast('¡Nube Actualizada!', 'Todos los servicios se sincronizaron con éxito.');
                 }, 2500);
             }).catch(err => {
-                btnIcon.classList.remove('fa-spin');
+                if (btnIcon) btnIcon.classList.remove('fa-spin');
                 isSyncingToCloud = false;
                 alert('Error al conectar con la nube: ' + err);
             });
         }
 
+        function switchMainSection(sectionKey) {
+            document.querySelectorAll('.main-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('section-' + sectionKey);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.side-nav-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-section') === sectionKey;
+                const isBadgeRow = btn.children.length > 1;
+                btn.className = isActive
+                    ? `side-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold bg-green-600 text-white transition-all cursor-pointer ${isBadgeRow ? "flex items-center justify-between" : "flex items-center gap-2.5"}`
+                    : `side-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700/80 transition-all cursor-pointer ${isBadgeRow ? "flex items-center justify-between" : "flex items-center gap-2.5"}`;
+            });
+
+            renderApp();
+        }
+
         function renderApp() {
             renderKPIs();
             renderTable();
+            renderCompletedSection();
+            renderClientsDebtSection();
+            renderDriversBalanceSection();
             renderDriverSummary();
             updateClientsDatalist();
             renderDirectoryLists();
@@ -805,11 +956,12 @@ function playNewOrderAlert() {
         }
 
         function renderKPIs() {
-            const total = orders.length;
-            const available = orders.filter(o => o.status === 'Disponible').length;
-            const active = orders.filter(o => o.status === 'En Curso' || o.status === 'Pendiente').length;
+            const activePool = orders.filter(o => o.status !== 'Completado');
+            const total = activePool.length;
+            const available = activePool.filter(o => o.status === 'Disponible').length;
+            const active = activePool.filter(o => o.status === 'En Curso' || o.status === 'Pendiente').length;
 
-            const totalNet = orders.reduce((acc, o) => o.status !== 'Cancelado' ? acc + (o.netAmount || 0) : acc, 0);
+            const totalNet = orders.reduce((acc, o) => o.status !== 'Cancelado' ? acc + (Number(o.netAmount) || 0) : acc, 0);
             const totalDrivers = totalNet * 0.80;
             const totalCommission = totalNet * 0.20;
 
@@ -819,10 +971,15 @@ function playNewOrderAlert() {
             document.getElementById('kpiTotalNet').textContent = '$' + totalNet.toFixed(2);
             document.getElementById('kpiTotalDrivers').textContent = '$' + totalDrivers.toFixed(2);
             document.getElementById('kpiTotalCommission').textContent = '$' + totalCommission.toFixed(2);
+
+            const completedCount = orders.filter(o => o.status === 'Completado').length;
+            const badgeComp = document.getElementById('sidebarCompletedCount');
+            if (badgeComp) badgeComp.textContent = completedCount;
         }
 
         function updateClientsDatalist() {
             const datalist = document.getElementById('clientsDatalist');
+            if (!datalist) return;
             datalist.innerHTML = directoryClients.map(c => `<option value="${c.name}">`).join('');
         }
 
@@ -835,12 +992,13 @@ function playNewOrderAlert() {
         }
 
         function renderTable() {
-            const search = document.getElementById('searchInput').value.toLowerCase();
-            const filterType = document.getElementById('filterType').value;
-            const filterPayment = document.getElementById('filterPayment').value;
-            const filterStatus = document.getElementById('filterStatus').value;
+            const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const filterType = document.getElementById('filterType')?.value || '';
+            const filterPayment = document.getElementById('filterPayment')?.value || '';
+            const filterStatus = document.getElementById('filterStatus')?.value || '';
 
             const filtered = orders.filter(o => {
+                if (o.status === 'Completado') return false;
                 const dateText = o.createdAt ? formatDateTime(o.createdAt) : '';
                 const matchSearch = (o.clientName + ' ' + (o.clientPhone || '') + ' ' + (o.paymentReference || '') + ' ' + (o.driverName || '') + ' ' + o.origin + ' ' + o.destination + ' ' + o.id + ' ' + dateText).toLowerCase().includes(search);
                 const matchType = !filterType || o.serviceType === filterType;
@@ -857,7 +1015,7 @@ function playNewOrderAlert() {
                     <tr>
                         <td colspan="7" class="text-center py-12 text-slate-500">
                             <i class="fa-solid fa-folder-open text-3xl mb-2 block"></i>
-                            No se encontraron servicios registrados. Usa "Nuevo Servicio" o "Actualizar".
+                            No se encontraron servicios activos. Usa "Nuevo Servicio" o "Actualizar".
                         </td>
                     </tr>
                 `;
@@ -865,19 +1023,19 @@ function playNewOrderAlert() {
             }
 
             tbody.innerHTML = filtered.map(o => {
-                const driverPay = (o.netAmount * 0.80).toFixed(2);
+                const net = Number(o.netAmount) || 0;
+                const driverPay = (net * 0.80).toFixed(2);
                 const formattedDate = o.createdAt ? formatDateTime(o.createdAt) : 'Sin fecha';
-                
+
                 let statusBadge = '';
-                if(o.status === 'Disponible') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">Disponible</span>';
-                else if(o.status === 'Pendiente') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">Pendiente</span>';
-                else if(o.status === 'En Curso') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">En Curso</span>';
-                else if(o.status === 'Completado') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30">Completado</span>';
+                if (o.status === 'Disponible') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">Disponible</span>';
+                else if (o.status === 'Pendiente') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">Pendiente</span>';
+                else if (o.status === 'En Curso') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">En Curso</span>';
                 else statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/30">Cancelado</span>';
 
                 let typeIcon = 'fa-car';
-                if(o.serviceType === 'Delivery') typeIcon = 'fa-motorcycle';
-                if(o.serviceType === 'Encomiendas') typeIcon = 'fa-box';
+                if (o.serviceType === 'Delivery') typeIcon = 'fa-motorcycle';
+                if (o.serviceType === 'Encomiendas') typeIcon = 'fa-box';
 
                 return `
                     <tr class="hover:bg-slate-900/40 transition-colors border-b border-slate-700/40">
@@ -914,7 +1072,7 @@ function playNewOrderAlert() {
                             `}
                         </td>
                         <td class="py-3 px-4">
-                            <div class="font-bold text-green-400">$${(o.netAmount || 0).toFixed(2)}</div>
+                            <div class="font-bold text-green-400">$${net.toFixed(2)}</div>
                             <div class="text-xs text-amber-400 font-medium">Conductor: $${driverPay}</div>
                             <div class="text-[11px] text-slate-300 mt-0.5">
                                 <span class="bg-slate-700/70 px-1.5 py-0.5 rounded">${o.paymentType}</span>
@@ -951,19 +1109,170 @@ function playNewOrderAlert() {
             }).join('');
         }
 
-        function renderDriverSummary() {
-            const driversMap = {};
+        function renderCompletedSection() {
+            const tbody = document.getElementById('completedOrdersTableBody');
+            if (!tbody) return;
+            const completed = orders.filter(o => o.status === 'Completado');
+            const secCount = document.getElementById('completedSectionCount');
+            if (secCount) secCount.textContent = `${completed.length} completados`;
+
+            if (!completed.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-400">No hay servicios completados aún.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = completed.map(o => {
+                const net = Number(o.netAmount) || 0;
+                const drvPay = (net * 0.80).toFixed(2);
+                const formattedDate = o.createdAt ? formatDateTime(o.createdAt) : 'Sin fecha';
+                return `
+                    <tr class="hover:bg-slate-900/40 transition-colors">
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-white text-xs">${o.id} · ${o.serviceType}</div>
+                            <div class="text-xs text-slate-300">${o.clientName}</div>
+                        </td>
+                        <td class="py-3 px-4 text-xs font-mono text-cyan-300 whitespace-nowrap">${formattedDate}</td>
+                        <td class="py-3 px-4 text-xs">${o.origin} → ${o.destination}</td>
+                        <td class="py-3 px-4 text-xs text-white font-semibold">${o.driverName || 'Sin conductor'}</td>
+                        <td class="py-3 px-4 text-xs">
+                            <span class="text-green-400 font-bold">$${net.toFixed(2)}</span> /
+                            <span class="text-amber-300 font-bold">$${drvPay}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <button type="button" onclick="cycleStatus('${o.id}')" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30 cursor-pointer" title="Clic para cambiar estado">
+                                Completado
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function computeClientDebts() {
+            const map = {};
             orders.forEach(o => {
-                if (o.driverName && o.status !== 'Cancelado') {
-                    if (!driversMap[o.driverName]) {
-                        driversMap[o.driverName] = { name: o.driverName, phone: o.driverPhone || 'Sin tel', trips: 0, totalPay: 0 };
+                const net = Number(o.netAmount) || 0;
+                const pay = String(o.paymentType || '').toLowerCase();
+                const status = String(o.status || '').toLowerCase();
+                const cName = String(o.clientName || 'Cliente').trim();
+
+                if ((pay === 'corporativo' || pay === 'convenio') && status !== 'cancelado' && status !== 'pagado') {
+                    if (!map[cName]) {
+                        map[cName] = { name: cName, phone: o.clientPhone || '', debt: 0, services: 0 };
                     }
-                    driversMap[o.driverName].trips += 1;
-                    driversMap[o.driverName].totalPay += (o.netAmount * 0.80);
+                    map[cName].debt += net;
+                    map[cName].services += 1;
                 }
             });
+            return Object.values(map).sort((a, b) => b.debt - a.debt);
+        }
 
-            const driversList = Object.values(driversMap);
+        function computeDriverBalances() {
+            const map = {};
+            orders.forEach(o => {
+                const net = Number(o.netAmount) || 0;
+                const status = String(o.status || '').toLowerCase();
+                const dName = String(o.driverName || '').trim();
+                if (dName && net > 0 && status !== 'cancelado') {
+                    if (!map[dName]) {
+                        map[dName] = { name: dName, phone: o.driverPhone || 'Sin tel', gross: 0, balance: 0, trips: 0 };
+                    }
+                    map[dName].gross += net;
+                    map[dName].balance += (net * 0.80);
+                    map[dName].trips += 1;
+                }
+            });
+            return Object.values(map).sort((a, b) => b.balance - a.balance);
+        }
+
+        function renderClientsDebtSection() {
+            const list = computeClientDebts();
+            const totalDebt = list.reduce((s, c) => s + c.debt, 0);
+
+            const sideBadge = document.getElementById('sidebarClientDebtBadge');
+            if (sideBadge) sideBadge.textContent = `$${totalDebt.toFixed(2)}`;
+
+            const summaryEl = document.getElementById('totalClientDebtSummary');
+            if (summaryEl) summaryEl.textContent = `Deuda total: $${totalDebt.toFixed(2)}`;
+
+            const container = document.getElementById('clientsDebtTableContainer');
+            if (!container) return;
+
+            if (!list.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-4">No hay clientes con deuda pendiente.</p>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-900/60 text-slate-400 text-xs uppercase border-b border-slate-700/80">
+                            <th class="py-3 px-4">Cliente / Empresa</th>
+                            <th class="py-3 px-4">Contacto</th>
+                            <th class="py-3 px-4">Servicios</th>
+                            <th class="py-3 px-4 text-right">Deuda Pendiente</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50">
+                        ${list.map(c => `
+                            <tr class="hover:bg-slate-900/40">
+                                <td class="py-3 px-4 font-bold text-white text-xs">${c.name}</td>
+                                <td class="py-3 px-4 text-xs text-slate-300 font-mono">${c.phone || '-'}</td>
+                                <td class="py-3 px-4 text-xs text-slate-300">${c.services}</td>
+                                <td class="py-3 px-4 text-right font-bold text-amber-300 text-sm">$${c.debt.toFixed(2)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function renderDriversBalanceSection() {
+            const list = computeDriverBalances();
+            const totalBal = list.reduce((s, d) => s + d.balance, 0);
+
+            const sideBadge = document.getElementById('sidebarDriverBalBadge');
+            if (sideBadge) sideBadge.textContent = `$${totalBal.toFixed(2)}`;
+
+            const summaryEl = document.getElementById('totalDriverBalanceSummary');
+            if (summaryEl) summaryEl.textContent = `Saldo total flota: $${totalBal.toFixed(2)}`;
+
+            const container = document.getElementById('driversBalanceTableContainer');
+            if (!container) return;
+
+            if (!list.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-4">No hay conductores con saldo acumulado.</p>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-900/60 text-slate-400 text-xs uppercase border-b border-slate-700/80">
+                            <th class="py-3 px-4">Conductor</th>
+                            <th class="py-3 px-4">Teléfono</th>
+                            <th class="py-3 px-4">Viajes</th>
+                            <th class="py-3 px-4 text-right">Monto Neto</th>
+                            <th class="py-3 px-4 text-right">Saldo (Neto - 20%)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50">
+                        ${list.map(d => `
+                            <tr class="hover:bg-slate-900/40">
+                                <td class="py-3 px-4 font-bold text-white text-xs">${d.name}</td>
+                                <td class="py-3 px-4 text-xs text-slate-300 font-mono">${d.phone}</td>
+                                <td class="py-3 px-4 text-xs text-slate-300">${d.trips}</td>
+                                <td class="py-3 px-4 text-right text-slate-300 text-xs">$${d.gross.toFixed(2)}</td>
+                                <td class="py-3 px-4 text-right font-bold text-emerald-300 text-sm">$${d.balance.toFixed(2)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function renderDriverSummary() {
+            const driversList = computeDriverBalances();
             document.getElementById('driverCountBadge').textContent = driversList.length;
 
             const container = document.getElementById('driverSummaryList');
@@ -980,15 +1289,15 @@ function playNewOrderAlert() {
                         <p class="text-[11px] text-slate-400 mt-1"><span class="text-cyan-400 font-semibold">${d.trips}</span> viajes realizados</p>
                     </div>
                     <div class="text-right">
-                        <span class="text-[10px] uppercase text-slate-500 block">Total 80%</span>
-                        <span class="text-sm font-bold text-amber-400">$${d.totalPay.toFixed(2)}</span>
+                        <span class="text-[10px] uppercase text-slate-500 block">Saldo (Neto - 20%)</span>
+                        <span class="text-sm font-bold text-amber-400">$${d.balance.toFixed(2)}</span>
                     </div>
                 </div>
             `).join('');
         }
 
         function openModal(id) {
-            if(id === 'serviceModal') {
+            if (id === 'serviceModal') {
                 currentModalTimestamp = formatDateTime(new Date());
                 document.getElementById('serviceDateTimeDisplay').textContent = currentModalTimestamp;
                 document.getElementById('serviceId').value = '';
@@ -1088,10 +1397,10 @@ function playNewOrderAlert() {
             document.getElementById('assignClientDisplay').textContent = order.clientName;
             document.getElementById('assignClientPhoneDisplay').textContent = order.clientPhone || 'No registrado';
             document.getElementById('assignRouteDisplay').textContent = order.origin + ' → ' + order.destination;
-            document.getElementById('assignDriverPayDisplay').textContent = '$' + (order.netAmount * 0.80).toFixed(2);
-            
+            document.getElementById('assignDriverPayDisplay').textContent = '$' + ((Number(order.netAmount) || 0) * 0.80).toFixed(2);
+
             const select = document.getElementById('quickDriverSelect');
-            select.innerHTML = '<option value="">-- Seleccionar de la Flota Registrada --</option>' + 
+            select.innerHTML = '<option value="">-- Seleccionar de la Flota Registrada --</option>' +
                 directoryDrivers.map(d => `<option value="${d.name}|${d.phone}">${d.name} (${d.phone})</option>`).join('') +
                 '<option value="OTRO">Otro conductor (escribir manual)</option>';
 
@@ -1102,7 +1411,7 @@ function playNewOrderAlert() {
 
         function fillDriverData() {
             const val = document.getElementById('quickDriverSelect').value;
-            if(!val || val === 'OTRO') return;
+            if (!val || val === 'OTRO') return;
             const [name, phone] = val.split('|');
             document.getElementById('assignedDriverName').value = name;
             document.getElementById('assignedDriverPhone').value = phone;
@@ -1137,12 +1446,12 @@ function playNewOrderAlert() {
 
         function cycleStatus(orderId) {
             const order = orders.find(o => o.id === orderId);
-            if(!order) return;
-            
+            if (!order) return;
+
             const states = ['Disponible', 'Pendiente', 'En Curso', 'Completado', 'Cancelado'];
             let currentIndex = states.indexOf(order.status);
             order.status = states[(currentIndex + 1) % states.length];
-            
+
             saveToStorage();
             syncWithCloud();
             renderApp();
@@ -1163,7 +1472,7 @@ function playNewOrderAlert() {
             document.getElementById('destination').value = order.destination;
             document.getElementById('netAmount').value = order.netAmount;
             document.getElementById('notes').value = order.notes || '';
-            
+
             document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-pen text-green-400"></i> Editar Servicio ${order.id}`;
             calculateSplit();
             document.getElementById('serviceModal').classList.remove('hidden');
@@ -1191,89 +1500,90 @@ function playNewOrderAlert() {
         }
 
         function copyOrderWhatsApp(orderId) {
-  const order = orders.find(o => o.id === orderId);
-  if (!order) return;
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
 
-  const cleanId = String(order.id || "XXXX").replace(/^#/, "");
-  const rawType = String(order.serviceType || "").trim();
-  const lowerType = rawType.toLowerCase();
-  const clientName = String(order.clientName || "Cliente").trim();
-  const clientPhone = String(order.clientPhone || "No indicado").trim();
-  const origin = String(order.origin || "No indicado").trim();
-  const destination = String(order.destination || "No indicado").trim();
-  const driverPay = ((Number(parseFloat(order.netAmount)) || 0) * 0.80).toFixed(2);
+            const cleanId = String(order.id || "XXXX").replace(/^#/, "");
+            const rawType = String(order.serviceType || "").trim();
+            const lowerType = rawType.toLowerCase();
+            const clientName = String(order.clientName || "Cliente").trim();
+            const clientPhone = String(order.clientPhone || "No indicado").trim();
+            const origin = String(order.origin || "No indicado").trim();
+            const destination = String(order.destination || "No indicado").trim();
+            const driverPay = ((Number(parseFloat(order.netAmount)) || 0) * 0.80).toFixed(2);
 
-  const senderInfo = String(order.senderInfo || "").trim();
-  const parcelContent = String(order.parcelContent || "").trim();
-  const recipientName = String(
-    order.recipientName || order.thirdPartyName || clientName
-  ).trim();
-  const recipientPhone = String(
-    order.recipientPhone || order.thirdPartyPhone || clientPhone
-  ).trim();
+            const senderInfo = String(order.senderInfo || "").trim();
+            const parcelContent = String(order.parcelContent || "").trim();
+            const recipientName = String(
+                order.recipientName || order.thirdPartyName || clientName
+            ).trim();
+            const recipientPhone = String(
+                order.recipientPhone || order.thirdPartyPhone || clientPhone
+            ).trim();
 
-  const isEncomienda = lowerType.includes("encomienda") || Boolean(senderInfo || parcelContent);
-  const isDelivery = !isEncomienda && lowerType.includes("delivery");
+            const isEncomienda = lowerType.includes("encomienda") || Boolean(senderInfo || parcelContent);
+            const isDelivery = !isEncomienda && lowerType.includes("delivery");
 
-  const serviceLabel = isEncomienda
-    ? "Encomiendas"
-    : isDelivery
-      ? "Delivery"
-      : (rawType || "Traslado");
+            const serviceLabel = isEncomienda
+                ? "Encomiendas"
+                : isDelivery
+                    ? "Delivery"
+                    : (rawType || "Traslado");
 
-  const lines = [
-    "¡Hola, Conductor Barry Rides! 👋"
-  ];
+            const lines = [
+                "¡Hola, Conductor Barry Rides! 👋"
+            ];
 
-  if (!isEncomienda && !isDelivery) {
-    lines.push(
-      "",
-      `Id #${cleanId} - ${serviceLabel}`,
-      "",
-      `Cliente: ${clientName}`,
-      `WhatsApp del cliente: ${clientPhone}`,
-      `Búsqueda / Retiro: ${origin}`,
-      `Destino: ${destination}`
-    );
-  } else if (isEncomienda) {
-    lines.push(
-      `Te escribe el equipo de ${clientName}.`,
-      "",
-      `Id #${cleanId} - ${serviceLabel}`,
-      `Cliente principal: ${clientName} (${clientPhone})`,
-      "",
-      `Retiro: ${origin}`,
-      `Quien entrega: ${senderInfo || `${clientName} (${clientPhone})`}`,
-      ...(parcelContent ? [`Paquete: ${parcelContent}`] : []),
-      "",
-      `Quien recibe: ${recipientName}`,
-      `WhatsApp quien recibe: ${recipientPhone}`,
-      `Entrega: ${destination}`
-    );
-  } else {
-    lines.push(
-      `Te escribe el equipo de ${clientName}.`,
-      "",
-      `Id #${cleanId} - ${serviceLabel}`,
-      "",
-      `Retiro: ${origin}`,
-      `Teléfono de la tienda: ${clientPhone}`,
-      "",
-      `Cliente: ${recipientName}`,
-      `WhatsApp del cliente: ${recipientPhone}`,
-      `Entrega: ${destination}`
-    );
-  }
+            if (!isEncomienda && !isDelivery) {
+                lines.push(
+                    "",
+                    `Id #${cleanId} - ${serviceLabel}`,
+                    "",
+                    `Cliente: ${clientName}`,
+                    `WhatsApp del cliente: ${clientPhone}`,
+                    `Búsqueda / Retiro: ${origin}`,
+                    `Destino: ${destination}`
+                );
+            } else if (isEncomienda) {
+                lines.push(
+                    `Te escribe el equipo de ${clientName}.`,
+                    "",
+                    `Id #${cleanId} - ${serviceLabel}`,
+                    `Cliente principal: ${clientName} (${clientPhone})`,
+                    "",
+                    `Retiro: ${origin}`,
+                    `Quien entrega: ${senderInfo || `${clientName} (${clientPhone})`}`,
+                    ...(parcelContent ? [`Paquete: ${parcelContent}`] : []),
+                    "",
+                    `Quien recibe: ${recipientName}`,
+                    `WhatsApp quien recibe: ${recipientPhone}`,
+                    `Entrega: ${destination}`
+                );
+            } else {
+                lines.push(
+                    `Te escribe el equipo de ${clientName}.`,
+                    "",
+                    `Id #${cleanId} - ${serviceLabel}`,
+                    "",
+                    `Retiro: ${origin}`,
+                    `Teléfono de la tienda: ${clientPhone}`,
+                    "",
+                    `Cliente: ${recipientName}`,
+                    `WhatsApp del cliente: ${recipientPhone}`,
+                    `Entrega: ${destination}`
+                );
+            }
 
-  lines.push(
-    "",
-    `Ganancia : $ ${driverPay}.`,
-    "",
-    "Confirma tu disponibilidad y coordina la entrega con el cliente. ¡Gracias!"
-  );
+            lines.push(
+                "",
+                `Ganancia : $ ${driverPay}.`,
+                "",
+                "Confirma tu disponibilidad y coordina la entrega con el cliente. ¡Gracias!"
+            );
 
-  copyTextToClipboard(lines.join("\n"), "Pedido Copiado", "Ficha del pedido lista para WhatsApp.");
-}
+            copyTextToClipboard(lines.join("\n"), "Pedido Copiado", "Ficha del pedido lista para WhatsApp.");
+        }
+
         function openDirectoryModal() {
             renderDirectoryLists();
             document.getElementById('directoryModal').classList.remove('hidden');
@@ -1285,7 +1595,7 @@ function playNewOrderAlert() {
             const clientsContent = document.getElementById('tabClientsContent');
             const driversContent = document.getElementById('tabDriversContent');
 
-            if(tab === 'clients') {
+            if (tab === 'clients') {
                 clientsBtn.className = "pb-2.5 font-semibold text-sm border-b-2 border-indigo-500 text-indigo-400 transition-all cursor-pointer";
                 driversBtn.className = "pb-2.5 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all cursor-pointer";
                 clientsContent.classList.remove('hidden');
@@ -1303,7 +1613,7 @@ function playNewOrderAlert() {
             document.getElementById('countDirDrivers').textContent = directoryDrivers.length;
 
             const clientsContainer = document.getElementById('directoryClientsList');
-            if(directoryClients.length === 0) {
+            if (directoryClients.length === 0) {
                 clientsContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No hay clientes frecuentes registrados.</p>`;
             } else {
                 clientsContainer.innerHTML = directoryClients.map((c, idx) => `
@@ -1320,7 +1630,7 @@ function playNewOrderAlert() {
             }
 
             const driversContainer = document.getElementById('directoryDriversList');
-            if(directoryDrivers.length === 0) {
+            if (directoryDrivers.length === 0) {
                 driversContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No hay conductores registrados.</p>`;
             } else {
                 driversContainer.innerHTML = directoryDrivers.map((d, idx) => `
@@ -1343,12 +1653,12 @@ function playNewOrderAlert() {
             const name = document.getElementById('newClientDirName').value.trim();
             const phone = document.getElementById('newClientDirPhone').value.trim();
 
-            if(!name) {
+            if (!name) {
                 alert('Por favor ingrese el nombre del cliente.');
                 return;
             }
 
-            if(directoryClients.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+            if (directoryClients.some(c => c.name.toLowerCase() === name.toLowerCase())) {
                 alert('Este cliente ya está registrado en el directorio.');
                 return;
             }
@@ -1364,12 +1674,12 @@ function playNewOrderAlert() {
         function quickAddClientPrompt() {
             const name = document.getElementById('clientName').value.trim();
             const phone = document.getElementById('clientPhone').value.trim();
-            if(!name) {
+            if (!name) {
                 alert('Escriba primero el nombre del cliente en el campo superior.');
                 return;
             }
             const existing = directoryClients.find(c => c.name.toLowerCase() === name.toLowerCase());
-            if(existing) {
+            if (existing) {
                 if (phone) existing.phone = phone;
                 saveToStorage();
                 updateClientsDatalist();
@@ -1386,12 +1696,12 @@ function playNewOrderAlert() {
             const name = document.getElementById('newDriverDirName').value.trim();
             const phone = document.getElementById('newDriverDirPhone').value.trim();
 
-            if(!name || !phone) {
+            if (!name || !phone) {
                 alert('Por favor ingrese el nombre y teléfono del conductor.');
                 return;
             }
 
-            if(directoryDrivers.some(d => d.name.toLowerCase() === name.toLowerCase())) {
+            if (directoryDrivers.some(d => d.name.toLowerCase() === name.toLowerCase())) {
                 alert('Este conductor ya está en la flota.');
                 return;
             }
@@ -1401,11 +1711,12 @@ function playNewOrderAlert() {
             document.getElementById('newDriverDirPhone').value = '';
             saveToStorage();
             renderDirectoryLists();
+            renderApp();
             showToast('Conductor Guardado', 'Agregado a la flota exitosamente.');
         }
 
         function deleteClientDirectory(idx) {
-            if(confirm('¿Eliminar este cliente del directorio?')) {
+            if (confirm('¿Eliminar este cliente del directorio?')) {
                 directoryClients.splice(idx, 1);
                 saveToStorage();
                 renderDirectoryLists();
@@ -1413,10 +1724,11 @@ function playNewOrderAlert() {
         }
 
         function deleteDriverDirectory(idx) {
-            if(confirm('¿Eliminar este conductor de la flota?')) {
+            if (confirm('¿Eliminar este conductor de la flota?')) {
                 directoryDrivers.splice(idx, 1);
                 saveToStorage();
                 renderDirectoryLists();
+                renderApp();
             }
         }
 
@@ -1460,7 +1772,7 @@ function playNewOrderAlert() {
             const toast = document.getElementById('toast');
             document.getElementById('toastTitle').textContent = title;
             document.getElementById('toastMsg').textContent = msg;
-            
+
             toast.classList.remove('translate-y-20', 'opacity-0');
             setTimeout(() => {
                 toast.classList.add('translate-y-20', 'opacity-0');
@@ -1470,202 +1782,197 @@ function playNewOrderAlert() {
         function exportToCSV() {
             let csv = 'ID,Fecha y Hora,Cliente,Contacto Cliente,Tipo Servicio,Origen,Destino,Neto USD,Pago Conductor (80%),Comision (20%),Tipo Pago,Referencia Pago,Estado,Conductor,Telefono Conductor\n';
             orders.forEach(o => {
-                const driverPay = (o.netAmount * 0.80).toFixed(2);
-                const commission = (o.netAmount * 0.20).toFixed(2);
+                const driverPay = ((Number(o.netAmount) || 0) * 0.80).toFixed(2);
+                const commission = ((Number(o.netAmount) || 0) * 0.20).toFixed(2);
                 const formattedDate = o.createdAt ? formatDateTime(o.createdAt) : 'N/A';
-                csv += '"' + o.id + '","' + formattedDate + '","' + o.clientName + '","' + (o.clientPhone || 'N/A') + '","' + o.serviceType + '","' + o.origin + '","' + o.destination + '",' + o.netAmount + ',' + driverPay + ',' + commission + ',"' + o.paymentType + '","' + (o.paymentReference || 'N/A') + '","' + o.status + '","' + (o.driverName || 'N/A') + '","' + (o.driverPhone || 'N/A') + '"\n';
+                csv += '"' + o.id + '","' + formattedDate + '","' + o.clientName + '","' + (o.clientPhone || 'N/A') + '","' + o.serviceType + '","' + o.origin + '","' + o.destination + '",' + (Number(o.netAmount) || 0) + ',' + driverPay + ',' + commission + ',"' + o.paymentType + '","' + (o.paymentReference || 'N/A') + '","' + o.status + '","' + (o.driverName || 'N/A') + '","' + (o.driverPhone || 'N/A') + '"\n';
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'barry_rides_report_' + new Date().toISOString().slice(0,10) + '.csv';
+            a.download = 'barry_rides_report_' + new Date().toISOString().slice(0, 10) + '.csv';
             a.click();
             showToast('Exportación Exitosa', 'El archivo CSV se ha descargado.');
         }
+
         async function cerrarSemana() {
-    const hoy = new Date();
-    const dia = hoy.getDay(); // 0 = Dom, 1 = Lun...
-    const diffLunesActual = dia === 0 ? 6 : dia - 1;
-    const lunesActual = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - diffLunesActual);
-    const lunesPasado = new Date(lunesActual.getFullYear(), lunesActual.getMonth(), lunesActual.getDate() - 7);
-    const domingoPasado = new Date(lunesActual.getFullYear(), lunesActual.getMonth(), lunesActual.getDate() - 1);
+            const hoy = new Date();
+            const dia = hoy.getDay();
+            const diffLunesActual = dia === 0 ? 6 : dia - 1;
+            const lunesActual = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - diffLunesActual);
+            const lunesPasado = new Date(lunesActual.getFullYear(), lunesActual.getMonth(), lunesActual.getDate() - 7);
+            const domingoPasado = new Date(lunesActual.getFullYear(), lunesActual.getMonth(), lunesActual.getDate() - 1);
 
-    const fmt = (d) =>
-        String(d.getDate()).padStart(2, "0") +
-        "/" +
-        String(d.getMonth() + 1).padStart(2, "0") +
-        "/" +
-        d.getFullYear();
+            const fmt = (d) =>
+                String(d.getDate()).padStart(2, "0") +
+                "/" +
+                String(d.getMonth() + 1).padStart(2, "0") +
+                "/" +
+                d.getFullYear();
 
-    const inicioStr = fmt(lunesPasado);
-    const finStr = fmt(domingoPasado);
+            const inicioStr = fmt(lunesPasado);
+            const finStr = fmt(domingoPasado);
 
-    const confirmar = confirm(
-        `¿Deseas ejecutar el CIERRE SEMANAL del periodo ${inicioStr} (Lunes) al ${finStr} (Domingo)?\n\n` +
-        `• Los pedidos cerrados se archivarán en "Historial_Cierres".\n` +
-        `• El resumen financiero se guardará en "Cierres_Semanales".\n` +
-        `• La lista actual quedará limpia para la nueva semana.`
-    );
-    if (!confirmar) return;
+            const confirmar = confirm(
+                `¿Deseas ejecutar el CIERRE SEMANAL del periodo ${inicioStr} (Lunes) al ${finStr} (Domingo)?\n\n` +
+                `• Los pedidos cerrados se archivarán en "Historial_Cierres".\n` +
+                `• El resumen financiero se guardará en "Cierres_Semanales".\n` +
+                `• La lista actual quedará limpia para la nueva semana.`
+            );
+            if (!confirmar) return;
 
-    const egresosInput = prompt(
-        "Ingresa el monto de egresos operativos de esa semana (deja 0 si no hubo):",
-        "0"
-    );
-    if (egresosInput === null) return;
-    const expenses = parseFloat(egresosInput) || 0;
+            const egresosInput = prompt(
+                "Ingresa el monto de egresos operativos de esa semana (deja 0 si no hubo):",
+                "0"
+            );
+            if (egresosInput === null) return;
+            const expenses = parseFloat(egresosInput) || 0;
 
-    const btn = document.getElementById("btnCerrarSemana");
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Cerrando...';
-    }
+            const btn = document.getElementById("btnCerrarSemana");
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Cerrando...';
+            }
 
-    try {
-        const res = await fetch(CLOUD_URL, {
-            method: "POST",
-            body: JSON.stringify({
-                action: "closeWeek",
-                weekStart: inicioStr,
-                weekEnd: finStr,
-                expenses: expenses,
-                keepCurrentWeekOrders: true
-            })
-        });
+            try {
+                const res = await fetch(CLOUD_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "closeWeek",
+                        weekStart: inicioStr,
+                        weekEnd: finStr,
+                        expenses: expenses,
+                        keepCurrentWeekOrders: true
+                    })
+                });
 
-        const data = await res.json();
-        if (!data.ok) {
-            alert("No se pudo cerrar la semana: " + (data.error || "Error desconocido"));
-            return;
+                const data = await res.json();
+                if (!data.ok) {
+                    alert("No se pudo cerrar la semana: " + (data.error || "Error desconocido"));
+                    return;
+                }
+
+                alert(
+                    `✅ ¡Semana cerrada con éxito!\n\n` +
+                    `Periodo: ${data.period}\n` +
+                    `Pedidos cerrados: ${data.totalOrders}\n` +
+                    `Ingresos brutos: $${data.totalGross.toFixed(2)}\n` +
+                    `Pago conductores (80%): $${data.totalDriverPay.toFixed(2)}\n` +
+                    `Comisión App (20%): $${data.totalCommission.toFixed(2)}\n` +
+                    `Ganancia neta App: $${data.netProfit.toFixed(2)}`
+                );
+
+                if (typeof fetchFromCloud === "function") {
+                    await fetchFromCloud(true);
+                } else if (typeof fetchOrdersFromCloud === "function") {
+                    await fetchOrdersFromCloud();
+                } else {
+                    location.reload();
+                }
+            } catch (err) {
+                alert("Error de conexión al cerrar la semana: " + err.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Cierre Semanal';
+                }
+            }
         }
 
-        alert(
-            `✅ ¡Semana cerrada con éxito!\n\n` +
-            `Periodo: ${data.period}\n` +
-            `Pedidos cerrados: ${data.totalOrders}\n` +
-            `Ingresos brutos: $${data.totalGross.toFixed(2)}\n` +
-            `Pago conductores (80%): $${data.totalDriverPay.toFixed(2)}\n` +
-            `Comisión App (20%): $${data.totalCommission.toFixed(2)}\n` +
-            `Ganancia neta App: $${data.netProfit.toFixed(2)}`
-        );
+        async function loadAdminExchangeRate() {
+            const input = document.getElementById("adminVesRateInput");
+            const statusEl = document.getElementById("adminRateStatus");
+            const savedLocal = localStorage.getItem(ADMIN_RATE_STORAGE_KEY);
 
-        if (typeof fetchFromCloud === "function") {
-            await fetchFromCloud(true);
-        } else if (typeof fetchOrdersFromCloud === "function") {
-            await fetchOrdersFromCloud();
-        } else {
-            location.reload();
+            if (savedLocal && input) {
+                input.value = savedLocal;
+            }
+
+            if (typeof CLOUD_URL === "undefined" || !CLOUD_URL) {
+                if (statusEl) statusEl.textContent = "Sin CLOUD_URL";
+                return;
+            }
+
+            try {
+                const res = await fetch(CLOUD_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "getExchangeRate" })
+                });
+                const data = await res.json();
+                if (data && data.ok && Number(data.rate) > 0) {
+                    const rateStr = Number(data.rate).toFixed(2);
+                    if (input) input.value = rateStr;
+                    localStorage.setItem(ADMIN_RATE_STORAGE_KEY, rateStr);
+                    if (statusEl) {
+                        statusEl.textContent = data.updatedAt ? `Act: ${data.updatedAt}` : "Sincronizada";
+                        statusEl.className = "text-[11px] text-slate-400";
+                    }
+                }
+            } catch (e) {
+                if (statusEl) {
+                    statusEl.textContent = "Modo local";
+                    statusEl.className = "text-[11px] text-amber-300";
+                }
+            }
         }
-    } catch (err) {
-        alert("Error de conexión al cerrar la semana: " + err.message);
-    } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Cierre Semanal';
+
+        async function saveAdminExchangeRate() {
+            const input = document.getElementById("adminVesRateInput");
+            const btn = document.getElementById("btnSaveVesRate");
+            const statusEl = document.getElementById("adminRateStatus");
+            const newRate = Number(parseFloat(input ? input.value : 0));
+
+            if (!newRate || newRate <= 0) {
+                alert("Ingresa una tasa en Bolívares válida mayor a 0.");
+                if (input) input.focus();
+                return;
+            }
+
+            if (typeof CLOUD_URL === "undefined" || !CLOUD_URL) {
+                alert("No se encontró la URL de conexión (CLOUD_URL) en index.html.");
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Guardando...";
+            }
+
+            try {
+                const res = await fetch(CLOUD_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "setExchangeRate",
+                        rate: newRate,
+                        updatedBy: "Admin"
+                    })
+                });
+                const data = await res.json();
+
+                if (data && data.ok) {
+                    const formatted = Number(data.rate).toFixed(2);
+                    localStorage.setItem(ADMIN_RATE_STORAGE_KEY, formatted);
+                    if (input) input.value = formatted;
+                    if (statusEl) {
+                        statusEl.textContent = `Guardada (${data.updatedAt || "hoy"})`;
+                        statusEl.className = "text-[11px] text-emerald-400 font-semibold";
+                    }
+                } else {
+                    alert(data.error || "No se pudo guardar la tasa.");
+                }
+            } catch (err) {
+                alert("Error al guardar tasa: " + err.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = "Guardar Tasa";
+                }
+            }
         }
-    }
-}// ... aquí termina tu código JavaScript existente en index.html ...
-
-    const ADMIN_RATE_STORAGE_KEY = "barry_rides_ves_rate";
-
-    async function loadAdminExchangeRate() {
-      const input = document.getElementById("adminVesRateInput");
-      const statusEl = document.getElementById("adminRateStatus");
-      const savedLocal = localStorage.getItem(ADMIN_RATE_STORAGE_KEY);
-
-      if (savedLocal && input) {
-        input.value = savedLocal;
-      }
-
-      if (typeof CLOUD_URL === "undefined" || !CLOUD_URL) {
-        if (statusEl) statusEl.textContent = "Sin CLOUD_URL";
-        return;
-      }
-
-      try {
-        const res = await fetch(CLOUD_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "getExchangeRate" })
-        });
-        const data = await res.json();
-        if (data && data.ok && Number(data.rate) > 0) {
-          const rateStr = Number(data.rate).toFixed(2);
-          if (input) input.value = rateStr;
-          localStorage.setItem(ADMIN_RATE_STORAGE_KEY, rateStr);
-          if (statusEl) {
-            statusEl.textContent = data.updatedAt ? `Act: ${data.updatedAt}` : "Sincronizada";
-            statusEl.className = "text-[11px] text-slate-400";
-          }
-        }
-      } catch (e) {
-        if (statusEl) {
-          statusEl.textContent = "Modo local";
-          statusEl.className = "text-[11px] text-amber-300";
-        }
-      }
-    }
-
-    async function saveAdminExchangeRate() {
-      const input = document.getElementById("adminVesRateInput");
-      const btn = document.getElementById("btnSaveVesRate");
-      const statusEl = document.getElementById("adminRateStatus");
-      const newRate = Number(parseFloat(input ? input.value : 0));
-
-      if (!newRate || newRate <= 0) {
-        alert("Ingresa una tasa en Bolívares válida mayor a 0.");
-        if (input) input.focus();
-        return;
-      }
-
-      if (typeof CLOUD_URL === "undefined" || !CLOUD_URL) {
-        alert("No se encontró la URL de conexión (CLOUD_URL) en index.html.");
-        return;
-      }
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Guardando...";
-      }
-
-      try {
-        const res = await fetch(CLOUD_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "setExchangeRate",
-            rate: newRate,
-            updatedBy: "Admin"
-          })
-        });
-        const data = await res.json();
-
-        if (data && data.ok) {
-          const formatted = Number(data.rate).toFixed(2);
-          localStorage.setItem(ADMIN_RATE_STORAGE_KEY, formatted);
-          if (input) input.value = formatted;
-          if (statusEl) {
-            statusEl.textContent = `Guardada (${data.updatedAt || "hoy"})`;
-            statusEl.className = "text-[11px] text-emerald-400 font-semibold";
-          }
-        } else {
-          alert(data.error || "No se pudo guardar la tasa.");
-        }
-      } catch (err) {
-        alert("Error al guardar tasa: " + err.message);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "Guardar Tasa";
-        }
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      loadAdminExchangeRate();
-    });
-  </script>
+    </script>
 </body>
 </html>
