@@ -416,6 +416,7 @@
       </div>
     </div>
   </div>
+
   <script>
     const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
     const STORAGE_KEY = "barry_rides_client_session";
@@ -437,7 +438,7 @@
       vesAmount: 0,
       vesRate: DEFAULT_VES_RATE,
       rateUpdatedAt: "",
-      step: "cotizar" // "cotizar" | "pagar"
+      step: "cotizar"
     };
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -487,7 +488,6 @@
       const paymentSelect = document.getElementById("cPayment");
       if (!paymentSelect) return;
 
-      // Oculta el contenedor del input antiguo de referencia para evitar duplicados cuando sea Pago Móvil
       const legacyRefInput = document.getElementById("cReference");
       if (legacyRefInput) {
         const legacyWrapper = legacyRefInput.closest(".space-y-1, .form-group, div");
@@ -508,17 +508,16 @@
 
           <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
             <button type="button" id="pmTabCotizar" onclick="setPagoMovilStep('cotizar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
-              1. Cotizar Viaje
+1. Cotizar Viaje
             </button>
             <button type="button" id="pmTabPagar" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
-              2. Datos de Pago
+2. Datos de Pago
             </button>
             <button type="button" id="pmTabRef" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
-              3. Referencia
+3. Referencia
             </button>
           </div>
 
-          <!-- PASO 1: COTIZAR VIAJE -->
           <div id="pmSectionCotizar" class="space-y-2.5">
             <p class="text-xs text-slate-300">
               Cotiza tu recorrido antes de transferir ($2.00 hasta 5 km + $0.80 por km extra en Guarenas / Guatire).
@@ -552,7 +551,6 @@
             </div>
           </div>
 
-          <!-- PASO 2 Y 3: DATOS DE PAGO + REFERENCIA -->
           <div id="pmSectionPagar" class="hidden space-y-3">
             <div class="rounded-xl border border-slate-700 bg-slate-950 p-3.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1 border-b border-slate-800 pb-1.5">
@@ -692,7 +690,7 @@
 
       if (!origin || !destination) {
         if (statusEl) {
-          statusEl.textContent = "Escribe primero el origen y el destino.";
+          statusEl.textContent = "Escribe o selecciona primero el origen y el destino.";
           statusEl.className = "text-xs text-amber-300";
         }
         return;
