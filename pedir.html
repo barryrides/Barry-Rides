@@ -21,8 +21,8 @@
         <span class="hidden text-xl font-black tracking-tight text-slate-900">BR</span>
       </div>
       <div>
-        <h1 class="text-2xl font-bold text-white">Barry Rides</h1>
-        <p class="text-xs text-slate-400">Solicita tu traslado, delivery o encomienda</p>
+        <h1 class="text-2xl font-bold text-white tracking-tight">BARRY RIDES</h1>
+        <p class="text-xs text-slate-400">Nos encargamos de tu movilidad</p>
       </div>
     </div>
 
@@ -212,218 +212,312 @@
     </div>
   </div>
 
+  <!-- MODAL POP-UP DIARIO DE BIENVENIDA -->
+  <div id="dailyWelcomeModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/80 p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700/80 p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <div class="space-y-1">
+          <p class="text-base font-bold text-white">¡Hola! 👋 ¿Cómo va tu día?</p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            En Barry Rides nos encargamos de tu movilidad al 100% elige la modalidad que usaras hoy:
+          </p>
+        </div>
+        <button type="button" onclick="closeDailyWelcomeModal()" title="Cerrar"
+          class="text-slate-400 hover:text-white text-sm px-2 py-1 rounded-lg hover:bg-slate-800 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <button type="button" onclick="selectDailyMode('Traslados')"
+          class="w-full text-left rounded-2xl bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-blue-500/50 p-3.5 transition cursor-pointer block">
+          <span class="font-bold text-white block">🚗 Traslados: <span class="font-normal text-slate-300">Viaja seguro y cómodo a tus reuniones.</span></span>
+        </button>
+
+        <button type="button" onclick="selectDailyMode('Delivery')"
+          class="w-full text-left rounded-2xl bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-blue-500/50 p-3.5 transition cursor-pointer block">
+          <span class="font-bold text-white block">📦 Delivery: <span class="font-normal text-slate-300">Entregas rápidas y seguras para tus clientes.</span></span>
+        </button>
+
+        <button type="button" onclick="selectDailyMode('Encomiendas')"
+          class="w-full text-left rounded-2xl bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-orange-500/50 p-3.5 transition cursor-pointer block">
+          <span class="font-bold text-white block">📋 Encomiendas: <span class="font-normal text-slate-300">Envía documentos o paquetes sin complicaciones.</span></span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <span class="text-xs font-semibold text-slate-200">¿Cuál activamos hoy?</span>
+        <button type="button" onclick="closeDailyWelcomeModal()"
+          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+          Continuar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- PANTALLA DE PEDIDO Y SEGUIMIENTO -->
-  <div id="portalSection" class="hidden w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 bg-white rounded-xl p-1.5 flex items-center justify-center overflow-hidden relative">
-          <img src="logo-barry-rides.png" alt="Barry Rides"
+  <div id="portalSection" class="hidden w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+    <!-- Encabezado Principal VIP -->
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 bg-white rounded-xl p-1.5 flex items-center justify-center overflow-hidden relative shrink-0">
+          <img src="logo-barry-rides.png" alt="BARRY RIDES"
             onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');"
             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
             class="w-full h-full object-contain">
           <span class="hidden text-xs font-black text-slate-900">BR</span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-white">Portal de Clientes</h2>
-          <p class="text-xs text-slate-400" id="welcomeLabel">Cliente</p>
+          <h2 class="text-xl font-black tracking-tight text-white">BARRY RIDES</h2>
+          <p class="text-xs text-slate-400">Nos encargamos de tu movilidad</p>
         </div>
       </div>
+
       <div class="flex items-center gap-2">
-        <button type="button" onclick="refreshClientOrders()"
-          class="text-xs text-blue-300 hover:text-white border border-blue-500/30 hover:bg-blue-600/20 px-3 py-1.5 rounded-lg transition cursor-pointer">
-          Actualizar
+        <button type="button" onclick="refreshClientOrders()" title="Recargar solicitudes"
+          class="w-9 h-9 flex items-center justify-center text-sm text-slate-300 hover:text-white border border-slate-800 hover:border-blue-500/40 hover:bg-slate-800 rounded-xl transition cursor-pointer">
+          ↻
         </button>
         <button type="button" onclick="logoutClient()"
-          class="text-xs text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-500/40 px-3 py-1.5 rounded-lg transition cursor-pointer">
+          class="text-xs text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-500/40 px-3 py-2 rounded-xl transition cursor-pointer">
           Cerrar sesión
         </button>
       </div>
     </div>
 
-    <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
-      <button type="button" id="navOrder" onclick="switchPortalView('order')"
-        class="py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
-        Pedir Servicio
-      </button>
-      <button type="button" id="navHistory" onclick="switchPortalView('history')"
-        class="py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
-        Mis Solicitudes (<span id="completedCountBadge">0</span>)
-      </button>
-    </div>
-
-    <div id="portalNotice" class="hidden rounded-2xl border p-3 text-xs"></div>
-
-    <div id="viewOrder" class="space-y-6">
-      <form id="clientOrderForm" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800/80">
-          <div>
-            <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-1">Nombre</label>
-            <input type="text" id="cName" readonly
-              class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-300 cursor-not-allowed" />
-          </div>
-          <div>
-            <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-1">Número Telefónico</label>
-            <input type="tel" id="cPhone" readonly
-              class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-300 cursor-not-allowed" />
-          </div>
-          <div>
-            <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-1">Cédula / RIF</label>
-            <input type="text" id="cIdDoc" readonly
-              class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-300 cursor-not-allowed" />
-          </div>
+    <!-- Barra de Identidad del Cliente + Avatar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/75 border border-slate-800/90 rounded-2xl px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+          <img id="clientAvatarImg" alt="Avatar del cliente" class="hidden w-full h-full object-cover" />
+          <span id="clientAvatarFallback" class="text-xs font-extrabold text-blue-300">BR</span>
         </div>
-
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Tipo de Servicio *</label>
-          <select id="cType" onchange="handleServiceTypeChange()" required
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
-            <option value="Traslados">Traslados</option>
-            <option value="Delivery">Delivery</option>
-            <option value="Encomiendas">Encomiendas</option>
-          </select>
+          <p id="clientIdentityName" class="text-sm font-bold text-white">Cliente</p>
+          <p id="welcomeLabel" class="text-[11px] text-slate-400">Cuenta activa</p>
         </div>
+      </div>
 
-        <div class="space-y-2">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="relative">
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Ubicación *</label>
-              <div class="flex gap-2">
-                <input type="text" id="cOrigin" autocomplete="off" required placeholder="Escribe un lugar (ej. Buen...) o usa el mapa"
-                  oninput="handleLocationInput('cOrigin', 'originSuggestions'); invalidateQuoteIfRouteChanged();"
-                  onchange="invalidateQuoteIfRouteChanged();"
-                  onfocus="handleLocationInput('cOrigin', 'originSuggestions')"
-                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-                <button type="button" onclick="openMapPicker('cOrigin', 'Ubicación')" title="Elegir en el mapa"
-                  class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
-                  📍 Mapa
-                </button>
-              </div>
-              <div id="originSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
-            </div>
-
-            <div class="relative">
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Destino *</label>
-              <div class="flex gap-2">
-                <input type="text" id="cDestination" autocomplete="off" required placeholder="Escribe un lugar o usa el mapa"
-                  oninput="handleLocationInput('cDestination', 'destinationSuggestions'); invalidateQuoteIfRouteChanged();"
-                  onchange="invalidateQuoteIfRouteChanged();"
-                  onfocus="handleLocationInput('cDestination', 'destinationSuggestions')"
-                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-                <button type="button" onclick="openMapPicker('cDestination', 'Destino')" title="Elegir en el mapa"
-                  class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
-                  📍 Mapa
-                </button>
-              </div>
-              <div id="destinationSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <div id="recentPlacesBar" class="hidden flex-wrap items-center gap-1.5 text-[11px] text-slate-400"></div>
-            <button type="button" id="btnSwapRoute" onclick="swapOriginAndDestination()"
-              class="ml-auto px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-semibold text-slate-300 hover:text-white transition cursor-pointer">
-              ⇄ Intercambiar origen y destino
-            </button>
-          </div>
-        </div>
-
-        <div id="deliveryFields" class="hidden bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <p class="text-xs font-bold text-blue-400 uppercase tracking-wider">Datos de Recepción (Delivery)</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre de quien recibe *</label>
-              <input type="text" id="delReceiverName" placeholder="Nombre completo"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Teléfono de quien recibe *</label>
-              <input type="tel" id="delReceiverPhone" placeholder="Ej. 04140000000"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-            </div>
-          </div>
-        </div>
-
-        <div id="parcelFields" class="hidden bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3.5">
-          <p class="text-xs font-bold text-orange-400 uppercase tracking-wider">Detalles de Encomienda</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">1. Nombre de quien entrega *</label>
-              <input type="text" id="parSenderName" placeholder="Quien entrega el paquete"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Teléfono de quien entrega *</label>
-              <input type="tel" id="parSenderPhone" placeholder="Ej. 04120000000"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">2. ¿Qué se está enviando? *</label>
-            <input type="text" id="parItemDesc" placeholder="Ej. Documentos, repuesto, caja pequeña..."
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">3. Nombre de quien recibe *</label>
-              <input type="text" id="parReceiverName" placeholder="Nombre de quien recibe"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Teléfono de quien recibe *</label>
-              <input type="tel" id="parReceiverPhone" placeholder="Ej. 04140000000"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800/80 pt-2.5">
-- Declaración de contenido: Al solicitar este envío declaro bajo mi responsabilidad que el paquete no contiene sustancias, objetos o materiales prohibidos o ilegales de acuerdo con las regulaciones vigentes en Venezuela.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Modalidad de Pago *</label>
-            <select id="cPayment" onchange="handlePaymentChange()" required
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
-              <option value="Corporativo">Corporativo</option>
-              <option value="Convenio">Convenio</option>
-              <option value="Pago Móvil">Pago Móvil</option>
-            </select>
-          </div>
-
-          <div id="legacyReferenceWrapper" class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Referencia</label>
-            <input type="text" id="cReference" value="N/A" readonly
-              class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-400 cursor-not-allowed" />
-          </div>
-        </div>
-
-        <button type="submit" id="btnSubmitOrder"
-          class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/25 transition cursor-pointer mt-2">
-          Enviar Solicitud
+      <div class="flex items-center gap-2">
+        <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+        <button type="button" onclick="document.getElementById('avatarFileInput').click()"
+          class="text-xs font-semibold text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl transition cursor-pointer">
+          Cambiar foto
         </button>
-      </form>
-
-      <div id="orderConfirmation" class="hidden bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 text-sm text-emerald-300"></div>
-
-      <div class="border-t border-slate-800 pt-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">Solicitudes Activas</h3>
-          <span class="text-[11px] text-slate-400">Se mueven a "Mis Solicitudes" al completarse</span>
-        </div>
-        <div id="activeOrdersList" class="space-y-2.5">
-          <p class="text-xs text-slate-500">Cargando solicitudes...</p>
-        </div>
       </div>
     </div>
 
-    <div id="viewHistory" class="hidden space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-white">Mis Solicitudes Completadas</h3>
-        <span class="text-xs text-slate-400">Historial de servicios finalizados</span>
-      </div>
-      <div id="completedOrdersList" class="space-y-2.5">
-        <p class="text-xs text-slate-500">No hay solicitudes completadas aún.</p>
-      </div>
+    <!-- Layout con Despliegues a mano izquierda en columna -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+      <aside class="md:col-span-4 flex flex-col gap-2 bg-slate-950/60 p-2.5 rounded-2xl border border-slate-800">
+        <button type="button" id="navOrder" onclick="switchPortalView('order')"
+          class="w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl bg-blue-600 text-white transition cursor-pointer">
+          Pedir Servicio
+        </button>
+        <button type="button" id="navProfile" onclick="switchPortalView('profile')"
+          class="w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 transition cursor-pointer">
+          Mi Perfil
+        </button>
+        <button type="button" id="navHistory" onclick="switchPortalView('history')"
+          class="w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 transition cursor-pointer flex items-center justify-between">
+          <span>Mis Solicitudes</span>
+          <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[11px] text-slate-200" id="completedCountBadge">0</span>
+        </button>
+      </aside>
+
+      <main class="md:col-span-8 space-y-5">
+        <div id="portalNotice" class="hidden rounded-2xl border p-3 text-xs"></div>
+
+        <!-- DESPLIEGUE: PEDIR SERVICIO -->
+        <div id="viewOrder" class="space-y-6">
+          <form id="clientOrderForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Tipo de Servicio *</label>
+              <select id="cType" onchange="handleServiceTypeChange()" required
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                <option value="Traslados">Traslados</option>
+                <option value="Delivery">Delivery</option>
+                <option value="Encomiendas">Encomiendas</option>
+              </select>
+            </div>
+
+            <div class="space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="relative">
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Ubicación *</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="cOrigin" autocomplete="off" required placeholder="Escribe un lugar (ej. Buen...) o usa el mapa"
+                      oninput="handleLocationInput('cOrigin', 'originSuggestions'); invalidateQuoteIfRouteChanged();"
+                      onchange="invalidateQuoteIfRouteChanged();"
+                      onfocus="handleLocationInput('cOrigin', 'originSuggestions')"
+                      class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                    <button type="button" onclick="openMapPicker('cOrigin', 'Ubicación')" title="Elegir en el mapa"
+                      class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
+                      📍 Mapa
+                    </button>
+                  </div>
+                  <div id="originSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
+                </div>
+
+                <div class="relative">
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Destino *</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="cDestination" autocomplete="off" required placeholder="Escribe un lugar o usa el mapa"
+                      oninput="handleLocationInput('cDestination', 'destinationSuggestions'); invalidateQuoteIfRouteChanged();"
+                      onchange="invalidateQuoteIfRouteChanged();"
+                      onfocus="handleLocationInput('cDestination', 'destinationSuggestions')"
+                      class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                    <button type="button" onclick="openMapPicker('cDestination', 'Destino')" title="Elegir en el mapa"
+                      class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-400 shrink-0 transition cursor-pointer">
+                      📍 Mapa
+                    </button>
+                  </div>
+                  <div id="destinationSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <div id="recentPlacesBar" class="hidden flex-wrap items-center gap-1.5 text-[11px] text-slate-400"></div>
+                <button type="button" id="btnSwapRoute" onclick="swapOriginAndDestination()"
+                  class="ml-auto px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+                  ⇄ Intercambiar origen y destino
+                </button>
+              </div>
+            </div>
+
+            <div id="deliveryFields" class="hidden bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <p class="text-xs font-bold text-blue-400 uppercase tracking-wider">Datos de Recepción (Delivery)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre de quien recibe *</label>
+                  <input type="text" id="delReceiverName" placeholder="Nombre completo"
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Teléfono de quien recibe *</label>
+                  <input type="tel" id="delReceiverPhone" placeholder="Ej. 04140000000"
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                </div>
+              </div>
+            </div>
+
+            <div id="parcelFields" class="hidden bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+              <p class="text-xs font-bold text-orange-400 uppercase tracking-wider">Detalles de Encomienda</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">1. Nombre de quien entrega *</label>
+                  <input type="text" id="parSenderName" placeholder="Quien entrega el paquete"
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Teléfono de quien entrega *</label>
+                  <input type="tel" id="parSenderPhone" placeholder="Ej. 04120000000"
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">2. ¿Qué se está enviando? *</label>
+                <input type="text" id="parItemDesc" placeholder="Ej. Documentos, repuesto, caja pequeña..."
+                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">3. Nombre de quien recibe *</label>
+                  <input type="text" id="parReceiverName" placeholder="Nombre de quien recibe"
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Teléfono de quien recibe *</label>
+                  <input type="tel" id="parReceiverPhone" placeholder="Ej. 04140000000"
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800/80 pt-2.5">
+- Declaración de contenido: Al solicitar este envío declaro bajo mi responsabilidad que el paquete no contiene sustancias, objetos o materiales prohibidos o ilegales de acuerdo con las regulaciones vigentes en Venezuela.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Modalidad de Pago *</label>
+                <select id="cPayment" onchange="handlePaymentChange()" required
+                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                  <option value="Corporativo">Corporativo</option>
+                  <option value="Convenio">Convenio</option>
+                  <option value="Pago Móvil">Pago Móvil</option>
+                </select>
+              </div>
+
+              <div id="legacyReferenceWrapper" class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Referencia</label>
+                <input type="text" id="cReference" value="N/A" readonly
+                  class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-400 cursor-not-allowed" />
+              </div>
+            </div>
+
+            <button type="submit" id="btnSubmitOrder"
+              class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/25 transition cursor-pointer mt-2">
+              Enviar Solicitud
+            </button>
+          </form>
+
+          <div id="orderConfirmation" class="hidden bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 text-sm text-emerald-300"></div>
+
+          <div class="border-t border-slate-800 pt-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Solicitudes Activas</h3>
+              <span class="text-[11px] text-slate-400">Se mueven a "Mis Solicitudes" al completarse</span>
+            </div>
+            <div id="activeOrdersList" class="space-y-2.5">
+              <p class="text-xs text-slate-500">Cargando solicitudes...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DESPLIEGUE: MI PERFIL -->
+        <div id="viewProfile" class="hidden space-y-4">
+          <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-white">Mi Perfil</h3>
+                <p class="text-[11px] text-slate-400">Datos registrados bloqueados para proteger la integridad de tu cuenta</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
+                Solo lectura
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-1">Nombre</label>
+                <input type="text" id="cName" readonly
+                  class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-300 cursor-not-allowed" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-1">Número Telefónico</label>
+                <input type="tel" id="cPhone" readonly
+                  class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-300 cursor-not-allowed" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-1">Cédula / RIF</label>
+                <input type="text" id="cIdDoc" readonly
+                  class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-300 cursor-not-allowed" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DESPLIEGUE: MIS SOLICITUDES -->
+        <div id="viewHistory" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Mis Solicitudes Completadas</h3>
+            <span class="text-xs text-slate-400">Historial de servicios finalizados</span>
+          </div>
+          <div id="completedOrdersList" class="space-y-2.5">
+            <p class="text-xs text-slate-500">No hay solicitudes completadas aún.</p>
+          </div>
+        </div>
+      </main>
     </div>
   </div>
 
@@ -454,6 +548,8 @@
     const STORAGE_KEY = "barry_rides_client_session";
     const RATE_STORAGE_KEY = "barry_rides_ves_rate";
     const RECENT_PLACES_KEY = "barry_rides_recent_places";
+    const AVATAR_STORAGE_PREFIX = "barry_rides_avatar_";
+    const DAILY_WELCOME_PREFIX = "barry_rides_daily_welcome_";
     const DEFAULT_VES_RATE = 48.00;
 
     // Radio operativo: Guarenas, Guatire y Caracas (Gran Caracas / Miranda)
@@ -491,6 +587,109 @@
     let mapTargetInputId = null;
     let pickedLatLng = { lat: 10.4685, lng: -66.6075 };
     let pickedPlaceName = "";
+
+    function getClientStorageKey(client) {
+      const idPart = String(client?.username || client?.phone || client?.name || "guest")
+        .trim()
+        .toLowerCase();
+      return idPart;
+    }
+
+    function getInitialsFromName(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "BR";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function renderClientAvatarAndName(client) {
+      const nameEl = document.getElementById("clientIdentityName");
+      const subEl = document.getElementById("welcomeLabel");
+      const imgEl = document.getElementById("clientAvatarImg");
+      const fallbackEl = document.getElementById("clientAvatarFallback");
+
+      if (nameEl) nameEl.textContent = client?.name || "Cliente";
+      if (subEl) subEl.textContent = client?.phone ? `Tel: ${client.phone}` : "Cuenta activa";
+      if (fallbackEl) fallbackEl.textContent = getInitialsFromName(client?.name);
+
+      const savedAvatar = localStorage.getItem(AVATAR_STORAGE_PREFIX + getClientStorageKey(client));
+      if (savedAvatar && imgEl && fallbackEl) {
+        imgEl.src = savedAvatar;
+        imgEl.classList.remove("hidden");
+        fallbackEl.classList.add("hidden");
+      } else if (imgEl && fallbackEl) {
+        imgEl.removeAttribute("src");
+        imgEl.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+      }
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file || !currentClient) return;
+
+      if (!file.type.startsWith("image/")) {
+        showPortalNotice("Selecciona un archivo de imagen válido para tu foto de perfil.", "warn");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        try {
+          localStorage.setItem(AVATAR_STORAGE_PREFIX + getClientStorageKey(currentClient), dataUrl);
+          renderClientAvatarAndName(currentClient);
+          showPortalNotice("Foto de perfil actualizada.", "success");
+        } catch (err) {
+          showPortalNotice("La imagen es muy grande para guardarse en el navegador. Elige una más ligera.", "warn");
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function getTodayDateKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function openDailyWelcomeModal() {
+      const modal = document.getElementById("dailyWelcomeModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDailyWelcomeModal() {
+      const modal = document.getElementById("dailyWelcomeModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function selectDailyMode(mode) {
+      const typeSelect = document.getElementById("cType");
+      if (typeSelect) {
+        typeSelect.value = mode;
+        handleServiceTypeChange();
+      }
+      switchPortalView("order");
+      closeDailyWelcomeModal();
+      showPortalNotice(`Modalidad "${mode}" activada para tu pedido de hoy.`, "info");
+    }
+
+    function maybeShowDailyWelcome(client) {
+      if (!client) return;
+      const key = `${DAILY_WELCOME_PREFIX}${getTodayDateKey()}_${getClientStorageKey(client)}`;
+      if (!sessionStorage.getItem(key) && !localStorage.getItem(key)) {
+        localStorage.setItem(key, "shown");
+        sessionStorage.setItem(key, "shown");
+        openDailyWelcomeModal();
+      }
+    }
 
     function showPortalNotice(message, tone = "info") {
       const box = document.getElementById("portalNotice");
@@ -1219,20 +1418,33 @@
 
     function switchPortalView(view) {
       const viewOrder = document.getElementById("viewOrder");
+      const viewProfile = document.getElementById("viewProfile");
       const viewHistory = document.getElementById("viewHistory");
+
       const navOrder = document.getElementById("navOrder");
+      const navProfile = document.getElementById("navProfile");
       const navHistory = document.getElementById("navHistory");
+
+      const inactiveNavClass = "w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 transition cursor-pointer flex items-center justify-between";
+      const inactivePlainNavClass = "w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 transition cursor-pointer";
+
+      viewOrder.classList.add("hidden");
+      viewProfile.classList.add("hidden");
+      viewHistory.classList.add("hidden");
+
+      navOrder.className = inactivePlainNavClass;
+      navProfile.className = inactivePlainNavClass;
+      navHistory.className = inactiveNavClass;
 
       if (view === "order") {
         viewOrder.classList.remove("hidden");
-        viewHistory.classList.add("hidden");
-        navOrder.className = "py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer";
-        navHistory.className = "py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer";
+        navOrder.className = "w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl bg-blue-600 text-white transition cursor-pointer";
+      } else if (view === "profile") {
+        viewProfile.classList.remove("hidden");
+        navProfile.className = "w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl bg-blue-600 text-white transition cursor-pointer";
       } else {
-        viewOrder.classList.add("hidden");
         viewHistory.classList.remove("hidden");
-        navHistory.className = "py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white transition cursor-pointer";
-        navOrder.className = "py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer";
+        navHistory.className = "w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl bg-emerald-600 text-white transition cursor-pointer flex items-center justify-between";
       }
       refreshClientOrders(false);
     }
@@ -1248,17 +1460,20 @@
       previousOrderSnapshots = {};
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("portalSection").classList.remove("hidden");
-      document.getElementById("welcomeLabel").textContent = "Hola, " + client.name;
+      renderClientAvatarAndName(client);
       document.getElementById("cName").value = client.name;
       document.getElementById("cPhone").value = client.phone;
       document.getElementById("cIdDoc").value = client.idDocument || "No registrado";
+      switchPortalView("order");
       renderRecentPlacesBar();
       refreshClientOrders(false);
       startClientAutoSync();
+      maybeShowDailyWelcome(client);
     }
 
     function logoutClient() {
       stopClientAutoSync();
+      closeDailyWelcomeModal();
       localStorage.removeItem(STORAGE_KEY);
       currentClient = null;
       previousOrderSnapshots = {};
