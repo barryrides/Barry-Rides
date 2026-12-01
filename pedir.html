@@ -8,38 +8,132 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    body.perlado-azul {
+    /* MODO 1: BLANCO PERLADO CON FRENTE AZUL */
+    body.modo-perla-azul {
       background-color: #f4f6fa;
       color: #f8fafc;
     }
-    .perlado-azul .pa-card {
+    .modo-perla-azul .br-card {
       background-color: #0f1e3a;
       border-color: #1e355e;
       color: #f8fafc;
     }
-    .perlado-azul .pa-subcard {
+    .modo-perla-azul .br-subcard {
       background-color: #0a1428;
       border-color: #192d50;
     }
-    .perlado-azul .pa-input {
+    .modo-perla-azul .br-input {
       background-color: #081020;
       border-color: #243f6e;
       color: #f8fafc;
     }
-    .perlado-azul .pa-input::placeholder {
+    .modo-perla-azul .br-input::placeholder {
       color: #7c93b8;
     }
-    .perlado-azul .pa-input:focus {
+    .modo-perla-azul .br-input:focus {
       outline: none;
       border-color: #38bdf8;
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
     }
+    .modo-perla-azul .br-hover:hover {
+      background-color: #132442;
+    }
+    .modo-perla-azul .br-divider {
+      border-color: #1e355e;
+    }
+
+    /* MODO 2: NOCTURNO EJECUTIVO */
+    body.modo-nocturno-ejecutivo {
+      background-color: #070b14;
+      color: #e2e8f0;
+    }
+    .modo-nocturno-ejecutivo .br-card {
+      background-color: #0e1626;
+      border-color: #1c2942;
+      color: #e2e8f0;
+    }
+    .modo-nocturno-ejecutivo .br-subcard {
+      background-color: #090f1d;
+      border-color: #182338;
+    }
+    .modo-nocturno-ejecutivo .br-input {
+      background-color: #070c17;
+      border-color: #1e2d48;
+      color: #f1f5f9;
+    }
+    .modo-nocturno-ejecutivo .br-input::placeholder {
+      color: #64748b;
+    }
+    .modo-nocturno-ejecutivo .br-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+    .modo-nocturno-ejecutivo .br-hover:hover {
+      background-color: #132038;
+    }
+    .modo-nocturno-ejecutivo .br-divider {
+      border-color: #1c2942;
+    }
+
+    /* BOTÓN CÁPSULA SOL / LUNA */
+    .sun-moon-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 56px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background-color: #081020;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+    }
+    .sun-moon-switch[aria-checked="true"] {
+      background-color: #111d36;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .sun-moon-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #38bdf8;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .sun-moon-switch[aria-checked="true"] .sun-moon-thumb {
+      transform: translateX(28px);
+      background-color: #fbbf24;
+    }
+    .sun-moon-icon {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      line-height: 1;
+      user-select: none;
+    }
   </style>
 </head>
-<body class="perlado-azul min-h-screen flex items-center justify-center p-4">
+<body class="modo-perla-azul min-h-screen flex items-center justify-center p-4">
 
   <!-- PANTALLA DE ACCESO / REGISTRO -->
-  <div id="authSection" class="pa-card w-full max-w-md border rounded-3xl p-7 shadow-xl space-y-6">
+  <div id="authSection" class="br-card w-full max-w-md border rounded-3xl p-7 shadow-xl space-y-6">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-[11px] font-semibold text-slate-300">Tema de pantalla</span>
+      <button type="button" id="themeSwitchAuth" role="switch" aria-checked="false"
+        aria-label="Cambiar entre modo día y modo nocturno" onclick="toggleThemeMode()"
+        class="sun-moon-switch" title="Alternar Día (Sol) / Noche (Luna)">
+        <span class="sun-moon-icon">☀️</span>
+        <span class="sun-moon-icon">🌙</span>
+        <span class="sun-moon-thumb"></span>
+      </button>
+    </div>
+
     <div class="text-center space-y-3">
       <div class="w-24 h-24 bg-white border border-slate-200 rounded-2xl mx-auto flex items-center justify-center shadow-md p-2 overflow-hidden relative">
         <img src="logo-barry-rides.png" alt="Barry Rides Logo"
@@ -54,7 +148,7 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-2 pa-subcard p-1 rounded-xl border">
+    <div class="grid grid-cols-2 br-subcard p-1 rounded-xl border">
       <button type="button" id="tabLogin" onclick="switchAuthTab('login')"
         class="py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
         Iniciar Sesión
@@ -70,12 +164,12 @@
       <div>
         <label class="block text-xs font-semibold text-slate-200 mb-1">Usuario o Correo</label>
         <input type="text" id="loginUser" required placeholder="Ej. usuario@correo.com"
-          class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-200 mb-1">Contraseña</label>
         <input type="password" id="loginPass" required placeholder="••••••••"
-          class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
       </div>
       <button type="submit" id="btnLogin"
         class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-950/40 transition cursor-pointer">
@@ -88,39 +182,39 @@
       <div>
         <label class="block text-xs font-semibold text-slate-200 mb-1">Nombre o Empresa *</label>
         <input type="text" id="regName" required placeholder="Ej. Ana Gómez / Empresa XYZ"
-          class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-semibold text-slate-200 mb-1">Cédula o RIF *</label>
           <input type="text" id="regIdDoc" required placeholder="Ej. V-12345678 o J-12345678-9"
-            class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm uppercase" />
+            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm uppercase" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-200 mb-1">Número Telefónico *</label>
           <input type="tel" id="regPhone" required placeholder="Ej. 04120000000"
-            class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
       </div>
 
       <div>
         <label class="block text-xs font-semibold text-slate-200 mb-1">Usuario o Correo *</label>
         <input type="text" id="regUser" required placeholder="Ej. anagomez o correo@empresa.com"
-          class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
       </div>
 
       <div>
         <label class="block text-xs font-semibold text-slate-200 mb-1">Contraseña *</label>
         <input type="password" id="regPass" required minlength="4" placeholder="Tu contraseña"
-          class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
       </div>
 
-      <div class="flex items-start gap-2.5 pa-subcard border rounded-xl p-3">
-        <input type="checkbox" id="regTerms" required class="mt-0.5 accent-orange-500 cursor-pointer" />
+      <div class="flex items-start gap-2.5 br-subcard border rounded-xl p-3">
+        <input type="checkbox" id="regTerms" required class="mt-0.5 accent-amber-400 cursor-pointer" />
         <label for="regTerms" class="text-xs text-slate-200 leading-snug cursor-pointer">
           Acepto los
-          <button type="button" onclick="openTermsModal()" class="text-orange-400 underline hover:text-orange-300 font-semibold">
+          <button type="button" onclick="openTermsModal()" class="text-amber-300 underline hover:text-amber-200 font-semibold">
             Términos y Condiciones
           </button>
           de Barry Rides.
@@ -128,7 +222,7 @@
       </div>
 
       <button type="submit" id="btnRegister"
-        class="w-full bg-orange-500 hover:bg-orange-400 text-white font-bold py-3 rounded-xl shadow-lg shadow-orange-950/30 transition cursor-pointer">
+        class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl shadow-lg shadow-amber-950/30 transition cursor-pointer">
         Registrarme y Entrar
       </button>
     </form>
@@ -137,9 +231,9 @@
   </div>
 
   <!-- MODAL DE TÉRMINOS Y CONDICIONES -->
-  <div id="termsModal" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
-    <div class="pa-card w-full max-w-2xl border rounded-3xl p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#1e355e] pb-3">
+  <div id="termsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+    <div class="br-card w-full max-w-2xl border rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b br-divider pb-3">
         <h3 class="text-base font-bold text-white">Términos y Condiciones — Barry Rides</h3>
         <button type="button" onclick="closeTermsModal()" class="text-xs text-slate-300 hover:text-white cursor-pointer">Cerrar</button>
       </div>
@@ -233,7 +327,7 @@
 
       <div class="pt-2 flex justify-end">
         <button type="button" onclick="acceptAndCloseTerms()"
-          class="bg-orange-500 hover:bg-orange-400 text-white text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+          class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
           Entendido y Aceptar
         </button>
       </div>
@@ -241,9 +335,9 @@
   </div>
 
   <!-- MODAL POP-UP DIARIO DE BIENVENIDA -->
-  <div id="dailyWelcomeModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-4">
-    <div class="pa-card w-full max-w-lg border rounded-3xl p-6 shadow-2xl space-y-5">
-      <div class="flex items-start justify-between gap-3 border-b border-[#1e355e] pb-3.5">
+  <div id="dailyWelcomeModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/70 backdrop-blur-[2px] p-4">
+    <div class="br-card w-full max-w-lg border rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b br-divider pb-3.5">
         <div class="space-y-1">
           <p class="text-base font-bold text-white">¡Hola! 👋 ¿Cómo va tu día?</p>
           <p class="text-xs text-slate-200 leading-relaxed">
@@ -251,24 +345,24 @@
           </p>
         </div>
         <button type="button" onclick="closeDailyWelcomeModal()" title="Cerrar"
-          class="text-slate-300 hover:text-white text-sm px-2 py-1 rounded-lg hover:bg-[#162a4d] transition cursor-pointer">
+          class="br-hover text-slate-300 hover:text-white text-sm px-2 py-1 rounded-lg transition cursor-pointer">
           ✕
         </button>
       </div>
 
       <div class="space-y-2.5 text-xs">
         <button type="button" onclick="selectDailyMode('Traslados')"
-          class="pa-subcard w-full text-left hover:bg-[#132442] border hover:border-sky-400/50 rounded-2xl p-3.5 transition cursor-pointer block">
+          class="br-subcard br-hover w-full text-left border hover:border-sky-400/50 rounded-2xl p-3.5 transition cursor-pointer block">
           <span class="font-bold text-white block">🚗 Traslados: <span class="font-normal text-slate-200">Viaja seguro y cómodo a tus reuniones.</span></span>
         </button>
 
         <button type="button" onclick="selectDailyMode('Delivery')"
-          class="pa-subcard w-full text-left hover:bg-[#132442] border hover:border-sky-400/50 rounded-2xl p-3.5 transition cursor-pointer block">
+          class="br-subcard br-hover w-full text-left border hover:border-sky-400/50 rounded-2xl p-3.5 transition cursor-pointer block">
           <span class="font-bold text-white block">📦 Delivery: <span class="font-normal text-slate-200">Entregas rápidas y seguras para tus clientes.</span></span>
         </button>
 
         <button type="button" onclick="selectDailyMode('Encomiendas')"
-          class="pa-subcard w-full text-left hover:bg-[#132442] border hover:border-orange-400/50 rounded-2xl p-3.5 transition cursor-pointer block">
+          class="br-subcard br-hover w-full text-left border hover:border-amber-400/50 rounded-2xl p-3.5 transition cursor-pointer block">
           <span class="font-bold text-white block">📋 Encomiendas: <span class="font-normal text-slate-200">Envía documentos o paquetes sin complicaciones.</span></span>
         </button>
       </div>
@@ -284,9 +378,9 @@
   </div>
 
   <!-- PANTALLA DE PEDIDO Y SEGUIMIENTO -->
-  <div id="portalSection" class="pa-card hidden w-full max-w-4xl border rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+  <div id="portalSection" class="br-card hidden w-full max-w-4xl border rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
     <!-- Encabezado Principal VIP -->
-    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#1e355e] pb-4">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b br-divider pb-4">
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 bg-white rounded-xl p-1.5 flex items-center justify-center overflow-hidden relative shrink-0 shadow-sm">
           <img src="logo-barry-rides.png" alt="BARRY RIDES"
@@ -302,23 +396,30 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button type="button" id="themeSwitchPortal" role="switch" aria-checked="false"
+          aria-label="Cambiar entre modo día y modo nocturno" onclick="toggleThemeMode()"
+          class="sun-moon-switch" title="Alternar Día (Sol) / Noche (Luna)">
+          <span class="sun-moon-icon">☀️</span>
+          <span class="sun-moon-icon">🌙</span>
+          <span class="sun-moon-thumb"></span>
+        </button>
         <button type="button" onclick="refreshClientOrders()" title="Recargar solicitudes"
-          class="pa-subcard w-9 h-9 flex items-center justify-center text-sm text-slate-200 hover:text-white border hover:border-sky-400/50 hover:bg-[#132442] rounded-xl transition cursor-pointer">
+          class="br-subcard br-hover w-9 h-9 flex items-center justify-center text-sm text-slate-200 hover:text-white border hover:border-sky-400/50 rounded-xl transition cursor-pointer">
           ↻
         </button>
         <button type="button" onclick="logoutClient()"
-          class="pa-subcard text-xs text-slate-300 hover:text-red-300 border hover:border-red-400/40 px-3 py-2 rounded-xl transition cursor-pointer">
+          class="br-subcard br-hover text-xs text-slate-300 hover:text-red-300 border hover:border-red-400/40 px-3 py-2 rounded-xl transition cursor-pointer">
           Cerrar sesión
         </button>
       </div>
     </div>
 
     <!-- Barra de Identidad del Cliente + Avatar -->
-    <div class="pa-subcard flex flex-wrap items-center justify-between gap-3 border rounded-2xl px-4 py-3">
+    <div class="br-subcard flex flex-wrap items-center justify-between gap-3 border rounded-2xl px-4 py-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-full bg-[#162a4d] border border-[#2b4c85] overflow-hidden flex items-center justify-center shrink-0">
           <img id="clientAvatarImg" alt="Avatar del cliente" class="hidden w-full h-full object-cover" />
-          <span id="clientAvatarFallback" class="text-xs font-extrabold text-sky-300">BR</span>
+          <span id="clientAvatarFallback" class="text-xs font-extrabold text-amber-300">BR</span>
         </div>
         <div>
           <p id="clientIdentityName" class="text-sm font-bold text-white">Cliente</p>
@@ -329,7 +430,7 @@
       <div class="flex items-center gap-2">
         <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
         <button type="button" onclick="document.getElementById('avatarFileInput').click()"
-          class="pa-card text-xs font-semibold text-slate-100 hover:text-white hover:bg-[#162a4d] border px-3 py-1.5 rounded-xl transition cursor-pointer">
+          class="br-card br-hover text-xs font-semibold text-slate-100 hover:text-white border px-3 py-1.5 rounded-xl transition cursor-pointer">
           Cambiar foto
         </button>
       </div>
@@ -337,17 +438,17 @@
 
     <!-- Layout con Despliegues a mano izquierda en columna -->
     <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-      <aside class="pa-subcard md:col-span-4 flex flex-col gap-2 p-2.5 rounded-2xl border">
+      <aside class="br-subcard md:col-span-4 flex flex-col gap-2 p-2.5 rounded-2xl border">
         <button type="button" id="navOrder" onclick="switchPortalView('order')"
           class="w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl bg-blue-600 text-white transition cursor-pointer">
           Pedir Servicio
         </button>
         <button type="button" id="navProfile" onclick="switchPortalView('profile')"
-          class="w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-300 hover:text-white hover:bg-[#132442] transition cursor-pointer">
+          class="br-hover w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-300 hover:text-white transition cursor-pointer">
           Mi Perfil
         </button>
         <button type="button" id="navHistory" onclick="switchPortalView('history')"
-          class="w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-300 hover:text-white hover:bg-[#132442] transition cursor-pointer flex items-center justify-between">
+          class="br-hover w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-300 hover:text-white transition cursor-pointer flex items-center justify-between">
           <span>Mis Solicitudes</span>
           <span class="px-2 py-0.5 rounded-full bg-[#162a4d] text-[11px] text-slate-100" id="completedCountBadge">0</span>
         </button>
@@ -362,7 +463,7 @@
             <div>
               <label class="block text-xs font-semibold text-slate-200 mb-1">Tipo de Servicio *</label>
               <select id="cType" onchange="handleServiceTypeChange()" required
-                class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm">
+                class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm">
                 <option value="Traslados">Traslados</option>
                 <option value="Delivery">Delivery</option>
                 <option value="Encomiendas">Encomiendas</option>
@@ -378,13 +479,13 @@
                       oninput="handleLocationInput('cOrigin', 'originSuggestions'); invalidateQuoteIfRouteChanged();"
                       onchange="invalidateQuoteIfRouteChanged();"
                       onfocus="handleLocationInput('cOrigin', 'originSuggestions')"
-                      class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                      class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
                     <button type="button" onclick="openMapPicker('cOrigin', 'Ubicación')" title="Elegir en el mapa"
-                      class="pa-subcard px-3 py-2.5 rounded-xl hover:bg-[#132442] border text-xs font-semibold text-sky-300 shrink-0 transition cursor-pointer">
+                      class="br-subcard br-hover px-3 py-2.5 rounded-xl border text-xs font-semibold text-amber-300 shrink-0 transition cursor-pointer">
                       📍 Mapa
                     </button>
                   </div>
-                  <div id="originSuggestions" class="pa-card hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border shadow-2xl max-h-56 overflow-y-auto divide-y divide-[#1e355e]"></div>
+                  <div id="originSuggestions" class="br-card hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border shadow-2xl max-h-56 overflow-y-auto divide-y br-divider"></div>
                 </div>
 
                 <div class="relative">
@@ -394,73 +495,73 @@
                       oninput="handleLocationInput('cDestination', 'destinationSuggestions'); invalidateQuoteIfRouteChanged();"
                       onchange="invalidateQuoteIfRouteChanged();"
                       onfocus="handleLocationInput('cDestination', 'destinationSuggestions')"
-                      class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                      class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
                     <button type="button" onclick="openMapPicker('cDestination', 'Destino')" title="Elegir en el mapa"
-                      class="pa-subcard px-3 py-2.5 rounded-xl hover:bg-[#132442] border text-xs font-semibold text-sky-300 shrink-0 transition cursor-pointer">
+                      class="br-subcard br-hover px-3 py-2.5 rounded-xl border text-xs font-semibold text-amber-300 shrink-0 transition cursor-pointer">
                       📍 Mapa
                     </button>
                   </div>
-                  <div id="destinationSuggestions" class="pa-card hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border shadow-2xl max-h-56 overflow-y-auto divide-y divide-[#1e355e]"></div>
+                  <div id="destinationSuggestions" class="br-card hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border shadow-2xl max-h-56 overflow-y-auto divide-y br-divider"></div>
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                 <div id="recentPlacesBar" class="hidden flex-wrap items-center gap-1.5 text-[11px] text-slate-300"></div>
                 <button type="button" id="btnSwapRoute" onclick="swapOriginAndDestination()"
-                  class="pa-subcard ml-auto px-2.5 py-1 rounded-lg hover:bg-[#132442] border text-[11px] font-semibold text-slate-200 hover:text-white transition cursor-pointer">
+                  class="br-subcard br-hover ml-auto px-2.5 py-1 rounded-lg border text-[11px] font-semibold text-slate-200 hover:text-white transition cursor-pointer">
                   ⇄ Intercambiar origen y destino
                 </button>
               </div>
             </div>
 
-            <div id="deliveryFields" class="pa-subcard hidden border rounded-2xl p-4 space-y-3">
+            <div id="deliveryFields" class="br-subcard hidden border rounded-2xl p-4 space-y-3">
               <p class="text-xs font-bold text-sky-300 uppercase tracking-wider">Datos de Recepción (Delivery)</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-200 mb-1">Nombre de quien recibe *</label>
                   <input type="text" id="delReceiverName" placeholder="Nombre completo"
-                    class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-200 mb-1">Teléfono de quien recibe *</label>
                   <input type="tel" id="delReceiverPhone" placeholder="Ej. 04140000000"
-                    class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
                 </div>
               </div>
             </div>
 
-            <div id="parcelFields" class="pa-subcard hidden border rounded-2xl p-4 space-y-3.5">
-              <p class="text-xs font-bold text-orange-300 uppercase tracking-wider">Detalles de Encomienda</p>
+            <div id="parcelFields" class="br-subcard hidden border rounded-2xl p-4 space-y-3.5">
+              <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Detalles de Encomienda</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-200 mb-1">1. Nombre de quien entrega *</label>
                   <input type="text" id="parSenderName" placeholder="Quien entrega el paquete"
-                    class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-200 mb-1">Teléfono de quien entrega *</label>
                   <input type="tel" id="parSenderPhone" placeholder="Ej. 04120000000"
-                    class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
                 </div>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-200 mb-1">2. ¿Qué se está enviando? *</label>
                 <input type="text" id="parItemDesc" placeholder="Ej. Documentos, repuesto, caja pequeña..."
-                  class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                  class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-200 mb-1">3. Nombre de quien recibe *</label>
                   <input type="text" id="parReceiverName" placeholder="Nombre de quien recibe"
-                    class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-200 mb-1">Teléfono de quien recibe *</label>
                   <input type="tel" id="parReceiverPhone" placeholder="Ej. 04140000000"
-                    class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
                 </div>
               </div>
-              <p class="text-[11px] text-slate-300 leading-relaxed border-t border-[#1e355e] pt-2.5">
+              <p class="text-[11px] text-slate-300 leading-relaxed border-t br-divider pt-2.5">
 - Declaración de contenido: Al solicitar este envío declaro bajo mi responsabilidad que el paquete no contiene sustancias, objetos o materiales prohibidos o ilegales de acuerdo con las regulaciones vigentes en Venezuela.
               </p>
             </div>
@@ -469,7 +570,7 @@
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-200 mb-1">Modalidad de Pago *</label>
                 <select id="cPayment" onchange="handlePaymentChange()" required
-                  class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm">
+                  class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm">
                   <option value="Corporativo">Corporativo</option>
                   <option value="Convenio">Convenio</option>
                   <option value="Pago Móvil">Pago Móvil</option>
@@ -479,7 +580,7 @@
               <div id="legacyReferenceWrapper" class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-200 mb-1">Referencia</label>
                 <input type="text" id="cReference" value="N/A" readonly
-                  class="pa-subcard w-full border rounded-xl px-3.5 py-2.5 text-sm text-slate-300 cursor-not-allowed" />
+                  class="br-subcard w-full border rounded-xl px-3.5 py-2.5 text-sm text-slate-300 cursor-not-allowed" />
               </div>
             </div>
 
@@ -491,7 +592,7 @@
 
           <div id="orderConfirmation" class="hidden bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-4 text-sm text-emerald-200"></div>
 
-          <div class="border-t border-[#1e355e] pt-5 space-y-3">
+          <div class="border-t br-divider pt-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold text-white">Solicitudes Activas</h3>
               <span class="text-[11px] text-slate-300">Se mueven a "Mis Solicitudes" al completarse</span>
@@ -504,13 +605,13 @@
 
         <!-- DESPLIEGUE: MI PERFIL -->
         <div id="viewProfile" class="hidden space-y-4">
-          <div class="pa-subcard border rounded-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-[#1e355e] pb-3">
+          <div class="br-subcard border rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b br-divider pb-3">
               <div>
                 <h3 class="text-sm font-bold text-white">Mi Perfil</h3>
                 <p class="text-[11px] text-slate-300">Datos registrados bloqueados para proteger la integridad de tu cuenta</p>
               </div>
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full pa-card border text-sky-300">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full br-card border text-amber-300">
                 Solo lectura
               </span>
             </div>
@@ -519,17 +620,17 @@
               <div>
                 <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-300 mb-1">Nombre</label>
                 <input type="text" id="cName" readonly
-                  class="pa-card w-full border rounded-xl px-3 py-2.5 text-sm text-slate-200 cursor-not-allowed" />
+                  class="br-card w-full border rounded-xl px-3 py-2.5 text-sm text-slate-200 cursor-not-allowed" />
               </div>
               <div>
                 <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-300 mb-1">Número Telefónico</label>
                 <input type="tel" id="cPhone" readonly
-                  class="pa-card w-full border rounded-xl px-3 py-2.5 text-sm text-slate-200 cursor-not-allowed" />
+                  class="br-card w-full border rounded-xl px-3 py-2.5 text-sm text-slate-200 cursor-not-allowed" />
               </div>
               <div>
                 <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-300 mb-1">Cédula / RIF</label>
                 <input type="text" id="cIdDoc" readonly
-                  class="pa-card w-full border rounded-xl px-3 py-2.5 text-sm text-slate-200 cursor-not-allowed" />
+                  class="br-card w-full border rounded-xl px-3 py-2.5 text-sm text-slate-200 cursor-not-allowed" />
               </div>
             </div>
           </div>
@@ -550,21 +651,21 @@
   </div>
 
   <!-- Modal Selector de Ubicación en Mapa -->
-  <div id="mapPickerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-4">
-    <div class="pa-card w-full max-w-2xl rounded-2xl border p-4 text-slate-100 shadow-2xl space-y-3">
+  <div id="mapPickerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-[2px] p-4">
+    <div class="br-card w-full max-w-2xl rounded-2xl border p-4 text-slate-100 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
         <h3 id="mapPickerTitle" class="text-sm font-bold">Seleccionar ubicación exacta</h3>
         <button type="button" onclick="closeMapPicker()" class="text-slate-300 hover:text-white text-sm px-2 py-1 cursor-pointer">Cerrar</button>
       </div>
-      <div id="mapPickerCanvas" class="w-full h-72 rounded-xl overflow-hidden border border-[#1e355e]"></div>
-      <div class="pa-subcard rounded-xl border px-3 py-2">
+      <div id="mapPickerCanvas" class="w-full h-72 rounded-xl overflow-hidden border br-divider"></div>
+      <div class="br-subcard rounded-xl border px-3 py-2">
         <span class="block text-[10px] uppercase tracking-wider text-slate-300">Lugar seleccionado</span>
-        <span id="mapSelectedPlace" class="text-xs font-semibold text-sky-300">Toca el mapa o mueve el pin</span>
+        <span id="mapSelectedPlace" class="text-xs font-semibold text-amber-300">Toca el mapa o mueve el pin</span>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span id="mapSelectedCoords" class="text-[11px] text-slate-300">Ajusta el pin en el lugar deseado</span>
         <div class="flex gap-2">
-          <button type="button" onclick="useCurrentGpsInPicker()" class="pa-subcard px-3 py-2 rounded-xl hover:bg-[#132442] border text-xs font-semibold cursor-pointer">Usar mi GPS</button>
+          <button type="button" onclick="useCurrentGpsInPicker()" class="br-subcard br-hover px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Usar mi GPS</button>
           <button type="button" onclick="confirmMapLocation()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white cursor-pointer">Confirmar punto</button>
         </div>
       </div>
@@ -574,6 +675,7 @@
   <script>
     const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
     const STORAGE_KEY = "barry_rides_client_session";
+    const THEME_STORAGE_KEY = "barry_rides_theme_mode";
     const RATE_STORAGE_KEY = "barry_rides_ves_rate";
     const RECENT_PLACES_KEY = "barry_rides_recent_places";
     const AVATAR_STORAGE_PREFIX = "barry_rides_avatar_";
@@ -589,6 +691,7 @@
       bank: "0114 Bancaribe"
     };
 
+    let currentThemeMode = "light";
     let currentClient = null;
     let clientSyncInterval = null;
     let isRefreshingClientOrders = false;
@@ -615,6 +718,36 @@
     let mapTargetInputId = null;
     let pickedLatLng = { lat: 10.4685, lng: -66.6075 };
     let pickedPlaceName = "";
+
+    function getInitialThemeMode() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        return "dark";
+      }
+      return "light";
+    }
+
+    function applyThemeMode(mode) {
+      currentThemeMode = mode === "dark" ? "dark" : "light";
+      const body = document.body;
+      body.classList.remove("modo-perla-azul", "modo-nocturno-ejecutivo");
+      body.classList.add(currentThemeMode === "dark" ? "modo-nocturno-ejecutivo" : "modo-perla-azul");
+
+      const isNight = currentThemeMode === "dark";
+      ["themeSwitchAuth", "themeSwitchPortal"].forEach((id) => {
+        const sw = document.getElementById(id);
+        if (sw) {
+          sw.setAttribute("aria-checked", isNight ? "true" : "false");
+        }
+      });
+    }
+
+    function toggleThemeMode() {
+      const next = currentThemeMode === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+      applyThemeMode(next);
+    }
 
     function getClientStorageKey(client) {
       const idPart = String(client?.username || client?.phone || client?.name || "guest")
@@ -792,7 +925,7 @@
 
       bar.innerHTML = `<span class="text-slate-300">Recientes:</span>` + places.map((p, idx) => `
         <button type="button" data-recent-idx="${idx}"
-          class="pa-subcard px-2 py-0.5 rounded-md hover:bg-[#132442] border text-[11px] text-slate-200 truncate max-w-[160px] transition cursor-pointer"
+          class="br-subcard br-hover px-2 py-0.5 rounded-md border text-[11px] text-slate-200 truncate max-w-[160px] transition cursor-pointer"
           title="${p}">
           ${p}
         </button>
@@ -1024,7 +1157,7 @@
             const subLabel = item.display_name || "";
             return `
               <button type="button" data-idx="${idx}"
-                class="w-full text-left px-3.5 py-2.5 hover:bg-[#162a4d] transition cursor-pointer block">
+                class="br-hover w-full text-left px-3.5 py-2.5 transition cursor-pointer block">
                 <span class="block text-xs font-semibold text-white">${shortLabel}</span>
                 <span class="block text-[11px] text-slate-300 truncate">${subLabel}</span>
               </button>
@@ -1116,14 +1249,14 @@
 
       const container = document.createElement("div");
       container.id = "pagoMovilWorkflowBox";
-      container.className = "pa-subcard hidden mt-3 rounded-2xl border p-4 space-y-3";
+      container.className = "br-subcard hidden mt-3 rounded-2xl border p-4 space-y-3";
       container.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e355e] pb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b br-divider pb-2">
           <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Pago Móvil · Barry Rides</span>
           <span id="pmStepBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/35">Paso 1: Cotizar</span>
         </div>
 
-        <div class="grid grid-cols-3 gap-1.5 pa-card p-1 rounded-xl border">
+        <div class="grid grid-cols-3 gap-1.5 br-card p-1 rounded-xl border">
           <button type="button" id="pmTabCotizar" onclick="setPagoMovilStep('cotizar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
             1. Cotizar Viaje
           </button>
@@ -1169,45 +1302,45 @@
         </div>
 
         <div id="pmSectionPagar" class="hidden space-y-3">
-          <div class="pa-card rounded-xl border p-3.5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e355e] pb-2">
+          <div class="br-card rounded-xl border p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b br-divider pb-2">
               <span class="text-[11px] uppercase tracking-wider font-bold text-amber-300">Datos Pago Móvil</span>
               <div class="flex items-center gap-2">
                 <span id="pmPayAmountBadge" class="text-xs font-bold text-emerald-300">$0.00 · Bs. 0,00</span>
                 <button type="button" id="btnCopyAllPm" onclick="copyAllPagoMovilData(this)"
-                  class="pa-subcard px-2.5 py-1 rounded-lg hover:bg-[#132442] border text-[11px] font-semibold text-sky-300 transition cursor-pointer">
+                  class="br-subcard br-hover px-2.5 py-1 rounded-lg border text-[11px] font-semibold text-sky-300 transition cursor-pointer">
                   Copiar todo
                 </button>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <div class="pa-subcard rounded-lg p-2.5 border flex items-center justify-between gap-2">
+              <div class="br-subcard rounded-lg p-2.5 border flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <span class="block text-[10px] text-slate-300 uppercase">Teléfono</span>
                   <strong class="font-mono text-white select-all">${PAGO_MOVIL_DATA.phone}</strong>
                 </div>
                 <button type="button" onclick="copyToClipboardText('${PAGO_MOVIL_DATA.phone}', this, 'Copiar')"
-                  class="pa-card px-2 py-1 rounded-md hover:bg-[#162a4d] border text-[10px] font-semibold text-slate-100 shrink-0 transition cursor-pointer">
+                  class="br-card br-hover px-2 py-1 rounded-md border text-[10px] font-semibold text-slate-100 shrink-0 transition cursor-pointer">
                   Copiar
                 </button>
               </div>
-              <div class="pa-subcard rounded-lg p-2.5 border flex items-center justify-between gap-2">
+              <div class="br-subcard rounded-lg p-2.5 border flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <span class="block text-[10px] text-slate-300 uppercase">Cédula / RIF</span>
                   <strong class="font-mono text-white select-all">${PAGO_MOVIL_DATA.idDoc}</strong>
                 </div>
                 <button type="button" onclick="copyToClipboardText('${PAGO_MOVIL_DATA.idDoc}', this, 'Copiar')"
-                  class="pa-card px-2 py-1 rounded-md hover:bg-[#162a4d] border text-[10px] font-semibold text-slate-100 shrink-0 transition cursor-pointer">
+                  class="br-card br-hover px-2 py-1 rounded-md border text-[10px] font-semibold text-slate-100 shrink-0 transition cursor-pointer">
                   Copiar
                 </button>
               </div>
-              <div class="pa-subcard rounded-lg p-2.5 border flex items-center justify-between gap-2">
+              <div class="br-subcard rounded-lg p-2.5 border flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <span class="block text-[10px] text-slate-300 uppercase">Banco</span>
                   <strong class="text-white select-all truncate block">${PAGO_MOVIL_DATA.bank}</strong>
                 </div>
                 <button type="button" onclick="copyToClipboardText('${PAGO_MOVIL_DATA.bank}', this, 'Copiar')"
-                  class="pa-card px-2 py-1 rounded-md hover:bg-[#162a4d] border text-[10px] font-semibold text-slate-100 shrink-0 transition cursor-pointer">
+                  class="br-card br-hover px-2 py-1 rounded-md border text-[10px] font-semibold text-slate-100 shrink-0 transition cursor-pointer">
                   Copiar
                 </button>
               </div>
@@ -1224,7 +1357,7 @@
               id="pmRefInput"
               oninput="syncPagoMovilRefFromBox()"
               placeholder="Ingresa los dígitos de tu referencia (mín. 4)"
-              class="pa-input w-full border rounded-xl px-3.5 py-2.5 text-sm text-white"
+              class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm text-white"
             />
             <p class="text-[11px] text-slate-300">
               Una vez realizada la transferencia por el monto indicado, coloca la referencia y pulsa <strong>Enviar Solicitud</strong>.
@@ -1439,7 +1572,7 @@
       } else {
         loginForm.classList.add("hidden");
         registerForm.classList.remove("hidden");
-        tabRegister.className = "py-2 text-xs font-bold rounded-lg bg-orange-500 text-white transition cursor-pointer";
+        tabRegister.className = "py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 transition cursor-pointer";
         tabLogin.className = "py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
       }
     }
@@ -1453,8 +1586,8 @@
       const navProfile = document.getElementById("navProfile");
       const navHistory = document.getElementById("navHistory");
 
-      const inactiveNavClass = "w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-300 hover:text-white hover:bg-[#132442] transition cursor-pointer flex items-center justify-between";
-      const inactivePlainNavClass = "w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-300 hover:text-white hover:bg-[#132442] transition cursor-pointer";
+      const inactiveNavClass = "br-hover w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-300 hover:text-white transition cursor-pointer flex items-center justify-between";
+      const inactivePlainNavClass = "br-hover w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl text-slate-300 hover:text-white transition cursor-pointer";
 
       viewOrder.classList.add("hidden");
       viewProfile.classList.add("hidden");
@@ -1488,6 +1621,7 @@
       previousOrderSnapshots = {};
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("portalSection").classList.remove("hidden");
+      applyThemeMode(currentThemeMode);
       renderClientAvatarAndName(client);
       document.getElementById("cName").value = client.name;
       document.getElementById("cPhone").value = client.phone;
@@ -1573,7 +1707,7 @@
         refInput.required = false;
         refInput.value = "N/A";
         refInput.placeholder = "";
-        refInput.className = "pa-subcard w-full border rounded-xl px-3.5 py-2.5 text-sm text-slate-300 cursor-not-allowed";
+        refInput.className = "br-subcard w-full border rounded-xl px-3.5 py-2.5 text-sm text-slate-300 cursor-not-allowed";
       }
     }
 
@@ -1599,7 +1733,7 @@
 
       const hasAssignment = amount > 0 || Boolean(driverName);
       const assignmentBox = `
-        <div class="mt-2 rounded-xl border ${hasAssignment ? "border-sky-400/35 bg-sky-950/35" : "border-[#1e355e] bg-[#0f1e3a]/80"} p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div class="mt-2 rounded-xl border ${hasAssignment ? "border-sky-400/35 bg-sky-950/35" : "br-divider br-card/70"} p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div>
             <span class="block text-[10px] uppercase tracking-wider text-slate-300">Tarifa del Servicio</span>
             ${priceDisplay}
@@ -1612,8 +1746,8 @@
       `;
 
       const highlightClass = justUpdated
-        ? "border-emerald-300/70 ring-1 ring-emerald-300/40 bg-[#0f1e3a]"
-        : "border-[#1e355e] bg-[#0a1428]";
+        ? "border-emerald-300/70 ring-1 ring-emerald-300/40 br-card"
+        : "br-divider br-subcard";
 
       const updatedTag = justUpdated
         ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Actualizado</span>`
@@ -1826,6 +1960,8 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      applyThemeMode(getInitialThemeMode());
+
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
