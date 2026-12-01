@@ -1195,102 +1195,105 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Enviar Solicitud";
-    let mapPickerInstance = null;
-let mapPickerMarker = null;
-let mapTargetInputId = null;
-let pickedLatLng = { lat: 10.4685, lng: -66.6075 }; // Guarenas / Guatire / Caracas
-
-function openMapPicker(inputId, labelText) {
-  mapTargetInputId = inputId;
-  const modal = document.getElementById("mapPickerModal");
-  const title = document.getElementById("mapPickerTitle");
-  const coordsLabel = document.getElementById("mapSelectedCoords");
-  const inputEl = document.getElementById(inputId);
-
-  if (title) title.textContent = "Seleccionar " + (labelText || "ubicación");
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-
-  if (inputEl && inputEl.value.includes(",")) {
-    const parts = inputEl.value.split(",").map(v => parseFloat(v.trim()));
-    if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-      pickedLatLng = { lat: parts[0], lng: parts[1] };
-    }
-  }
-
-  setTimeout(() => {
-    if (!mapPickerInstance) {
-      mapPickerInstance = L.map("mapPickerCanvas").setView([pickedLatLng.lat, pickedLatLng.lng], 13);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(mapPickerInstance);
-
-      mapPickerMarker = L.marker([pickedLatLng.lat, pickedLatLng.lng], { draggable: true }).addTo(mapPickerInstance);
-
-      mapPickerMarker.on("dragend", () => {
-        const pos = mapPickerMarker.getLatLng();
-        setPickedCoords(pos.lat, pos.lng, false);
-      });
-
-      mapPickerInstance.on("click", (e) => {
-        setPickedCoords(e.latlng.lat, e.latlng.lng, true);
-      });
-    } else {
-      mapPickerInstance.invalidateSize();
-      setPickedCoords(pickedLatLng.lat, pickedLatLng.lng, true);
-    }
-    if (coordsLabel) {
-      coordsLabel.textContent = `Ubicación: ${pickedLatLng.lat.toFixed(6)}, ${pickedLatLng.lng.toFixed(6)}`;
-    }
-  }, 120);
-}
-
-function setPickedCoords(lat, lng, moveMarker) {
-  pickedLatLng = { lat, lng };
-  if (moveMarker && mapPickerMarker) {
-    mapPickerMarker.setLatLng([lat, lng]);
-  }
-  if (mapPickerInstance && moveMarker) {
-    mapPickerInstance.panTo([lat, lng]);
-  }
-  const coordsLabel = document.getElementById("mapSelectedCoords");
-  if (coordsLabel) {
-    coordsLabel.textContent = `Ubicación: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-  }
-}
-
-function useCurrentGpsInPicker() {
-  if (!navigator.geolocation) {
-    alert("Tu navegador no soporta geolocalización.");
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      if (mapPickerInstance) {
-        mapPickerInstance.setView([pos.coords.latitude, pos.coords.longitude], 16);
       }
-      setPickedCoords(pos.coords.latitude, pos.coords.longitude, true);
-    },
-    () => alert("No se pudo obtener tu ubicación GPS. Revisa los permisos del navegador.")
-  );
-}
+    });
 
-function confirmMapLocation() {
-  const inputEl = document.getElementById(mapTargetInputId);
-  if (inputEl) {
-    inputEl.value = `${pickedLatLng.lat.toFixed(6)}, ${pickedLatLng.lng.toFixed(6)}`;
-    inputEl.dispatchEvent(new Event("change"));
-  }
-  closeMapPicker();
-}
+    let mapPickerInstance = null;
+    let mapPickerMarker = null;
+    let mapTargetInputId = null;
+    let pickedLatLng = { lat: 10.4685, lng: -66.6075 }; // Guarenas / Guatire / Caracas
 
-function closeMapPicker() {
-  const modal = document.getElementById("mapPickerModal");
-  if (modal) {
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
-  }
-}
-</script>
+    function openMapPicker(inputId, labelText) {
+      mapTargetInputId = inputId;
+      const modal = document.getElementById("mapPickerModal");
+      const title = document.getElementById("mapPickerTitle");
+      const coordsLabel = document.getElementById("mapSelectedCoords");
+      const inputEl = document.getElementById(inputId);
+
+      if (title) title.textContent = "Seleccionar " + (labelText || "ubicación");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      if (inputEl && inputEl.value.includes(",")) {
+        const parts = inputEl.value.split(",").map(v => parseFloat(v.trim()));
+        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          pickedLatLng = { lat: parts[0], lng: parts[1] };
+        }
+      }
+
+      setTimeout(() => {
+        if (!mapPickerInstance) {
+          mapPickerInstance = L.map("mapPickerCanvas").setView([pickedLatLng.lat, pickedLatLng.lng], 13);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap"
+          }).addTo(mapPickerInstance);
+
+          mapPickerMarker = L.marker([pickedLatLng.lat, pickedLatLng.lng], { draggable: true }).addTo(mapPickerInstance);
+
+          mapPickerMarker.on("dragend", () => {
+            const pos = mapPickerMarker.getLatLng();
+            setPickedCoords(pos.lat, pos.lng, false);
+          });
+
+          mapPickerInstance.on("click", (e) => {
+            setPickedCoords(e.latlng.lat, e.latlng.lng, true);
+          });
+        } else {
+          mapPickerInstance.invalidateSize();
+          setPickedCoords(pickedLatLng.lat, pickedLatLng.lng, true);
+        }
+        if (coordsLabel) {
+          coordsLabel.textContent = `Ubicación: ${pickedLatLng.lat.toFixed(6)}, ${pickedLatLng.lng.toFixed(6)}`;
+        }
+      }, 120);
+    }
+
+    function setPickedCoords(lat, lng, moveMarker) {
+      pickedLatLng = { lat, lng };
+      if (moveMarker && mapPickerMarker) {
+        mapPickerMarker.setLatLng([lat, lng]);
+      }
+      if (mapPickerInstance && moveMarker) {
+        mapPickerInstance.panTo([lat, lng]);
+      }
+      const coordsLabel = document.getElementById("mapSelectedCoords");
+      if (coordsLabel) {
+        coordsLabel.textContent = `Ubicación: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      }
+    }
+
+    function useCurrentGpsInPicker() {
+      if (!navigator.geolocation) {
+        alert("Tu navegador no soporta geolocalización.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (mapPickerInstance) {
+            mapPickerInstance.setView([pos.coords.latitude, pos.coords.longitude], 16);
+          }
+          setPickedCoords(pos.coords.latitude, pos.coords.longitude, true);
+        },
+        () => alert("No se pudo obtener tu ubicación GPS. Revisa los permisos del navegador.")
+      );
+    }
+
+    function confirmMapLocation() {
+      const inputEl = document.getElementById(mapTargetInputId);
+      if (inputEl) {
+        inputEl.value = `${pickedLatLng.lat.toFixed(6)}, ${pickedLatLng.lng.toFixed(6)}`;
+        inputEl.dispatchEvent(new Event("change"));
+      }
+      closeMapPicker();
+    }
+
+    function closeMapPicker() {
+      const modal = document.getElementById("mapPickerModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+  </script>
 </body>
 </html>
