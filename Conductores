@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barry Rides - Portal de Conductores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-emerald-500 selection:text-white">
+
+    <!-- AUTH VIEW: ACCESO / POSTULARME -->
+    <div id="authView" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-20 h-20 bg-white rounded-2xl mx-auto flex items-center justify-center p-2 shadow-lg">
+                    <img src="logo-barry-rides.png" alt="Barry Rides" class="w-full h-full object-contain">
+                </div>
+                <h1 class="text-xl font-extrabold text-white">Barry Rides · Conductores</h1>
+                <p class="text-xs text-slate-400">Nos encargamos de tu movilidad</p>
+            </div>
+
+            <!-- Tabs Acceso / Postularme -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+                <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
+                    class="py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition cursor-pointer">
+                    Acceso
+                </button>
+                <button type="button" id="tabApplyBtn" onclick="switchAuthTab('apply')"
+                    class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+                    Postularme
+                </button>
+            </div>
+
+            <!-- Form Acceso -->
+            <form id="driverLoginForm" onsubmit="handleDriverLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Teléfono o Nombre</label>
+                    <input type="text" id="loginIdentifier" required placeholder="Ej. 04125484181 o Exley Barrientos"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Clave de Acceso</label>
+                    <input type="password" id="loginPin" required placeholder="••••••••"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div id="authStatusBanner" class="hidden text-xs rounded-xl p-3 border font-medium"></div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+                    Entrar al Portal
+                </button>
+            </form>
+
+            <!-- Form Postularme -->
+            <form id="driverApplyForm" onsubmit="handleDriverApplication(event)" class="space-y-3 hidden">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nombre y Apellido *</label>
+                    <input type="text" id="applyName" required placeholder="Ej. Luis Martínez"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Teléfono / WhatsApp *</label>
+                        <input type="text" id="applyPhone" required placeholder="04141234567"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Cédula *</label>
+                        <input type="text" id="applyIdDoc" required placeholder="V-20123456"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Vehículo</label>
+                        <select id="applyVehicle" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            <option value="Moto">Moto</option>
+                            <option value="Carro Ejecutivo">Carro Ejecutivo</option>
+                            <option value="Camioneta">Camioneta</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Clave *</label>
+                        <input type="password" id="applyPin" required placeholder="Mín. 4 dígitos"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div id="applyFeedback" class="hidden text-xs rounded-xl p-3 border font-medium"></div>
+
+                <button type="submit" id="applySubmitBtn" class="w-full bg-sky-600 hover:bg-sky-500 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-sky-600/25 transition cursor-pointer">
+                    Enviar Postulación
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APP PRINCIPAL DEL CONDUCTOR -->
+    <div id="driverAppView" class="hidden pb-20">
+        <!-- Topbar -->
+        <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+            <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="headerAvatarImg" src="logo-barry-rides.png" alt="Conductor"
+                        class="w-10 h-10 rounded-full object-cover bg-white border border-slate-700 shrink-0">
+                    <div class="truncate">
+                        <p id="headerDriverName" class="text-sm font-bold text-white truncate">Conductor</p>
+                        <p id="headerSyncStatus" class="text-[11px] text-slate-400">Conectado</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="syncDriverNow(true)"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 cursor-pointer" title="Actualizar">
+                        <i id="driverRefreshIcon" class="fa-solid fa-rotate"></i>
+                    </button>
+                    <button type="button" onclick="logoutDriver()"
+                        class="bg-red-500/10 hover:bg-red-500/20 text-red-400 px-3 py-2 rounded-xl text-xs font-semibold border border-red-500/30 cursor-pointer" title="Salir">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+            <!-- SECCIÓN 1: PEDIDOS (Activarme/Desactivarme + Oferta 30s + En Ruta) -->
+            <section id="section-pedidos" class="driver-section space-y-5">
+                <!-- Barra Activarme / Desactivarme -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Estado en tiempo real</span>
+                        <span id="onlineBadge" class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                            <i class="fa-solid fa-circle text-[8px]"></i> Desconectado
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btnActivateDriver" onclick="setDriverOnlineState(true)"
+                            class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                            Activarme
+                        </button>
+                        <button type="button" id="btnDeactivateDriver" onclick="setDriverOnlineState(false)"
+                            class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-700 transition cursor-pointer">
+                            Desactivarme
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Oferta entrante con temporizador de 30 segundos -->
+                <div id="incomingOfferCard" class="hidden bg-amber-500/10 border-2 border-amber-400/60 rounded-2xl p-4 space-y-3 shadow-lg">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bell"></i> Nueva Solicitud Disponible
+                        </span>
+                        <span id="offerCountdownBadge" class="px-3 py-1 rounded-full text-xs font-mono font-extrabold bg-amber-400 text-slate-950">
+                            30s
+                        </span>
+                    </div>
+
+                    <div id="offerDetailsBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5 text-slate-200"></div>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" onclick="acceptCurrentOffer()"
+                            class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">
+                            Aceptar Pedido
+                        </button>
+                        <button type="button" onclick="declineCurrentOffer('declined')"
+                            class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-bold border border-slate-700 transition cursor-pointer">
+                            Declinar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-apartado: En Ruta -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                        <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-route text-emerald-400"></i> En Ruta
+                        </h2>
+                        <span id="enRutaCount" class="text-xs font-bold bg-emerald-500/15 text-emerald-300 px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+
+                    <div id="enRutaList" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: COMPLETADO -->
+            <section id="section-completado" class="driver-section hidden space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] uppercase font-bold text-slate-400">Ganancia Total (Lunes a Viernes)</p>
+                        <h2 id="monFriEarningsTotal" class="text-2xl font-extrabold text-emerald-400 mt-1">$0.00</h2>
+                        <p id="monFriRangeLabel" class="text-xs text-slate-400 mt-0.5">Semana actual (Lun - Vie)</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2.5">Completado</h3>
+                    <div id="completedTripsList" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: PERFIL -->
+            <section id="section-perfil" class="driver-section hidden">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+                    <div class="flex items-center gap-4">
+                        <img id="profilePhotoPreview" src="logo-barry-rides.png" alt="Foto de perfil"
+                            class="w-20 h-20 rounded-2xl object-cover bg-white border border-slate-700 shrink-0">
+                        <div class="space-y-1">
+                            <h2 id="profileNameDisplay" class="text-base font-extrabold text-white">Conductor</h2>
+                            <p id="profilePhoneDisplay" class="text-xs font-mono text-slate-400"></p>
+                            <span id="profileAccountStatus" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                Activo
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-800 pt-4 space-y-2.5">
+                        <label for="profilePhotoInput" class="block text-xs font-bold uppercase text-slate-300">
+                            Cambiar foto de perfil
+                        </label>
+                        <input type="file" id="profilePhotoInput" accept="image/*" onchange="handleProfilePhotoChange(event)"
+                            class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer">
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Navegación Inferior -->
+        <nav class="fixed bottom-0 inset-x-0 bg-slate-900/95 border-t border-slate-800 backdrop-blur z-30">
+            <div class="max-w-3xl mx-auto grid grid-cols-3">
+                <button type="button" data-nav="pedidos" onclick="switchDriverSection('pedidos')"
+                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-emerald-400 cursor-pointer">
+                    <i class="fa-solid fa-motorcycle"></i>
+                    <span>Pedidos</span>
+                </button>
+                <button type="button" data-nav="completado" onclick="switchDriverSection('completado')"
+                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Completado</span>
+                </button>
+                <button type="button" data-nav="perfil" onclick="switchDriverSection('perfil')"
+                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-user"></i>
+                    <span>Perfil</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
+        const SESSION_KEY = "barry_driver_session";
+        const FLEET_CACHE_KEY = "barry_driver_fleet_cache";
+        const ORDERS_CACHE_KEY = "barry_rides_orders";
+
+        let fleetDrivers = JSON.parse(localStorage.getItem(FLEET_CACHE_KEY)) || [
+            { name: "Exley Barrientos", phone: "04125484181", pin: "1234", status: "Activo", online: false },
+            { name: "Carlos Silva", phone: "04141234567", pin: "1234", status: "Activo", online: false }
+        ];
+
+        let driverOrders = JSON.parse(localStorage.getItem(ORDERS_CACHE_KEY)) || [];
+        let currentDriver = JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
+        let activeOfferOrderId = null;
+        let offerSecondsLeft = 30;
+        let offerTimerInterval = null;
+        let skippedOfferIds = new Set();
+
+        function normalizePhone(val) {
+            return String(val || "").replace(/\D/g, "");
+        }
+
+        function saveFleetCache() {
+            localStorage.setItem(FLEET_CACHE_KEY, JSON.stringify(fleetDrivers));
+        }
+
+        function saveOrdersCache() {
+            localStorage.setItem(ORDERS_CACHE_KEY, JSON.stringify(driverOrders));
+        }
+
+        function switchAuthTab(tab) {
+            const loginBtn = document.getElementById("tabLoginBtn");
+            const applyBtn = document.getElementById("tabApplyBtn");
+            const loginForm = document.getElementById("driverLoginForm");
+            const applyForm = document.getElementById("driverApplyForm");
+
+            if (tab === "login") {
+                loginBtn.className = "py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition cursor-pointer";
+                applyBtn.className = "py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer";
+                loginForm.classList.remove("hidden");
+                applyForm.classList.add("hidden");
+            } else {
+                applyBtn.className = "py-2 rounded-xl text-xs font-bold bg-sky-600 text-white transition cursor-pointer";
+                loginBtn.className = "py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer";
+                applyForm.classList.remove("hidden");
+                loginForm.classList.add("hidden");
+            }
+        }
+
+        function showAuthBanner(msg, type) {
+            const el = document.getElementById("authStatusBanner");
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            if (type === "error") {
+                el.className = "text-xs rounded-xl p-3 border font-medium bg-red-500/10 border-red-500/30 text-red-300";
+            } else {
+                el.className = "text-xs rounded-xl p-3 border font-medium bg-amber-500/10 border-amber-500/30 text-amber-300";
+            }
+        }
+
+        async function fetchCloudSnapshot() {
+            try {
+                const res = await fetch(CLOUD_URL, { method: "GET", redirect: "follow" });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                if (Array.isArray(data.orders)) {
+                    driverOrders = data.orders.map(item => ({
+                        ...item,
+                        netAmount: Number(parseFloat(item.netAmount)) || 0
+                    }));
+                    saveOrdersCache();
+                }
+
+                if (Array.isArray(data.drivers) && data.drivers.length > 0) {
+                    const mergedMap = new Map();
+                    fleetDrivers.forEach(d => mergedMap.set(normalizePhone(d.phone) || d.name.toLowerCase(), d));
+                    data.drivers.forEach(d => {
+                        const key = normalizePhone(d.phone) || String(d.name || "").toLowerCase();
+                        const prev = mergedMap.get(key) || {};
+                        mergedMap.set(key, {
+                            ...prev,
+                            ...d,
+                            status: d.status || prev.status || "Activo",
+                            pin: String(d.pin || prev.pin || "1234")
+                        });
+                    });
+                    fleetDrivers = Array.from(mergedMap.values());
+                    saveFleetCache();
+                }
+            } catch (e) {
+                console.warn("Sincronización inicial en caché:", e);
+            }
+        }
+
+        async function handleDriverLogin(e) {
+            e.preventDefault();
+            await fetchCloudSnapshot();
+
+            const idInput = document.getElementById("loginIdentifier").value.trim();
+            const pinInput = document.getElementById("loginPin").value.trim();
+            const cleanDigits = normalizePhone(idInput);
+
+            const found = fleetDrivers.find(d => {
+                const sameName = String(d.name || "").trim().toLowerCase() === idInput.toLowerCase();
+                const samePhone = cleanDigits && normalizePhone(d.phone) === cleanDigits;
+                return sameName || samePhone;
+            });
+
+            if (!found) {
+                showAuthBanner("No encontramos tu cuenta. Puedes postularte en la pestaña Postularme.", "error");
+                return;
+            }
+
+            const expectedPin = String(found.pin || "1234").trim();
+            if (pinInput !== expectedPin) {
+                showAuthBanner("Clave incorrecta.", "error");
+                return;
+            }
+
+            const accountStatus = String(found.status || "Activo");
+            if (accountStatus !== "Activo") {
+                showAuthBanner(`Tu cuenta está en estado: ${accountStatus}. Comunícate con administración.`, "warn");
+                return;
+            }
+
+            currentDriver = {
+                name: found.name,
+                phone: found.phone,
+                status: accountStatus,
+                online: Boolean(found.online)
+            };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+            startDriverPortal();
+        }
+
+        async function handleDriverApplication(e) {
+            e.preventDefault();
+            const btn = document.getElementById("applySubmitBtn");
+            const feedback = document.getElementById("applyFeedback");
+
+            const application = {
+                name: document.getElementById("applyName").value.trim(),
+                phone: document.getElementById("applyPhone").value.trim(),
+                idDocument: document.getElementById("applyIdDoc").value.trim(),
+                vehicle: document.getElementById("applyVehicle").value,
+                pin: document.getElementById("applyPin").value.trim(),
+                status: "Postulado",
+                online: false,
+                createdAt: new Date().toISOString()
+            };
+
+            if (!application.name || !application.phone || !application.pin) return;
+
+            btn.disabled = true;
+            btn.textContent = "Enviando...";
+
+            const idx = fleetDrivers.findIndex(d => normalizePhone(d.phone) === normalizePhone(application.phone));
+            if (idx >= 0) {
+                fleetDrivers[idx] = { ...fleetDrivers[idx], ...application };
+            } else {
+                fleetDrivers.push(application);
+            }
+            saveFleetCache();
+
+            try {
+                await fetch(CLOUD_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "registerDriverApplication",
+                        driver: application
+                    })
+                });
+            } catch (err) {
+                console.warn("Error enviando postulación:", err);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Enviar Postulación";
+                feedback.classList.remove("hidden");
+                feedback.className = "text-xs rounded-xl p-3 border font-medium bg-emerald-500/10 border-emerald-500/30 text-emerald-300";
+                feedback.textContent = "Postulación enviada con estado Postulado. Espera aprobación para ingresar.";
+                document.getElementById("driverApplyForm").reset();
+            }
+        }
+
+        function startDriverPortal() {
+            document.getElementById("authView").classList.add("hidden");
+            document.getElementById("driverAppView").classList.remove("hidden");
+
+            document.getElementById("headerDriverName").textContent = currentDriver.name;
+            document.getElementById("profileNameDisplay").textContent = currentDriver.name;
+            document.getElementById("profilePhoneDisplay").textContent = currentDriver.phone;
+            document.getElementById("profileAccountStatus").textContent = currentDriver.status || "Activo";
+
+            loadDriverPhoto();
+            renderOnlineState();
+            syncDriverNow(false);
+        }
+
+        function logoutDriver() {
+            clearOfferTimer();
+            localStorage.removeItem(SESSION_KEY);
+            currentDriver = null;
+            document.getElementById("driverAppView").classList.add("hidden");
+            document.getElementById("authView").classList.remove("hidden");
+        }
+
+        function switchDriverSection(sectionName) {
+            document.querySelectorAll(".driver-section").forEach(sec => sec.classList.add("hidden"));
+            document.getElementById("section-" + sectionName).classList.remove("hidden");
+
+            document.querySelectorAll(".driver-nav-btn").forEach(btn => {
+                const active = btn.getAttribute("data-nav") === sectionName;
+                btn.className = active
+                    ? "driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-emerald-400 cursor-pointer"
+                    : "driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-slate-400 hover:text-white cursor-pointer";
+            });
+
+            if (sectionName === "completado") {
+                renderCompletedMonFri();
+            }
+        }
+
+        function renderOnlineState() {
+            const badge = document.getElementById("onlineBadge");
+            const isOnline = Boolean(currentDriver && currentDriver.online);
+
+            if (isOnline) {
+                badge.className = "inline-flex items-center gap-1.5 mt-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+                badge.innerHTML = '<i class="fa-solid fa-circle text-[8px]"></i> Activo en Línea';
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 mt-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700";
+                badge.innerHTML = '<i class="fa-solid fa-circle text-[8px]"></i> Desconectado';
+            }
+        }
+
+        async function setDriverOnlineState(online) {
+            if (!currentDriver) return;
+            currentDriver.online = online;
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+            renderOnlineState();
+
+            if (!online) {
+                clearOfferTimer();
+                activeOfferOrderId = null;
+                document.getElementById("incomingOfferCard").classList.add("hidden");
+            } else {
+                evaluateNextOffer();
+            }
+
+            try {
+                await fetch(CLOUD_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "setDriverAvailability",
+                        driverName: currentDriver.name,
+                        driverPhone: currentDriver.phone,
+                        online: online
+                    })
+                });
+            } catch (e) {
+                console.warn("Error actualizando disponibilidad:", e);
+            }
+        }
+
+        async function syncDriverNow(showSpinner) {
+            const icon = document.getElementById("driverRefreshIcon");
+            const status = document.getElementById("headerSyncStatus");
+            if (showSpinner && icon) icon.classList.add("fa-spin");
+
+            await fetchCloudSnapshot();
+            renderEnRuta();
+            renderCompletedMonFri();
+            evaluateNextOffer();
+
+            if (status) status.textContent = "Actualizado " + new Date().toLocaleTimeString();
+            if (showSpinner && icon) icon.classList.remove("fa-spin");
+        }
+
+        function formatDriverMessageLines(order) {
+            const cleanId = String(order.id || "XXXX").replace(/^#/, "");
+            const rawType = String(order.serviceType || "").trim();
+            const lowerType = rawType.toLowerCase();
+            const clientName = String(order.clientName || "Cliente").trim();
+            const clientPhone = String(order.clientPhone || "No indicado").trim();
+            const origin = String(order.origin || "No indicado").trim();
+            const destination = String(order.destination || "No indicado").trim();
+            const earning = ((Number(order.netAmount) || 0) * 0.80).toFixed(2);
+
+            const senderInfo = String(order.senderInfo || "").trim();
+            const parcelContent = String(order.parcelContent || "").trim();
+            const recipientName = String(order.recipientName || order.thirdPartyName || clientName).trim();
+            const recipientPhone = String(order.recipientPhone || order.thirdPartyPhone || clientPhone).trim();
+
+            const isEncomienda = lowerType.includes("encomienda") || Boolean(senderInfo || parcelContent);
+            const isDelivery = !isEncomienda && lowerType.includes("delivery");
+            const serviceLabel = isEncomienda ? "Encomiendas" : (isDelivery ? "Delivery" : "Traslados");
+
+            if (isEncomienda) {
+                return [
+                    `Te escribe el equipo de ${clientName}.`,
+                    `Id #${cleanId} - ${serviceLabel}`,
+                    `Cliente principal: ${clientName} (${clientPhone})`,
+                    `Retiro: ${origin}`,
+                    `Quien entrega: ${senderInfo || `${clientName} (${clientPhone})`}`,
+                    ...(parcelContent ? [`Paquete: ${parcelContent}`] : []),
+                    `Quien recibe: ${recipientName}`,
+                    `WhatsApp quien recibe: ${recipientPhone}`,
+                    `Entrega: ${destination}`,
+                    `Ganancia : $ ${earning}`
+                ];
+            }
+
+            if (isDelivery) {
+                return [
+                    `Te escribe el equipo de ${clientName}.`,
+                    `Id #${cleanId} - ${serviceLabel}`,
+                    `Retiro: ${origin}`,
+                    `Teléfono de la tienda: ${clientPhone}`,
+                    `Cliente: ${recipientName}`,
+                    `WhatsApp del cliente: ${recipientPhone}`,
+                    `Entrega: ${destination}`,
+                    `Ganancia : $ ${earning}`
+                ];
+            }
+
+            return [
+                `Id #${cleanId} - ${serviceLabel}`,
+                `Cliente: ${clientName}`,
+                `WhatsApp del cliente: ${clientPhone}`,
+                `Búsqueda / Retiro: ${origin}`,
+                `Destino: ${destination}`,
+                `Ganancia : $ ${earning}`
+            ];
+        }
+
+        function evaluateNextOffer() {
+            const card = document.getElementById("incomingOfferCard");
+            if (!currentDriver || !currentDriver.online || activeOfferOrderId) return;
+
+            const myActive = driverOrders.filter(o =>
+                String(o.driverName || "").trim().toLowerCase() === currentDriver.name.toLowerCase() &&
+                (o.status === "En Curso" || o.status === "Pendiente")
+            );
+            if (myActive.length > 0) {
+                card.classList.add("hidden");
+                return;
+            }
+
+            const candidate = driverOrders.find(o =>
+                String(o.status || "") === "Disponible" &&
+                !String(o.driverName || "").trim() &&
+                !skippedOfferIds.has(String(o.id))
+            );
+
+            if (!candidate) {
+                card.classList.add("hidden");
+                return;
+            }
+
+            activeOfferOrderId = String(candidate.id);
+            offerSecondsLeft = 30;
+            const lines = formatDriverMessageLines(candidate);
+            document.getElementById("offerDetailsBox").innerHTML = lines.map(l => `<p>${l}</p>`).join("");
+            document.getElementById("offerCountdownBadge").textContent = `${offerSecondsLeft}s`;
+            card.classList.remove("hidden");
+
+            clearOfferTimer();
+            offerTimerInterval = setInterval(() => {
+                offerSecondsLeft -= 1;
+                const badge = document.getElementById("offerCountdownBadge");
+                if (badge) badge.textContent = `${Math.max(0, offerSecondsLeft)}s`;
+                if (offerSecondsLeft <= 0) {
+                    declineCurrentOffer("timeout");
+                }
+            }, 1000);
+        }
+
+        function clearOfferTimer() {
+            if (offerTimerInterval) {
+                clearInterval(offerTimerInterval);
+                offerTimerInterval = null;
+            }
+        }
+
+        async function acceptCurrentOffer() {
+            if (!activeOfferOrderId || !currentDriver) return;
+            const orderId = activeOfferOrderId;
+            clearOfferTimer();
+            activeOfferOrderId = null;
+            document.getElementById("incomingOfferCard").classList.add("hidden");
+
+            const idx = driverOrders.findIndex(o => String(o.id) === String(orderId));
+            if (idx >= 0) {
+                driverOrders[idx].driverName = currentDriver.name;
+                driverOrders[idx].driverPhone = currentDriver.phone;
+                driverOrders[idx].status = "En Curso";
+                saveOrdersCache();
+                renderEnRuta();
+
+                try {
+                    await fetch(CLOUD_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "assignDriverOrder",
+                            orderId: orderId,
+                            driverName: currentDriver.name,
+                            driverPhone: currentDriver.phone,
+                            status: "En Curso"
+                        })
+                    });
+                } catch (e) {
+                    console.warn("Error aceptando pedido:", e);
+                }
+            }
+        }
+
+        function declineCurrentOffer(reason) {
+            if (!activeOfferOrderId) return;
+            skippedOfferIds.add(String(activeOfferOrderId));
+            clearOfferTimer();
+            activeOfferOrderId = null;
+            document.getElementById("incomingOfferCard").classList.add("hidden");
+            setTimeout(() => evaluateNextOffer(), 600);
+        }
+
+        function renderEnRuta() {
+            const container = document.getElementById("enRutaList");
+            const countBadge = document.getElementById("enRutaCount");
+            if (!currentDriver) return;
+
+            const activeList = driverOrders.filter(o =>
+                String(o.driverName || "").trim().toLowerCase() === currentDriver.name.toLowerCase() &&
+                (o.status === "En Curso" || o.status === "Pendiente")
+            );
+
+            countBadge.textContent = activeList.length;
+
+            if (!activeList.length) {
+                container.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No tienes pedidos en ruta en este momento.</p>';
+                return;
+            }
+
+            container.innerHTML = activeList.map(o => {
+                const lines = formatDriverMessageLines(o);
+                return `
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-3">
+                        <div class="text-xs space-y-1 text-slate-200">
+                            ${lines.map(l => `<p>${l}</p>`).join("")}
+                        </div>
+                        <div class="flex justify-end pt-1">
+                            <button type="button" onclick="markOrderCompleted('${o.id}')"
+                                class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                                Marcar Completado
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function markOrderCompleted(orderId) {
+            const idx = driverOrders.findIndex(o => String(o.id) === String(orderId));
+            if (idx < 0) return;
+            driverOrders[idx].status = "Completado";
+            saveOrdersCache();
+            renderEnRuta();
+            renderCompletedMonFri();
+            evaluateNextOffer();
+
+            try {
+                await fetch(CLOUD_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "updateOrderStatus",
+                        orderId: orderId,
+                        status: "Completado"
+                    })
+                });
+            } catch (e) {
+                console.warn("Error marcando completado:", e);
+            }
+        }
+
+        function getCurrentWeekMonToFriBounds() {
+            const now = new Date();
+            const day = now.getDay();
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday, 0, 0, 0, 0);
+            const fridayEnd = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4, 23, 59, 59, 999);
+            return { monday, fridayEnd };
+        }
+
+        function parseOrderDate(raw) {
+            if (!raw) return null;
+            const d = new Date(raw);
+            if (!isNaN(d.getTime())) return d;
+            const match = String(raw).match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+            if (match) {
+                return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+            }
+            return null;
+        }
+
+        function renderCompletedMonFri() {
+            const listEl = document.getElementById("completedTripsList");
+            const totalEl = document.getElementById("monFriEarningsTotal");
+            const rangeEl = document.getElementById("monFriRangeLabel");
+            if (!currentDriver) return;
+
+            const { monday, fridayEnd } = getCurrentWeekMonToFriBounds();
+            const fmtShort = (d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+            const fridayDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4);
+            rangeEl.textContent = `Lunes ${fmtShort(monday)} al Viernes ${fmtShort(fridayDate)}`;
+
+            const completedMine = driverOrders.filter(o =>
+                String(o.driverName || "").trim().toLowerCase() === currentDriver.name.toLowerCase() &&
+                String(o.status || "") === "Completado"
+            );
+
+            const monFriTotal = completedMine.reduce((sum, o) => {
+                const dt = parseOrderDate(o.createdAt);
+                if (dt && dt >= monday && dt <= fridayEnd) {
+                    return sum + ((Number(o.netAmount) || 0) * 0.80);
+                }
+                return sum;
+            }, 0);
+
+            totalEl.textContent = `$${monFriTotal.toFixed(2)}`;
+
+            if (!completedMine.length) {
+                listEl.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Aún no tienes pedidos completados.</p>';
+                return;
+            }
+
+            listEl.innerHTML = completedMine.map(o => {
+                const earning = ((Number(o.netAmount) || 0) * 0.80).toFixed(2);
+                return `
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+                        <div class="text-xs space-y-0.5">
+                            <p class="font-bold text-white">${o.id || "-"}</p>
+                            <p class="text-slate-300">Origen: ${o.origin || "-"}</p>
+                            <p class="text-slate-300">Destino: ${o.destination || "-"}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-[10px] uppercase text-slate-400 block">Ganancia</span>
+                            <span class="text-sm font-extrabold text-emerald-400">$${earning}</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function loadDriverPhoto() {
+            if (!currentDriver) return;
+            const key = "barry_driver_photo_" + (normalizePhone(currentDriver.phone) || currentDriver.name.toLowerCase());
+            const saved = localStorage.getItem(key);
+            if (saved) {
+                document.getElementById("headerAvatarImg").src = saved;
+                document.getElementById("profilePhotoPreview").src = saved;
+            }
+        }
+
+        function handleProfilePhotoChange(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !currentDriver) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const maxSize = 320;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxSize) {
+                        h = Math.round((h * maxSize) / w);
+                        w = maxSize;
+                    } else if (h > maxSize) {
+                        w = Math.round((w * maxSize) / h);
+                        h = maxSize;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL("image/jpeg", 0.82);
+
+                    const key = "barry_driver_photo_" + (normalizePhone(currentDriver.phone) || currentDriver.name.toLowerCase());
+                    localStorage.setItem(key, compressed);
+                    document.getElementById("headerAvatarImg").src = compressed;
+                    document.getElementById("profilePhotoPreview").src = compressed;
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            if (currentDriver && currentDriver.name) {
+                startDriverPortal();
+            }
+            setInterval(() => {
+                if (currentDriver && !document.hidden) {
+                    syncDriverNow(false);
+                }
+            }, 30000);
+        });
+    </script>
+</body>
+</html>
