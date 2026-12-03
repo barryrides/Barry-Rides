@@ -60,7 +60,7 @@
 
                 <div id="authStatusBanner" class="hidden text-xs rounded-xl p-3 border font-medium"></div>
 
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+                <button type="submit" id="driverLoginBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-emerald-600/25 transition cursor-pointer">
                     Entrar al Portal
                 </button>
             </form>
@@ -275,11 +275,7 @@
         const FLEET_CACHE_KEY = "barry_driver_fleet_cache";
         const ORDERS_CACHE_KEY = "barry_rides_orders";
 
-        let fleetDrivers = JSON.parse(localStorage.getItem(FLEET_CACHE_KEY)) || [
-            { name: "Exley Barrientos", phone: "04125484181", pin: "1234", status: "Activo", online: false },
-            { name: "Carlos Silva", phone: "04141234567", pin: "1234", status: "Activo", online: false }
-        ];
-
+        let fleetDrivers = JSON.parse(localStorage.getItem(FLEET_CACHE_KEY)) || [];
         let driverOrders = JSON.parse(localStorage.getItem(ORDERS_CACHE_KEY)) || [];
         let currentDriver = JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
         let activeOfferOrderId = null;
@@ -331,7 +327,7 @@
 
         async function fetchCloudSnapshot() {
             try {
-                const res = await fetch(CLOUD_URL, { method: "GET", redirect: "follow" });
+                const res = await fetch(`${CLOUD_URL}?action=portalData`, { method: "GET", redirect: "follow" });
                 if (!res.ok) return;
                 const data = await res.json();
 
@@ -343,30 +339,30 @@
                     saveOrdersCache();
                 }
 
-                if (Array.isArray(data.drivers) && data.drivers.length > 0) {
-                    const mergedMap = new Map();
-                    fleetDrivers.forEach(d => mergedMap.set(normalizePhone(d.phone) || d.name.toLowerCase(), d));
-                    data.drivers.forEach(d => {
-                        const key = normalizePhone(d.phone) || String(d.name || "").toLowerCase();
-                        const prev = mergedMap.get(key) || {};
-                        mergedMap.set(key, {
-                            ...prev,
-                            ...d,
-                            status: d.status || prev.status || "Activo",
-                            pin: String(d.pin || prev.pin || "1234")
-                        });
-                    });
-                    fleetDrivers = Array.from(mergedMap.values());
+                if (Array.isArray(data.drivers)) {
+                    fleetDrivers = data.drivers.map(d => ({
+                        ...d,
+                        status: String(d.status || "Postulado").trim(),
+                        pin: String(d.pin || "1234").trim(),
+                        online: Boolean(d.online)
+                    }));
                     saveFleetCache();
                 }
             } catch (e) {
-                console.warn("Sincronización inicial en caché:", e);
+                console.warn("Sincronización en caché:", e);
             }
         }
 
         async function handleDriverLogin(e) {
             e.preventDefault();
+            const btn = document.getElementById("driverLoginBtn");
+            btn.disabled = true;
+            btn.textContent = "Verificando...";
+
             await fetchCloudSnapshot();
+
+            btn.disabled = false;
+            btn.textContent = "Entrar al Portal";
 
             const idInput = document.getElementById("loginIdentifier").value.trim();
             const pinInput = document.getElementById("loginPin").value.trim();
@@ -383,15 +379,19 @@
                 return;
             }
 
-            const expectedPin = String(found.pin || "1234").trim();
+            const expectedPin = String(found.pin || "").trim();
             if (pinInput !== expectedPin) {
                 showAuthBanner("Clave incorrecta.", "error");
                 return;
             }
 
-            const accountStatus = String(found.status || "Activo");
+            const accountStatus = String(found.status || "Postulado").trim();
+            if (accountStatus === "Bloqueado") {
+                showAuthBanner("Tu cuenta está Bloqueada. Comunícate con administración.", "error");
+                return;
+            }
             if (accountStatus !== "Activo") {
-                showAuthBanner(`Tu cuenta está en estado: ${accountStatus}. Comunícate con administración.`, "warn");
+                showAuthBanner(`Tu cuenta está en estado: ${accountStatus}. Debe estar Activa para ingresar.`, "warn");
                 return;
             }
 
@@ -413,7 +413,7 @@
             const application = {
                 name: document.getElementById("applyName").value.trim(),
                 phone: document.getElementById("applyPhone").value.trim(),
-                idDocument: document.getElementById("applyIdDoc").value.trim(),
+                idDocument: document.getElementById("applyIdDoc").value.trim().toUpperCase(),
                 vehicle: document.getElementById("applyVehicle").value,
                 pin: document.getElementById("applyPin").value.trim(),
                 status: "Postulado",
@@ -426,14 +426,6 @@
             btn.disabled = true;
             btn.textContent = "Enviando...";
 
-            const idx = fleetDrivers.findIndex(d => normalizePhone(d.phone) === normalizePhone(application.phone));
-            if (idx >= 0) {
-                fleetDrivers[idx] = { ...fleetDrivers[idx], ...application };
-            } else {
-                fleetDrivers.push(application);
-            }
-            saveFleetCache();
-
             try {
                 await fetch(CLOUD_URL, {
                     method: "POST",
@@ -444,6 +436,7 @@
                         driver: application
                     })
                 });
+                await fetchCloudSnapshot();
             } catch (err) {
                 console.warn("Error enviando postulación:", err);
             } finally {
@@ -544,6 +537,20 @@
             if (showSpinner && icon) icon.classList.add("fa-spin");
 
             await fetchCloudSnapshot();
+
+            if (currentDriver) {
+                const freshSelf = fleetDrivers.find(d =>
+                    (normalizePhone(d.phone) && normalizePhone(d.phone) === normalizePhone(currentDriver.phone)) ||
+                    String(d.name || "").trim().toLowerCase() === String(currentDriver.name || "").trim().toLowerCase()
+                );
+                if (freshSelf && freshSelf.status !== "Activo") {
+                    logoutDriver();
+                    showAuthBanner(`Tu estado cambió a ${freshSelf.status}.`, "warn");
+                    if (showSpinner && icon) icon.classList.remove("fa-spin");
+                    return;
+                }
+            }
+
             renderEnRuta();
             renderCompletedMonFri();
             evaluateNextOffer();
