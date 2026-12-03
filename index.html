@@ -1352,21 +1352,17 @@
                 : '';
 
             document.getElementById('invoiceModalBody').innerHTML = `
-                <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-4 flex flex-wrap justify-between items-center gap-3">
-                    <div class="flex items-center gap-3">
-                        <div class="w-14 h-14 bg-white rounded-xl p-1.5 flex items-center justify-center shrink-0 border border-slate-700">
-                            <img src="logo-barry-rides.png" alt="Barry Rides" class="w-full h-full object-contain">
-                        </div>
-                        <div>
-                            <p class="text-[11px] uppercase text-emerald-400 font-bold tracking-wider">Barry Rides</p>
-                            <p class="text-base font-bold text-white">${clientName}</p>
-                            <p class="text-xs text-slate-400">Cantidad de viajes: <strong class="text-cyan-300">${tripCount}</strong></p>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[11px] uppercase text-slate-400 font-semibold">Monto Total Factura</p>
+                <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-4 flex justify-between items-start gap-3">
+                    <div>
+                        <p class="text-[11px] uppercase text-emerald-400 font-bold tracking-wider">Barry Rides</p>
+                        <p class="text-base font-bold text-white">${clientName}</p>
+                        <p class="text-xs text-slate-400">Cantidad de viajes: <strong class="text-cyan-300">${tripCount}</strong></p>
+                        <p class="text-[11px] uppercase text-slate-400 font-semibold mt-2">Monto Total Factura</p>
                         <p class="text-xl font-bold text-emerald-400">$${totalNet.toFixed(2)}</p>
                         ${vesRow}
+                    </div>
+                    <div class="w-10 h-10 bg-white rounded-lg p-1 flex items-center justify-center shrink-0 border border-slate-700">
+                        <img src="logo-barry-rides.png" alt="Barry Rides" class="w-full h-full object-contain">
                     </div>
                 </div>
 
@@ -1387,17 +1383,12 @@
             `;
 
             const plainLines = [
-                `FACTURA - BARRY RIDES`,
-                `Cliente: ${clientName}`,
-                `--------------------------------`,
                 ...items.map(o => {
                     const net = Number(o.netAmount) || 0;
-                    const dateFormatted = o.createdAt ? formatDateTime(o.createdAt) : 'Sin fecha';
-                    return `ID: ${o.id || '-'} | Conductor: ${o.driverName || 'Sin asignar'} | Pago: ${o.paymentType || '-'} | Fecha: ${dateFormatted} | Monto neto: $${net.toFixed(2)}`;
+                    return `ID: ${o.id || '-'} | Origen: ${o.origin || '-'} | Destino: ${o.destination || '-'} | Monto Neto: $${net.toFixed(2)}`;
                 }),
                 `--------------------------------`,
-                `Cantidad de viajes: ${tripCount}`,
-                `Monto total de la factura: $${totalNet.toFixed(2)}`
+                `Total: $${totalNet.toFixed(2)}`
             ];
             lastGeneratedInvoiceText = plainLines.join("\n");
 
