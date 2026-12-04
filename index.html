@@ -918,16 +918,19 @@
 
                 if (rawDrivers) {
                     const driversSig = JSON.stringify(
-                        rawDrivers.map(d => [d.phone, d.name, d.status, Boolean(d.online)])
+                        rawDrivers.map(d => [d.phone, d.name, d.status, Boolean(d.online), d.email || "", d.plate || "", d.vehicleYear || ""])
                     );
                     const currentDriversSig = JSON.stringify(
-                        portalDrivers.map(d => [d.phone, d.name, d.status, Boolean(d.online)])
+                        portalDrivers.map(d => [d.phone, d.name, d.status, Boolean(d.online), d.email || "", d.plate || "", d.vehicleYear || ""])
                     );
                     if (driversSig !== currentDriversSig) {
                         portalDrivers = rawDrivers.map(d => ({
                             ...d,
                             status: String(d.status || "Postulado").trim(),
-                            online: Boolean(d.online)
+                            online: Boolean(d.online),
+                            email: String(d.email || "").trim(),
+                            plate: String(d.plate || "").trim().toUpperCase(),
+                            vehicleYear: String(d.vehicleYear || "").trim()
                         }));
                         shouldRender = true;
                     }
@@ -1372,7 +1375,8 @@
                     <thead>
                         <tr class="bg-slate-900/60 text-slate-400 text-xs uppercase border-b border-slate-700/80">
                             <th class="py-3 px-4">Conductor</th>
-                            <th class="py-3 px-4">Teléfono / Vehículo</th>
+                            <th class="py-3 px-4">Contacto / Correo</th>
+                            <th class="py-3 px-4">Vehículo / Placa / Año</th>
                             <th class="py-3 px-4">Disponibilidad</th>
                             <th class="py-3 px-4">Estado de Cuenta</th>
                         </tr>
@@ -1392,7 +1396,11 @@
                                     </td>
                                     <td class="py-3 px-4 text-xs">
                                         <div class="font-mono text-cyan-300">${d.phone || "-"}</div>
-                                        <div class="text-[11px] text-slate-400">${d.vehicle || "Moto"}</div>
+                                        <div class="text-[11px] text-slate-300">${d.email || "-"}</div>
+                                    </td>
+                                    <td class="py-3 px-4 text-xs">
+                                        <div class="text-white font-semibold">${d.vehicle || "Moto"} ${d.vehicleYear ? `(${d.vehicleYear})` : ""}</div>
+                                        <div class="text-[11px] font-mono text-amber-300">${d.plate || "Sin placa"}</div>
                                     </td>
                                     <td class="py-3 px-4">
                                         ${isOnline
