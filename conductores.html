@@ -86,20 +86,37 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Correo Electrónico *</label>
+                    <input type="email" id="applyEmail" required placeholder="conductor@correo.com"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Vehículo</label>
-                        <select id="applyVehicle" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <select id="applyVehicle" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
                             <option value="Moto">Moto</option>
                             <option value="Carro Ejecutivo">Carro Ejecutivo</option>
                             <option value="Camioneta">Camioneta</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Clave *</label>
-                        <input type="password" id="applyPin" required placeholder="Mín. 4 dígitos"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Placa *</label>
+                        <input type="text" id="applyPlate" required placeholder="AB123CD"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-sm text-white uppercase focus:outline-none focus:border-emerald-500">
                     </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Año *</label>
+                        <input type="number" id="applyVehicleYear" required min="1985" max="2027" placeholder="2022"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Clave de Acceso *</label>
+                    <input type="password" id="applyPin" required placeholder="Mín. 4 dígitos"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
                 </div>
 
                 <div id="applyFeedback" class="hidden text-xs rounded-xl p-3 border font-medium"></div>
@@ -226,13 +243,20 @@
                     <div class="flex items-center gap-4">
                         <img id="profilePhotoPreview" src="logo-barry-rides.png" alt="Foto de perfil"
                             class="w-20 h-20 rounded-2xl object-cover bg-white border border-slate-700 shrink-0">
-                        <div class="space-y-1">
-                            <h2 id="profileNameDisplay" class="text-base font-extrabold text-white">Conductor</h2>
+                        <div class="space-y-1 min-w-0">
+                            <h2 id="profileNameDisplay" class="text-base font-extrabold text-white truncate">Conductor</h2>
                             <p id="profilePhoneDisplay" class="text-xs font-mono text-slate-400"></p>
+                            <p id="profileEmailDisplay" class="text-xs text-slate-300 truncate"></p>
                             <span id="profileAccountStatus" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                                 Activo
                             </span>
                         </div>
+                    </div>
+
+                    <div id="profileVehicleSummary" class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-1">
+                        <p><strong class="text-slate-400">Vehículo:</strong> <span id="profileVehicleText">-</span></p>
+                        <p><strong class="text-slate-400">Placa:</strong> <span id="profilePlateText" class="font-mono text-cyan-300">-</span></p>
+                        <p><strong class="text-slate-400">Año:</strong> <span id="profileYearText" class="font-mono">-</span></p>
                     </div>
 
                     <div class="border-t border-slate-800 pt-4 space-y-2.5">
@@ -344,7 +368,10 @@
                         ...d,
                         status: String(d.status || "Postulado").trim(),
                         pin: String(d.pin || "1234").trim(),
-                        online: Boolean(d.online)
+                        online: Boolean(d.online),
+                        email: String(d.email || "").trim(),
+                        plate: String(d.plate || "").trim().toUpperCase(),
+                        vehicleYear: String(d.vehicleYear || "").trim()
                     }));
                     saveFleetCache();
                 }
@@ -398,6 +425,10 @@
             currentDriver = {
                 name: found.name,
                 phone: found.phone,
+                email: found.email || "",
+                vehicle: found.vehicle || "Moto",
+                plate: found.plate || "",
+                vehicleYear: found.vehicleYear || "",
                 status: accountStatus,
                 online: Boolean(found.online)
             };
@@ -414,7 +445,10 @@
                 name: document.getElementById("applyName").value.trim(),
                 phone: document.getElementById("applyPhone").value.trim(),
                 idDocument: document.getElementById("applyIdDoc").value.trim().toUpperCase(),
+                email: document.getElementById("applyEmail").value.trim().toLowerCase(),
                 vehicle: document.getElementById("applyVehicle").value,
+                plate: document.getElementById("applyPlate").value.trim().toUpperCase(),
+                vehicleYear: document.getElementById("applyVehicleYear").value.trim(),
                 pin: document.getElementById("applyPin").value.trim(),
                 status: "Postulado",
                 online: false,
@@ -449,14 +483,38 @@
             }
         }
 
+        function renderDriverProfileInfo() {
+            if (!currentDriver) return;
+            const fresh = fleetDrivers.find(d =>
+                (normalizePhone(d.phone) && normalizePhone(d.phone) === normalizePhone(currentDriver.phone)) ||
+                String(d.name || "").trim().toLowerCase() === String(currentDriver.name || "").trim().toLowerCase()
+            ) || {};
+
+            currentDriver = {
+                ...currentDriver,
+                email: fresh.email || currentDriver.email || "",
+                vehicle: fresh.vehicle || currentDriver.vehicle || "Moto",
+                plate: fresh.plate || currentDriver.plate || "",
+                vehicleYear: fresh.vehicleYear || currentDriver.vehicleYear || "",
+                status: fresh.status || currentDriver.status || "Activo"
+            };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+
+            document.getElementById("profileNameDisplay").textContent = currentDriver.name;
+            document.getElementById("profilePhoneDisplay").textContent = currentDriver.phone;
+            document.getElementById("profileEmailDisplay").textContent = currentDriver.email || "Correo no registrado";
+            document.getElementById("profileAccountStatus").textContent = currentDriver.status || "Activo";
+            document.getElementById("profileVehicleText").textContent = currentDriver.vehicle || "-";
+            document.getElementById("profilePlateText").textContent = currentDriver.plate || "-";
+            document.getElementById("profileYearText").textContent = currentDriver.vehicleYear || "-";
+        }
+
         function startDriverPortal() {
             document.getElementById("authView").classList.add("hidden");
             document.getElementById("driverAppView").classList.remove("hidden");
 
             document.getElementById("headerDriverName").textContent = currentDriver.name;
-            document.getElementById("profileNameDisplay").textContent = currentDriver.name;
-            document.getElementById("profilePhoneDisplay").textContent = currentDriver.phone;
-            document.getElementById("profileAccountStatus").textContent = currentDriver.status || "Activo";
+            renderDriverProfileInfo();
 
             loadDriverPhoto();
             renderOnlineState();
@@ -484,6 +542,8 @@
 
             if (sectionName === "completado") {
                 renderCompletedMonFri();
+            } else if (sectionName === "perfil") {
+                renderDriverProfileInfo();
             }
         }
 
@@ -549,6 +609,7 @@
                     if (showSpinner && icon) icon.classList.remove("fa-spin");
                     return;
                 }
+                renderDriverProfileInfo();
             }
 
             renderEnRuta();
