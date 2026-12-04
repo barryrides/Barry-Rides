@@ -184,6 +184,12 @@
                     </div>
                 </div>
 
+                <!-- Aviso cuando ya tiene un servicio activo (máximo 1 a la vez) -->
+                <div id="busySingleTripBanner" class="hidden bg-sky-500/10 border border-sky-500/30 rounded-2xl px-4 py-3 text-xs text-sky-200 flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-info text-sky-400 text-sm shrink-0"></i>
+                    <span>Tienes un servicio activo en curso. Solo puedes atender <strong>un servicio a la vez</strong>; al completarlo volverás a recibir ofertas.</span>
+                </div>
+
                 <!-- Oferta entrante con temporizador de 30 segundos -->
                 <div id="incomingOfferCard" class="hidden bg-amber-500/15 border-2 border-amber-400 rounded-2xl p-4 space-y-3 shadow-xl animate-pulse">
                     <div class="flex items-center justify-between gap-2">
@@ -228,7 +234,7 @@
                     <div>
                         <span class="text-[11px] uppercase font-bold text-amber-300 block">Autoasignación Directa</span>
                         <h2 class="text-base font-extrabold text-white mt-0.5">Viajes Flotantes Disponibles</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Pedidos sin asignar: tómalos directamente si estás disponible.</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Pedidos sin asignar: tómalos si estás libre (máximo 1 servicio a la vez).</p>
                     </div>
                     <span id="flotantesCountBadge" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                         0
@@ -374,7 +380,6 @@
                 masterGain.gain.setValueAtTime(0.95, now);
                 masterGain.connect(loudAudioCtx.destination);
 
-                // Ráfaga bulliciosa tipo sirena de despacho (6 pulsos agudos/medios alternados)
                 const pulses = [
                     { start: 0.00, dur: 0.20, f1: 880, f2: 1480, type: "sawtooth" },
                     { start: 0.22, dur: 0.20, f1: 1480, f2: 880, type: "sawtooth" },
@@ -422,6 +427,51 @@
 
         function normalizePhone(val) {
             return String(val || "").replace(/\D/g, "");
+        }
+
+        function normalizeWhatsAppPhone(rawPhone) {
+            let digits = String(rawPhone || "").replace(/\D/g, "");
+            if (!digits) return "";
+            if (digits.startsWith("0") && digits.length === 11) {
+                digits = "58" + digits.slice(1);
+            } else if (digits.length === 10 && !digits.startsWith("58")) {
+                digits = "58" + digits;
+            }
+            return digits;
+        }
+
+        function openClientWhatsAppForOrder(orderId) {
+            const order = driverOrders.find(o => String(o.id) === String(orderId));
+            if (!order) return;
+
+            const rawPhone = order.recipientPhone || order.clientPhone || "";
+            const waPhone = normalizeWhatsAppPhone(rawPhone);
+            const cleanId = String(order.id || "").replace(/^#/, "");
+            const driverLabel = currentDriver && currentDriver.name ? currentDriver.name : "Conductor Barry Rides";
+            const msg = `Hola, te escribe ${driverLabel} de Barry Rides por tu solicitud #${cleanId}.`;
+            const url = waPhone
+                ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        function hasActiveServiceForCurrentDriver() {
+            if (!currentDriver || !currentDriver.name) return false;
+            return driverOrders.some(o =>
+                String(o.driverName || "").trim().toLowerCase() === String(currentDriver.name).trim().toLowerCase() &&
+                (o.status === "En Curso" || o.status === "Pendiente")
+            );
+        }
+
+        function updateSingleTripLockBanner() {
+            const banner = document.getElementById("busySingleTripBanner");
+            if (!banner) return;
+            if (hasActiveServiceForCurrentDriver()) {
+                banner.classList.remove("hidden");
+            } else {
+                banner.classList.add("hidden");
+            }
         }
 
         function saveFleetCache() {
@@ -729,6 +779,7 @@
                 renderDriverProfileInfo();
             }
 
+            updateSingleTripLockBanner();
             renderEnRuta();
             renderFlotantesSection();
             renderCompletedMonFri();
@@ -795,7 +846,6 @@
             ];
         }
 
-        // Verifica si el conductor actual forma parte del grupo mínimo de 3 conductores activos en línea
         function isDriverInSimultaneousPool() {
             if (!currentDriver || !currentDriver.online) return false;
 
@@ -818,7 +868,6 @@
 
             if (myIndex === -1) return true;
 
-            // Rotación de lote de mínimo 3 conductores según minuto actual
             const minBatchSize = Math.max(3, Math.min(3, activeOnline.length));
             const rotationOffset = Math.floor(Date.now() / 30000) % activeOnline.length;
             const batchIndices = new Set();
@@ -831,21 +880,15 @@
 
         function evaluateNextOffer() {
             const card = document.getElementById("incomingOfferCard");
-            if (!currentDriver || !currentDriver.online) {
+            updateSingleTripLockBanner();
+
+            if (!currentDriver || !currentDriver.online || hasActiveServiceForCurrentDriver()) {
+                clearOfferTimer();
+                activeOfferOrderId = null;
                 card.classList.add("hidden");
                 return;
             }
 
-            const myActive = driverOrders.filter(o =>
-                String(o.driverName || "").trim().toLowerCase() === currentDriver.name.toLowerCase() &&
-                (o.status === "En Curso" || o.status === "Pendiente")
-            );
-            if (myActive.length > 0) {
-                card.classList.add("hidden");
-                return;
-            }
-
-            // Si el pedido que estaba en oferta ya fue tomado por otro conductor, ocultarlo
             if (activeOfferOrderId) {
                 const currentOfferOrder = driverOrders.find(o => String(o.id) === String(activeOfferOrderId));
                 if (!currentOfferOrder || String(currentOfferOrder.status || "") !== "Disponible" || String(currentOfferOrder.driverName || "").trim()) {
@@ -906,6 +949,12 @@
         async function claimOrderForCurrentDriver(orderId, fromOfferCard) {
             if (!currentDriver || !orderId) return;
 
+            if (hasActiveServiceForCurrentDriver()) {
+                alert("Ya tienes un servicio activo. Solo puedes tomar un servicio a la vez.");
+                renderFlotantesSection();
+                return;
+            }
+
             if (fromOfferCard) {
                 clearOfferTimer();
                 activeOfferOrderId = null;
@@ -924,6 +973,7 @@
                 driverOrders[idx].driverPhone = currentDriver.phone;
                 driverOrders[idx].status = "En Curso";
                 saveOrdersCache();
+                updateSingleTripLockBanner();
                 renderEnRuta();
                 renderFlotantesSection();
                 switchDriverSection("pedidos");
@@ -977,9 +1027,11 @@
             if (!container) return;
 
             const floating = getFloatingOrdersList();
+            const isBusy = hasActiveServiceForCurrentDriver();
+
             if (badge) badge.textContent = floating.length;
             if (navDot) {
-                if (floating.length > 0) {
+                if (floating.length > 0 && !isBusy) {
                     navDot.textContent = floating.length;
                     navDot.classList.remove("hidden");
                 } else {
@@ -1006,10 +1058,13 @@
                             ${lines.map(l => `<p>${l}</p>`).join("")}
                         </div>
                         <div class="flex justify-end">
-                            <button type="button" onclick="claimOrderForCurrentDriver('${o.id}', false)"
-                                class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">
-                                Tomar Pedido (Asignarme)
-                            </button>
+                            ${isBusy
+                                ? `<span class="bg-slate-800 text-slate-400 px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-700">En servicio actual</span>`
+                                : `<button type="button" onclick="claimOrderForCurrentDriver('${o.id}', false)"
+                                    class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">
+                                    Tomar Pedido (Asignarme)
+                                </button>`
+                            }
                         </div>
                     </div>
                 `;
@@ -1040,7 +1095,11 @@
                         <div class="text-xs space-y-1 text-slate-200">
                             ${lines.map(l => `<p>${l}</p>`).join("")}
                         </div>
-                        <div class="flex justify-end pt-1">
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                            <button type="button" onclick="openClientWhatsAppForOrder('${o.id}')"
+                                class="bg-green-600 hover:bg-green-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp Cliente
+                            </button>
                             <button type="button" onclick="markOrderCompleted('${o.id}')"
                                 class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
                                 Marcar Completado
@@ -1056,6 +1115,7 @@
             if (idx < 0) return;
             driverOrders[idx].status = "Completado";
             saveOrdersCache();
+            updateSingleTripLockBanner();
             renderEnRuta();
             renderFlotantesSection();
             renderCompletedMonFri();
