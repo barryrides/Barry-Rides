@@ -200,7 +200,7 @@
                 </div>
             </div>
 
-            <!-- Layout Lateral estilo pedir.html + Contenido Principal -->
+            <!-- Layout Lateral + Contenido Principal -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
 
                 <!-- Menú Lateral Izquierdo -->
@@ -353,20 +353,38 @@
                         </div>
                     </section>
 
-                    <!-- SECCIÓN 3: CONDUCTORES -->
-                    <section id="section-drivers" class="main-section hidden bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-5 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
-                            <div>
-                                <h2 class="text-base font-bold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-motorcycle text-amber-400"></i> Saldo de Conductores
-                                </h2>
-                                <p class="text-xs text-slate-400">Calculado como monto neto menos el 20% (80% correspondiente al conductor)</p>
+                    <!-- SECCIÓN 3: CONDUCTORES (SALDOS + POSTULACIONES / ESTADOS / EN LÍNEA) -->
+                    <section id="section-drivers" class="main-section hidden space-y-6">
+                        <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-5 shadow-sm space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+                                <div>
+                                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                        <i class="fa-solid fa-id-badge text-sky-400"></i> Postulaciones y Estado de Flota
+                                    </h2>
+                                    <p class="text-xs text-slate-400">Administra estados (Postulado, Entrevista, Activo, Bloqueado) y observa disponibilidad en tiempo real</p>
+                                </div>
+                                <span id="onlineDriversCountBadge" class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-xl">
+                                    0 En Línea
+                                </span>
                             </div>
-                            <span id="totalDriverBalanceSummary" class="text-sm font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-xl">
-                                Saldo total flota: $0.00
-                            </span>
+                            <div id="driversFleetManagementContainer" class="overflow-x-auto">
+                            </div>
                         </div>
-                        <div id="driversBalanceTableContainer" class="overflow-x-auto">
+
+                        <div class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-5 shadow-sm space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+                                <div>
+                                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                        <i class="fa-solid fa-motorcycle text-amber-400"></i> Saldo de Conductores
+                                    </h2>
+                                    <p class="text-xs text-slate-400">Calculado como monto neto menos el 20% (80% correspondiente al conductor)</p>
+                                </div>
+                                <span id="totalDriverBalanceSummary" class="text-sm font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-xl">
+                                    Saldo total flota: $0.00
+                                </span>
+                            </div>
+                            <div id="driversBalanceTableContainer" class="overflow-x-auto">
+                            </div>
                         </div>
                     </section>
 
@@ -711,6 +729,7 @@
     <script>
         const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
         const ADMIN_RATE_STORAGE_KEY = "barry_rides_ves_rate";
+        const FLEET_PORTAL_STORAGE_KEY = "barry_driver_fleet_cache";
 
         let isSyncingToCloud = false;
         let lastGeneratedInvoiceText = "";
@@ -765,7 +784,7 @@
                 ) {
                     fetchFromCloud(false);
                 }
-            }, 20000);
+            }, 45000);
         });
 
         function formatDateTime(dateObj) {
@@ -815,12 +834,14 @@
         let orders = JSON.parse(localStorage.getItem('barry_rides_orders')) || [];
         let directoryClients = JSON.parse(localStorage.getItem('barry_rides_clients')) || defaultClients;
         let directoryDrivers = JSON.parse(localStorage.getItem('barry_rides_drivers')) || defaultDrivers;
+        let portalDrivers = JSON.parse(localStorage.getItem(FLEET_PORTAL_STORAGE_KEY)) || [];
         let currentModalTimestamp = "";
 
         function saveToStorage() {
             localStorage.setItem('barry_rides_orders', JSON.stringify(orders));
             localStorage.setItem('barry_rides_clients', JSON.stringify(directoryClients));
             localStorage.setItem('barry_rides_drivers', JSON.stringify(directoryDrivers));
+            localStorage.setItem(FLEET_PORTAL_STORAGE_KEY, JSON.stringify(portalDrivers));
         }
 
         let barryAudioCtx = null;
@@ -881,7 +902,7 @@
             if (fetchIcon) fetchIcon.classList.add('fa-spin');
             if (statusText) statusText.textContent = "Descargando cambios de la nube...";
 
-            fetch(CLOUD_URL, {
+            fetch(`${CLOUD_URL}?action=portalData`, {
                 method: "GET",
                 redirect: "follow"
             })
@@ -891,12 +912,33 @@
             })
             .then(data => {
                 const rawOrders = Array.isArray(data) ? data : (Array.isArray(data.orders) ? data.orders : null);
+                const rawDrivers = Array.isArray(data.drivers) ? data.drivers : null;
+
+                let shouldRender = false;
+
+                if (rawDrivers) {
+                    const driversSig = JSON.stringify(
+                        rawDrivers.map(d => [d.phone, d.name, d.status, Boolean(d.online)])
+                    );
+                    const currentDriversSig = JSON.stringify(
+                        portalDrivers.map(d => [d.phone, d.name, d.status, Boolean(d.online)])
+                    );
+                    if (driversSig !== currentDriversSig) {
+                        portalDrivers = rawDrivers.map(d => ({
+                            ...d,
+                            status: String(d.status || "Postulado").trim(),
+                            online: Boolean(d.online)
+                        }));
+                        shouldRender = true;
+                    }
+                }
+
                 if (rawOrders && (rawOrders.length > 0 || orders.length === 0)) {
                     const previousIds = new Set(
                         (Array.isArray(orders) ? orders : []).map(o => String(o.id ?? '').trim()).filter(Boolean)
                     );
 
-                    orders = rawOrders.map(item => ({
+                    const normalizedOrders = rawOrders.map(item => ({
                         ...item,
                         netAmount: Number(parseFloat(item.netAmount)) || 0,
                         idDocument: String(item.idDocument || "").trim(),
@@ -906,13 +948,24 @@
                         parcelContent: String(item.parcelContent || "").trim()
                     }));
 
+                    const incomingSignature = JSON.stringify(
+                        normalizedOrders.map(o => [o.id, o.status, o.driverName, o.driverPhone, o.netAmount, o.paymentType, o.origin, o.destination, o.createdAt])
+                    );
+                    const currentSignature = JSON.stringify(
+                        orders.map(o => [o.id, o.status, o.driverName, o.driverPhone, o.netAmount, o.paymentType, o.origin, o.destination, o.createdAt])
+                    );
+
+                    const hasChanges = incomingSignature !== currentSignature;
+                    orders = normalizedOrders;
+
                     const incomingNewOrders = orders.filter(o => {
                         const oid = String(o.id ?? '').trim();
                         return oid && !previousIds.has(oid);
                     });
 
-                    saveToStorage();
-                    renderApp();
+                    if (hasChanges || !hasInitializedOrdersSnapshot) {
+                        shouldRender = true;
+                    }
 
                     if (hasInitializedOrdersSnapshot && incomingNewOrders.length > 0) {
                         playNewOrderAlert();
@@ -924,10 +977,15 @@
                     }
 
                     hasInitializedOrdersSnapshot = true;
-
-                    if (statusText) statusText.textContent = "Sincronizado: " + new Date().toLocaleTimeString();
-                    if (showAlert) showToast('Datos Actualizados', 'Se cargaron los registros más recientes.');
                 }
+
+                if (shouldRender) {
+                    saveToStorage();
+                    renderApp();
+                }
+
+                if (statusText) statusText.textContent = "Sincronizado: " + new Date().toLocaleTimeString();
+                if (showAlert) showToast('Datos Actualizados', 'Se cargaron los registros más recientes.');
             })
             .catch(err => {
                 console.log("Error al descargar de la nube:", err);
@@ -990,6 +1048,40 @@
             });
         }
 
+        async function changeDriverAccountStatus(phone, name, newStatus) {
+            const idx = portalDrivers.findIndex(d =>
+                (phone && String(d.phone || "").replace(/\D/g, "") === String(phone || "").replace(/\D/g, "")) ||
+                (name && String(d.name || "").trim().toLowerCase() === String(name || "").trim().toLowerCase())
+            );
+
+            if (idx >= 0) {
+                portalDrivers[idx].status = newStatus;
+                if (newStatus !== "Activo") {
+                    portalDrivers[idx].online = false;
+                }
+                saveToStorage();
+                renderDriversFleetManagement();
+            }
+
+            try {
+                await fetch(CLOUD_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "updateDriverStatus",
+                        phone: phone,
+                        name: name,
+                        status: newStatus
+                    })
+                });
+                showToast("Estado Actualizado", `${name} ahora está en ${newStatus}.`);
+                setTimeout(() => fetchFromCloud(false), 1500);
+            } catch (e) {
+                console.warn("Error actualizando estado de conductor:", e);
+            }
+        }
+
         function switchMainSection(sectionKey) {
             document.querySelectorAll('.main-section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById('section-' + sectionKey);
@@ -1011,6 +1103,7 @@
             renderTable();
             renderCompletedSection();
             renderClientsDebtSection();
+            renderDriversFleetManagement();
             renderDriversBalanceSection();
             renderDriverSummary();
             updateClientsDatalist();
@@ -1255,6 +1348,70 @@
                 }
             });
             return Object.values(map).sort((a, b) => b.balance - a.balance);
+        }
+
+        function renderDriversFleetManagement() {
+            const container = document.getElementById('driversFleetManagementContainer');
+            const onlineBadge = document.getElementById('onlineDriversCountBadge');
+            if (!container) return;
+
+            const onlineCount = portalDrivers.filter(d => Boolean(d.online)).length;
+            if (onlineBadge) {
+                onlineBadge.textContent = `${onlineCount} En Línea`;
+            }
+
+            if (!portalDrivers.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-4">No hay conductores registrados en Conductores_Portal aún. Pulsa "Actualizar" para sincronizar.</p>`;
+                return;
+            }
+
+            const statuses = ["Postulado", "Entrevista", "Activo", "Bloqueado"];
+
+            container.innerHTML = `
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-900/60 text-slate-400 text-xs uppercase border-b border-slate-700/80">
+                            <th class="py-3 px-4">Conductor</th>
+                            <th class="py-3 px-4">Teléfono / Vehículo</th>
+                            <th class="py-3 px-4">Disponibilidad</th>
+                            <th class="py-3 px-4">Estado de Cuenta</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50">
+                        ${portalDrivers.map(d => {
+                            const isOnline = Boolean(d.online);
+                            const currentStatus = String(d.status || "Postulado");
+                            const safePhone = encodeURIComponent(d.phone || "");
+                            const safeName = encodeURIComponent(d.name || "");
+
+                            return `
+                                <tr class="hover:bg-slate-900/40">
+                                    <td class="py-3 px-4">
+                                        <div class="font-bold text-white text-xs">${d.name || "-"}</div>
+                                        <div class="text-[11px] text-slate-400 font-mono">${d.idDocument || ""}</div>
+                                    </td>
+                                    <td class="py-3 px-4 text-xs">
+                                        <div class="font-mono text-cyan-300">${d.phone || "-"}</div>
+                                        <div class="text-[11px] text-slate-400">${d.vehicle || "Moto"}</div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        ${isOnline
+                                            ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"><i class="fa-solid fa-circle text-[7px]"></i> En Línea</span>`
+                                            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700"><i class="fa-solid fa-circle text-[7px]"></i> Desconectado</span>`
+                                        }
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <select onchange="changeDriverAccountStatus(decodeURIComponent('${safePhone}'), decodeURIComponent('${safeName}'), this.value)"
+                                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+                                            ${statuses.map(st => `<option value="${st}" ${currentStatus === st ? "selected" : ""}>${st}</option>`).join("")}
+                                        </select>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join("")}
+                    </tbody>
+                </table>
+            `;
         }
 
         function renderClientsDebtSection() {
