@@ -143,6 +143,10 @@
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btnTestLoudAlarm" onclick="triggerLoudSireneAlert(true)"
+                        class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold border border-amber-500/30 cursor-pointer" title="Probar sirena de alerta">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
                     <button type="button" onclick="syncDriverNow(true)"
                         class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 cursor-pointer" title="Actualizar">
                         <i id="driverRefreshIcon" class="fa-solid fa-rotate"></i>
@@ -181,25 +185,25 @@
                 </div>
 
                 <!-- Oferta entrante con temporizador de 30 segundos -->
-                <div id="incomingOfferCard" class="hidden bg-amber-500/10 border-2 border-amber-400/60 rounded-2xl p-4 space-y-3 shadow-lg">
+                <div id="incomingOfferCard" class="hidden bg-amber-500/15 border-2 border-amber-400 rounded-2xl p-4 space-y-3 shadow-xl animate-pulse">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-bell"></i> Nueva Solicitud Disponible
+                            <i class="fa-solid fa-bell"></i> ¡Nueva Solicitud! (Mín. 3 conductores)
                         </span>
                         <span id="offerCountdownBadge" class="px-3 py-1 rounded-full text-xs font-mono font-extrabold bg-amber-400 text-slate-950">
                             30s
                         </span>
                     </div>
 
-                    <div id="offerDetailsBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5 text-slate-200"></div>
+                    <div id="offerDetailsBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5 text-slate-200"></div>
 
                     <div class="grid grid-cols-2 gap-2.5 pt-1">
-                        <button type="button" onclick="acceptCurrentOffer()"
-                            class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">
+                        <button type="button" id="btnAcceptOffer" onclick="acceptCurrentOffer()"
+                            class="bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl text-xs font-extrabold transition cursor-pointer">
                             Aceptar Pedido
                         </button>
                         <button type="button" onclick="declineCurrentOffer('declined')"
-                            class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-bold border border-slate-700 transition cursor-pointer">
+                            class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-3 rounded-xl text-xs font-bold border border-slate-700 transition cursor-pointer">
                             Declinar
                         </button>
                     </div>
@@ -218,7 +222,23 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 2: COMPLETADO -->
+            <!-- SECCIÓN 2: FLOTANTES (Viajes disponibles para autoasignación) -->
+            <section id="section-flotantes" class="driver-section hidden space-y-4">
+                <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] uppercase font-bold text-amber-300 block">Autoasignación Directa</span>
+                        <h2 class="text-base font-extrabold text-white mt-0.5">Viajes Flotantes Disponibles</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Pedidos sin asignar: tómalos directamente si estás disponible.</p>
+                    </div>
+                    <span id="flotantesCountBadge" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        0
+                    </span>
+                </div>
+
+                <div id="flotantesList" class="space-y-3"></div>
+            </section>
+
+            <!-- SECCIÓN 3: COMPLETADO -->
             <section id="section-completado" class="driver-section hidden space-y-4">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
                     <div>
@@ -237,7 +257,7 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 3: PERFIL -->
+            <!-- SECCIÓN 4: PERFIL -->
             <section id="section-perfil" class="driver-section hidden">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
                     <div class="flex items-center gap-4">
@@ -273,19 +293,25 @@
 
         <!-- Navegación Inferior -->
         <nav class="fixed bottom-0 inset-x-0 bg-slate-900/95 border-t border-slate-800 backdrop-blur z-30">
-            <div class="max-w-3xl mx-auto grid grid-cols-3">
+            <div class="max-w-3xl mx-auto grid grid-cols-4">
                 <button type="button" data-nav="pedidos" onclick="switchDriverSection('pedidos')"
-                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-emerald-400 cursor-pointer">
+                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-[11px] font-bold text-emerald-400 cursor-pointer">
                     <i class="fa-solid fa-motorcycle"></i>
                     <span>Pedidos</span>
                 </button>
+                <button type="button" data-nav="flotantes" onclick="switchDriverSection('flotantes')"
+                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer relative">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                    <span>Flotantes</span>
+                    <span id="navFlotantesDot" class="hidden absolute top-2 right-5 px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950">0</span>
+                </button>
                 <button type="button" data-nav="completado" onclick="switchDriverSection('completado')"
-                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer">
                     <i class="fa-solid fa-circle-check"></i>
                     <span>Completado</span>
                 </button>
                 <button type="button" data-nav="perfil" onclick="switchDriverSection('perfil')"
-                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+                    class="driver-nav-btn py-3 flex flex-col items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer">
                     <i class="fa-solid fa-user"></i>
                     <span>Perfil</span>
                 </button>
@@ -302,10 +328,97 @@
         let fleetDrivers = JSON.parse(localStorage.getItem(FLEET_CACHE_KEY)) || [];
         let driverOrders = JSON.parse(localStorage.getItem(ORDERS_CACHE_KEY)) || [];
         let currentDriver = JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
+
         let activeOfferOrderId = null;
         let offerSecondsLeft = 30;
         let offerTimerInterval = null;
         let skippedOfferIds = new Set();
+        let alertedOfferIds = new Set();
+
+        let loudAudioCtx = null;
+        let pendingLoudAlarm = false;
+
+        function unlockLoudAudio() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!loudAudioCtx) {
+                    loudAudioCtx = new AudioCtx();
+                }
+                if (loudAudioCtx.state === "suspended") {
+                    loudAudioCtx.resume().then(() => {
+                        if (pendingLoudAlarm) {
+                            pendingLoudAlarm = false;
+                            playLoudSireneBurst();
+                        }
+                    });
+                } else if (pendingLoudAlarm) {
+                    pendingLoudAlarm = false;
+                    playLoudSireneBurst();
+                }
+            } catch (e) {
+                console.warn("Audio no disponible:", e);
+            }
+        }
+
+        document.addEventListener("click", unlockLoudAudio, { once: true });
+        document.addEventListener("touchstart", unlockLoudAudio, { once: true });
+
+        function playLoudSireneBurst() {
+            try {
+                unlockLoudAudio();
+                if (!loudAudioCtx) return;
+
+                const now = loudAudioCtx.currentTime;
+                const masterGain = loudAudioCtx.createGain();
+                masterGain.gain.setValueAtTime(0.95, now);
+                masterGain.connect(loudAudioCtx.destination);
+
+                // Ráfaga bulliciosa tipo sirena de despacho (6 pulsos agudos/medios alternados)
+                const pulses = [
+                    { start: 0.00, dur: 0.20, f1: 880, f2: 1480, type: "sawtooth" },
+                    { start: 0.22, dur: 0.20, f1: 1480, f2: 880, type: "sawtooth" },
+                    { start: 0.44, dur: 0.20, f1: 987, f2: 1568, type: "square" },
+                    { start: 0.66, dur: 0.20, f1: 1568, f2: 987, type: "square" },
+                    { start: 0.88, dur: 0.24, f1: 1046.5, f2: 1760, type: "sawtooth" },
+                    { start: 1.14, dur: 0.28, f1: 1760, f2: 1046.5, type: "square" }
+                ];
+
+                pulses.forEach(p => {
+                    const osc = loudAudioCtx.createOscillator();
+                    const pGain = loudAudioCtx.createGain();
+                    osc.type = p.type;
+                    osc.frequency.setValueAtTime(p.f1, now + p.start);
+                    osc.frequency.linearRampToValueAtTime(p.f2, now + p.start + p.dur);
+
+                    pGain.gain.setValueAtTime(0.001, now + p.start);
+                    pGain.gain.exponentialRampToValueAtTime(0.75, now + p.start + 0.03);
+                    pGain.gain.exponentialRampToValueAtTime(0.001, now + p.start + p.dur);
+
+                    osc.connect(pGain);
+                    pGain.connect(masterGain);
+
+                    osc.start(now + p.start);
+                    osc.stop(now + p.start + p.dur + 0.02);
+                });
+
+                if (navigator.vibrate) {
+                    navigator.vibrate([350, 120, 350, 120, 500]);
+                }
+            } catch (e) {
+                pendingLoudAlarm = true;
+                console.warn("Reintentando sirena tras interacción:", e);
+            }
+        }
+
+        function triggerLoudSireneAlert(forcePlay) {
+            if (forcePlay || (loudAudioCtx && loudAudioCtx.state === "running")) {
+                playLoudSireneBurst();
+            } else {
+                pendingLoudAlarm = true;
+                playLoudSireneBurst();
+            }
+        }
 
         function normalizePhone(val) {
             return String(val || "").replace(/\D/g, "");
@@ -382,6 +495,7 @@
 
         async function handleDriverLogin(e) {
             e.preventDefault();
+            unlockLoudAudio();
             const btn = document.getElementById("driverLoginBtn");
             btn.disabled = true;
             btn.textContent = "Verificando...";
@@ -536,11 +650,13 @@
             document.querySelectorAll(".driver-nav-btn").forEach(btn => {
                 const active = btn.getAttribute("data-nav") === sectionName;
                 btn.className = active
-                    ? "driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-emerald-400 cursor-pointer"
-                    : "driver-nav-btn py-3 flex flex-col items-center gap-1 text-xs font-bold text-slate-400 hover:text-white cursor-pointer";
+                    ? "driver-nav-btn py-3 flex flex-col items-center gap-1 text-[11px] font-bold text-emerald-400 cursor-pointer relative"
+                    : "driver-nav-btn py-3 flex flex-col items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer relative";
             });
 
-            if (sectionName === "completado") {
+            if (sectionName === "flotantes") {
+                renderFlotantesSection();
+            } else if (sectionName === "completado") {
                 renderCompletedMonFri();
             } else if (sectionName === "perfil") {
                 renderDriverProfileInfo();
@@ -562,6 +678,7 @@
 
         async function setDriverOnlineState(online) {
             if (!currentDriver) return;
+            unlockLoudAudio();
             currentDriver.online = online;
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
             renderOnlineState();
@@ -613,6 +730,7 @@
             }
 
             renderEnRuta();
+            renderFlotantesSection();
             renderCompletedMonFri();
             evaluateNextOffer();
 
@@ -677,15 +795,69 @@
             ];
         }
 
+        // Verifica si el conductor actual forma parte del grupo mínimo de 3 conductores activos en línea
+        function isDriverInSimultaneousPool() {
+            if (!currentDriver || !currentDriver.online) return false;
+
+            const activeOnline = fleetDrivers.filter(d =>
+                String(d.status || "").trim() === "Activo" && Boolean(d.online)
+            );
+
+            if (activeOnline.length <= 3) {
+                return true;
+            }
+
+            const myPhone10 = normalizePhone(currentDriver.phone).slice(-10);
+            const myNameLower = String(currentDriver.name || "").trim().toLowerCase();
+
+            const myIndex = activeOnline.findIndex(d => {
+                const dPhone10 = normalizePhone(d.phone).slice(-10);
+                const dNameLower = String(d.name || "").trim().toLowerCase();
+                return (myPhone10 && dPhone10 === myPhone10) || (myNameLower && dNameLower === myNameLower);
+            });
+
+            if (myIndex === -1) return true;
+
+            // Rotación de lote de mínimo 3 conductores según minuto actual
+            const minBatchSize = Math.max(3, Math.min(3, activeOnline.length));
+            const rotationOffset = Math.floor(Date.now() / 30000) % activeOnline.length;
+            const batchIndices = new Set();
+            for (let k = 0; k < minBatchSize; k++) {
+                batchIndices.add((rotationOffset + k) % activeOnline.length);
+            }
+
+            return batchIndices.has(myIndex);
+        }
+
         function evaluateNextOffer() {
             const card = document.getElementById("incomingOfferCard");
-            if (!currentDriver || !currentDriver.online || activeOfferOrderId) return;
+            if (!currentDriver || !currentDriver.online) {
+                card.classList.add("hidden");
+                return;
+            }
 
             const myActive = driverOrders.filter(o =>
                 String(o.driverName || "").trim().toLowerCase() === currentDriver.name.toLowerCase() &&
                 (o.status === "En Curso" || o.status === "Pendiente")
             );
             if (myActive.length > 0) {
+                card.classList.add("hidden");
+                return;
+            }
+
+            // Si el pedido que estaba en oferta ya fue tomado por otro conductor, ocultarlo
+            if (activeOfferOrderId) {
+                const currentOfferOrder = driverOrders.find(o => String(o.id) === String(activeOfferOrderId));
+                if (!currentOfferOrder || String(currentOfferOrder.status || "") !== "Disponible" || String(currentOfferOrder.driverName || "").trim()) {
+                    clearOfferTimer();
+                    activeOfferOrderId = null;
+                    card.classList.add("hidden");
+                } else {
+                    return;
+                }
+            }
+
+            if (!isDriverInSimultaneousPool()) {
                 card.classList.add("hidden");
                 return;
             }
@@ -708,6 +880,11 @@
             document.getElementById("offerCountdownBadge").textContent = `${offerSecondsLeft}s`;
             card.classList.remove("hidden");
 
+            if (!alertedOfferIds.has(activeOfferOrderId)) {
+                alertedOfferIds.add(activeOfferOrderId);
+                triggerLoudSireneAlert(false);
+            }
+
             clearOfferTimer();
             offerTimerInterval = setInterval(() => {
                 offerSecondsLeft -= 1;
@@ -726,20 +903,30 @@
             }
         }
 
-        async function acceptCurrentOffer() {
-            if (!activeOfferOrderId || !currentDriver) return;
-            const orderId = activeOfferOrderId;
-            clearOfferTimer();
-            activeOfferOrderId = null;
-            document.getElementById("incomingOfferCard").classList.add("hidden");
+        async function claimOrderForCurrentDriver(orderId, fromOfferCard) {
+            if (!currentDriver || !orderId) return;
+
+            if (fromOfferCard) {
+                clearOfferTimer();
+                activeOfferOrderId = null;
+                document.getElementById("incomingOfferCard").classList.add("hidden");
+            }
 
             const idx = driverOrders.findIndex(o => String(o.id) === String(orderId));
             if (idx >= 0) {
+                if (driverOrders[idx].driverName && String(driverOrders[idx].driverName).trim().toLowerCase() !== currentDriver.name.toLowerCase()) {
+                    alert("Este viaje ya fue asignado a otro conductor.");
+                    renderFlotantesSection();
+                    return;
+                }
+
                 driverOrders[idx].driverName = currentDriver.name;
                 driverOrders[idx].driverPhone = currentDriver.phone;
                 driverOrders[idx].status = "En Curso";
                 saveOrdersCache();
                 renderEnRuta();
+                renderFlotantesSection();
+                switchDriverSection("pedidos");
 
                 try {
                     await fetch(CLOUD_URL, {
@@ -754,10 +941,16 @@
                             status: "En Curso"
                         })
                     });
+                    setTimeout(() => syncDriverNow(false), 1800);
                 } catch (e) {
-                    console.warn("Error aceptando pedido:", e);
+                    console.warn("Error asignando pedido:", e);
                 }
             }
+        }
+
+        async function acceptCurrentOffer() {
+            if (!activeOfferOrderId) return;
+            await claimOrderForCurrentDriver(activeOfferOrderId, true);
         }
 
         function declineCurrentOffer(reason) {
@@ -766,7 +959,61 @@
             clearOfferTimer();
             activeOfferOrderId = null;
             document.getElementById("incomingOfferCard").classList.add("hidden");
+            renderFlotantesSection();
             setTimeout(() => evaluateNextOffer(), 600);
+        }
+
+        function getFloatingOrdersList() {
+            return driverOrders.filter(o =>
+                String(o.status || "").trim() === "Disponible" &&
+                !String(o.driverName || "").trim()
+            );
+        }
+
+        function renderFlotantesSection() {
+            const container = document.getElementById("flotantesList");
+            const badge = document.getElementById("flotantesCountBadge");
+            const navDot = document.getElementById("navFlotantesDot");
+            if (!container) return;
+
+            const floating = getFloatingOrdersList();
+            if (badge) badge.textContent = floating.length;
+            if (navDot) {
+                if (floating.length > 0) {
+                    navDot.textContent = floating.length;
+                    navDot.classList.remove("hidden");
+                } else {
+                    navDot.classList.add("hidden");
+                }
+            }
+
+            if (!floating.length) {
+                container.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center bg-slate-900 border border-slate-800 rounded-2xl">No hay viajes flotantes disponibles en este momento.</p>';
+                return;
+            }
+
+            container.innerHTML = floating.map(o => {
+                const lines = formatDriverMessageLines(o);
+                return `
+                    <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                Flotante · Disponible
+                            </span>
+                            <span class="text-xs font-mono text-slate-400">${o.createdAt || ""}</span>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs space-y-1 text-slate-200">
+                            ${lines.map(l => `<p>${l}</p>`).join("")}
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="claimOrderForCurrentDriver('${o.id}', false)"
+                                class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">
+                                Tomar Pedido (Asignarme)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
         }
 
         function renderEnRuta() {
@@ -810,6 +1057,7 @@
             driverOrders[idx].status = "Completado";
             saveOrdersCache();
             renderEnRuta();
+            renderFlotantesSection();
             renderCompletedMonFri();
             evaluateNextOffer();
 
@@ -951,7 +1199,7 @@
                 if (currentDriver && !document.hidden) {
                     syncDriverNow(false);
                 }
-            }, 30000);
+            }, 15000);
         });
     </script>
 </body>
