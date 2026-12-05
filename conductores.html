@@ -144,7 +144,7 @@
 
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" id="btnTestLoudAlarm" onclick="triggerLoudSireneAlert(true)"
-                        class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold border border-amber-500/30 cursor-pointer" title="Probar sirena de alerta">
+                        class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold border border-amber-500/30 cursor-pointer" title="Probar campana de alerta">
                         <i class="fa-solid fa-volume-high"></i>
                     </button>
                     <button type="button" onclick="syncDriverNow(true)"
@@ -330,6 +330,7 @@
         const SESSION_KEY = "barry_driver_session";
         const FLEET_CACHE_KEY = "barry_driver_fleet_cache";
         const ORDERS_CACHE_KEY = "barry_rides_orders";
+        const BELL_SOUND_SRC = "bell-notify.mp3";
 
         let fleetDrivers = JSON.parse(localStorage.getItem(FLEET_CACHE_KEY)) || [];
         let driverOrders = JSON.parse(localStorage.getItem(ORDERS_CACHE_KEY)) || [];
@@ -340,12 +341,39 @@
         let offerTimerInterval = null;
         let skippedOfferIds = new Set();
         let alertedOfferIds = new Set();
+        let lastKnownFloatingIds = new Set();
 
         let loudAudioCtx = null;
         let pendingLoudAlarm = false;
 
+        const bellNotificationAudio = new Audio(BELL_SOUND_SRC);
+        bellNotificationAudio.preload = "auto";
+        bellNotificationAudio.volume = 1.0;
+
+        function playBellMp3() {
+            try {
+                bellNotificationAudio.load();
+                bellNotificationAudio.currentTime = 0;
+                const playPromise = bellNotificationAudio.play();
+                if (playPromise && typeof playPromise.catch === "function") {
+                    playPromise.catch(() => {
+                        pendingLoudAlarm = true;
+                    });
+                }
+            } catch (e) {
+                pendingLoudAlarm = true;
+            }
+        }
+
         function unlockLoudAudio() {
             try {
+                bellNotificationAudio.load();
+                if (pendingLoudAlarm) {
+                    pendingLoudAlarm = false;
+                    bellNotificationAudio.currentTime = 0;
+                    bellNotificationAudio.play().catch(() => {});
+                }
+
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 if (!loudAudioCtx) {
@@ -371,6 +399,7 @@
         document.addEventListener("touchstart", unlockLoudAudio, { once: true });
 
         function playLoudSireneBurst() {
+            playBellMp3();
             try {
                 unlockLoudAudio();
                 if (!loudAudioCtx) return;
@@ -412,11 +441,12 @@
                 }
             } catch (e) {
                 pendingLoudAlarm = true;
-                console.warn("Reintentando sirena tras interacción:", e);
+                console.warn("Reintentando alerta tras interacción:", e);
             }
         }
 
         function triggerLoudSireneAlert(forcePlay) {
+            playBellMp3();
             if (forcePlay || (loudAudioCtx && loudAudioCtx.state === "running")) {
                 playLoudSireneBurst();
             } else {
@@ -547,55 +577,42 @@
             e.preventDefault();
             unlockLoudAudio();
             const btn = document.getElementById("driverLoginBtn");
+            const identifier = document.getElementById("loginIdentifier").value.trim();
+            const pin = document.getElementById("loginPin").value.trim();
+
             btn.disabled = true;
             btn.textContent = "Verificando...";
 
             await fetchCloudSnapshot();
 
+            const normIdPhone = normalizePhone(identifier);
+            const normIdLower = identifier.toLowerCase();
+
+            const matched = fleetDrivers.find(d => {
+                const phoneMatch = normIdPhone && normalizePhone(d.phone) === normIdPhone;
+                const nameMatch = String(d.name || "").trim().toLowerCase() === normIdLower;
+                return phoneMatch || nameMatch;
+            });
+
             btn.disabled = false;
             btn.textContent = "Entrar al Portal";
 
-            const idInput = document.getElementById("loginIdentifier").value.trim();
-            const pinInput = document.getElementById("loginPin").value.trim();
-            const cleanDigits = normalizePhone(idInput);
-
-            const found = fleetDrivers.find(d => {
-                const sameName = String(d.name || "").trim().toLowerCase() === idInput.toLowerCase();
-                const samePhone = cleanDigits && normalizePhone(d.phone) === cleanDigits;
-                return sameName || samePhone;
-            });
-
-            if (!found) {
-                showAuthBanner("No encontramos tu cuenta. Puedes postularte en la pestaña Postularme.", "error");
+            if (!matched) {
+                showAuthBanner("No se encontró un conductor con ese teléfono o nombre.", "error");
                 return;
             }
 
-            const expectedPin = String(found.pin || "").trim();
-            if (pinInput !== expectedPin) {
-                showAuthBanner("Clave incorrecta.", "error");
+            if (String(matched.pin || "1234").trim() !== pin) {
+                showAuthBanner("Clave de acceso incorrecta.", "error");
                 return;
             }
 
-            const accountStatus = String(found.status || "Postulado").trim();
-            if (accountStatus === "Bloqueado") {
-                showAuthBanner("Tu cuenta está Bloqueada. Comunícate con administración.", "error");
-                return;
-            }
-            if (accountStatus !== "Activo") {
-                showAuthBanner(`Tu cuenta está en estado: ${accountStatus}. Debe estar Activa para ingresar.`, "warn");
+            if (String(matched.status || "").trim() !== "Activo") {
+                showAuthBanner(`Tu cuenta está en estado "${matched.status || "Postulado"}". Requiere aprobación.`, "warn");
                 return;
             }
 
-            currentDriver = {
-                name: found.name,
-                phone: found.phone,
-                email: found.email || "",
-                vehicle: found.vehicle || "Moto",
-                plate: found.plate || "",
-                vehicleYear: found.vehicleYear || "",
-                status: accountStatus,
-                online: Boolean(found.online)
-            };
+            currentDriver = { ...matched };
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
             startDriverPortal();
         }
@@ -729,6 +746,9 @@
         async function setDriverOnlineState(online) {
             if (!currentDriver) return;
             unlockLoudAudio();
+            if (online) {
+                playBellMp3();
+            }
             currentDriver.online = online;
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
             renderOnlineState();
@@ -763,6 +783,12 @@
             const status = document.getElementById("headerSyncStatus");
             if (showSpinner && icon) icon.classList.add("fa-spin");
 
+            const prevUnassignedIds = new Set(
+                driverOrders
+                    .filter(o => !String(o.driverName || "").trim() && String(o.status || "Pendiente").trim() !== "Completado")
+                    .map(o => String(o.id || ""))
+            );
+
             await fetchCloudSnapshot();
 
             if (currentDriver) {
@@ -784,6 +810,16 @@
             renderFlotantesSection();
             renderCompletedMonFri();
             evaluateNextOffer();
+
+            const hasNewUnassigned = driverOrders.some(o => {
+                const id = String(o.id || "");
+                const isUnassigned = !String(o.driverName || "").trim() && String(o.status || "Pendiente").trim() !== "Completado";
+                return isUnassigned && id && !prevUnassignedIds.has(id);
+            });
+
+            if (hasNewUnassigned && currentDriver && currentDriver.online) {
+                playBellMp3();
+            }
 
             if (status) status.textContent = "Actualizado " + new Date().toLocaleTimeString();
             if (showSpinner && icon) icon.classList.remove("fa-spin");
@@ -925,6 +961,7 @@
 
             if (!alertedOfferIds.has(activeOfferOrderId)) {
                 alertedOfferIds.add(activeOfferOrderId);
+                playBellMp3();
                 triggerLoudSireneAlert(false);
             }
 
@@ -1028,6 +1065,17 @@
 
             const floating = getFloatingOrdersList();
             const isBusy = hasActiveServiceForCurrentDriver();
+
+            const currentFloatingIds = new Set(floating.map(o => String(o.id || "")));
+            const hasNewFloating = floating.some(o => {
+                const id = String(o.id || "");
+                return id && !lastKnownFloatingIds.has(id) && !alertedOfferIds.has(id);
+            });
+            lastKnownFloatingIds = currentFloatingIds;
+
+            if (hasNewFloating && currentDriver && currentDriver.online && !isBusy) {
+                playBellMp3();
+            }
 
             if (badge) badge.textContent = floating.length;
             if (navDot) {
