@@ -143,9 +143,9 @@
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" id="btnTestLoudAlarm" onclick="triggerLoudSireneAlert(true)"
-                        class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold border border-amber-500/30 cursor-pointer" title="Probar campana de alerta">
-                        <i class="fa-solid fa-volume-high"></i>
+                    <button type="button" id="btnTestLoudAlarm" onclick="triggerBellAlert(3)"
+                        class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold border border-amber-500/30 cursor-pointer" title="Probar campana (3 repeticiones)">
+                        <i class="fa-solid fa-bell"></i>
                     </button>
                     <button type="button" onclick="syncDriverNow(true)"
                         class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 cursor-pointer" title="Actualizar">
@@ -331,6 +331,8 @@
         const FLEET_CACHE_KEY = "barry_driver_fleet_cache";
         const ORDERS_CACHE_KEY = "barry_rides_orders";
         const BELL_SOUND_SRC = "bell-notify.mp3";
+        const BELL_REPEAT_COUNT = 3; // Cambia a 2 si prefieres dos repeticiones
+        const BELL_REPEAT_DELAY_MS = 1100;
 
         let fleetDrivers = JSON.parse(localStorage.getItem(FLEET_CACHE_KEY)) || [];
         let driverOrders = JSON.parse(localStorage.getItem(ORDERS_CACHE_KEY)) || [];
@@ -343,115 +345,75 @@
         let alertedOfferIds = new Set();
         let lastKnownFloatingIds = new Set();
 
-        let loudAudioCtx = null;
-        let pendingLoudAlarm = false;
+        let pendingBellRepeats = 0;
+        let bellRepeatTimer = null;
 
         const bellNotificationAudio = new Audio(BELL_SOUND_SRC);
         bellNotificationAudio.preload = "auto";
         bellNotificationAudio.volume = 1.0;
 
-        function playBellMp3() {
-            try {
-                bellNotificationAudio.load();
-                bellNotificationAudio.currentTime = 0;
-                const playPromise = bellNotificationAudio.play();
-                if (playPromise && typeof playPromise.catch === "function") {
-                    playPromise.catch(() => {
-                        pendingLoudAlarm = true;
-                    });
-                }
-            } catch (e) {
-                pendingLoudAlarm = true;
+        function clearBellRepeatTimer() {
+            if (bellRepeatTimer) {
+                clearTimeout(bellRepeatTimer);
+                bellRepeatTimer = null;
             }
         }
 
-        function unlockLoudAudio() {
+        function playBellMp3(repeatCount = BELL_REPEAT_COUNT) {
+            clearBellRepeatTimer();
+            const total = Math.min(3, Math.max(2, Number(repeatCount) || BELL_REPEAT_COUNT));
+            pendingBellRepeats = total;
+
+            const stepPlay = () => {
+                if (pendingBellRepeats <= 0) return;
+
+                try {
+                    bellNotificationAudio.pause();
+                    bellNotificationAudio.currentTime = 0;
+                    const playPromise = bellNotificationAudio.play();
+
+                    if (playPromise && typeof playPromise.then === "function") {
+                        playPromise.then(() => {
+                            pendingBellRepeats -= 1;
+                            if (pendingBellRepeats > 0) {
+                                bellRepeatTimer = setTimeout(stepPlay, BELL_REPEAT_DELAY_MS);
+                            }
+                        }).catch(() => {
+                            // Mantiene pendingBellRepeats para reproducir tras la próxima interacción del usuario
+                        });
+                    } else {
+                        pendingBellRepeats -= 1;
+                        if (pendingBellRepeats > 0) {
+                            bellRepeatTimer = setTimeout(stepPlay, BELL_REPEAT_DELAY_MS);
+                        }
+                    }
+                } catch (e) {
+                    // Mantiene pendingBellRepeats para reintentar al interactuar
+                }
+            };
+
+            stepPlay();
+        }
+
+        function unlockBellAudio() {
             try {
                 bellNotificationAudio.load();
-                if (pendingLoudAlarm) {
-                    pendingLoudAlarm = false;
-                    bellNotificationAudio.currentTime = 0;
-                    bellNotificationAudio.play().catch(() => {});
-                }
-
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                if (!loudAudioCtx) {
-                    loudAudioCtx = new AudioCtx();
-                }
-                if (loudAudioCtx.state === "suspended") {
-                    loudAudioCtx.resume().then(() => {
-                        if (pendingLoudAlarm) {
-                            pendingLoudAlarm = false;
-                            playLoudSireneBurst();
-                        }
-                    });
-                } else if (pendingLoudAlarm) {
-                    pendingLoudAlarm = false;
-                    playLoudSireneBurst();
+                if (pendingBellRepeats > 0) {
+                    playBellMp3(pendingBellRepeats);
                 }
             } catch (e) {
                 console.warn("Audio no disponible:", e);
             }
         }
 
-        document.addEventListener("click", unlockLoudAudio, { once: true });
-        document.addEventListener("touchstart", unlockLoudAudio, { once: true });
+        document.addEventListener("click", unlockBellAudio, { once: true });
+        document.addEventListener("touchstart", unlockBellAudio, { once: true });
 
-        function playLoudSireneBurst() {
-            playBellMp3();
-            try {
-                unlockLoudAudio();
-                if (!loudAudioCtx) return;
-
-                const now = loudAudioCtx.currentTime;
-                const masterGain = loudAudioCtx.createGain();
-                masterGain.gain.setValueAtTime(0.95, now);
-                masterGain.connect(loudAudioCtx.destination);
-
-                const pulses = [
-                    { start: 0.00, dur: 0.20, f1: 880, f2: 1480, type: "sawtooth" },
-                    { start: 0.22, dur: 0.20, f1: 1480, f2: 880, type: "sawtooth" },
-                    { start: 0.44, dur: 0.20, f1: 987, f2: 1568, type: "square" },
-                    { start: 0.66, dur: 0.20, f1: 1568, f2: 987, type: "square" },
-                    { start: 0.88, dur: 0.24, f1: 1046.5, f2: 1760, type: "sawtooth" },
-                    { start: 1.14, dur: 0.28, f1: 1760, f2: 1046.5, type: "square" }
-                ];
-
-                pulses.forEach(p => {
-                    const osc = loudAudioCtx.createOscillator();
-                    const pGain = loudAudioCtx.createGain();
-                    osc.type = p.type;
-                    osc.frequency.setValueAtTime(p.f1, now + p.start);
-                    osc.frequency.linearRampToValueAtTime(p.f2, now + p.start + p.dur);
-
-                    pGain.gain.setValueAtTime(0.001, now + p.start);
-                    pGain.gain.exponentialRampToValueAtTime(0.75, now + p.start + 0.03);
-                    pGain.gain.exponentialRampToValueAtTime(0.001, now + p.start + p.dur);
-
-                    osc.connect(pGain);
-                    pGain.connect(masterGain);
-
-                    osc.start(now + p.start);
-                    osc.stop(now + p.start + p.dur + 0.02);
-                });
-
-                if (navigator.vibrate) {
-                    navigator.vibrate([350, 120, 350, 120, 500]);
-                }
-            } catch (e) {
-                pendingLoudAlarm = true;
-                console.warn("Reintentando alerta tras interacción:", e);
-            }
-        }
-
-        function triggerLoudSireneAlert(forcePlay) {
-            playBellMp3();
-            if (forcePlay || (loudAudioCtx && loudAudioCtx.state === "running")) {
-                playLoudSireneBurst();
-            } else {
-                pendingLoudAlarm = true;
-                playLoudSireneBurst();
+        function triggerBellAlert(repeatCount = BELL_REPEAT_COUNT) {
+            unlockBellAudio();
+            playBellMp3(repeatCount);
+            if (navigator.vibrate) {
+                navigator.vibrate([300, 150, 300, 150, 300]);
             }
         }
 
@@ -575,7 +537,7 @@
 
         async function handleDriverLogin(e) {
             e.preventDefault();
-            unlockLoudAudio();
+            unlockBellAudio();
             const btn = document.getElementById("driverLoginBtn");
             const identifier = document.getElementById("loginIdentifier").value.trim();
             const pin = document.getElementById("loginPin").value.trim();
@@ -704,6 +666,8 @@
 
         function logoutDriver() {
             clearOfferTimer();
+            clearBellRepeatTimer();
+            pendingBellRepeats = 0;
             localStorage.removeItem(SESSION_KEY);
             currentDriver = null;
             document.getElementById("driverAppView").classList.add("hidden");
@@ -745,9 +709,9 @@
 
         async function setDriverOnlineState(online) {
             if (!currentDriver) return;
-            unlockLoudAudio();
+            unlockBellAudio();
             if (online) {
-                playBellMp3();
+                playBellMp3(2);
             }
             currentDriver.online = online;
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
@@ -755,6 +719,8 @@
 
             if (!online) {
                 clearOfferTimer();
+                clearBellRepeatTimer();
+                pendingBellRepeats = 0;
                 activeOfferOrderId = null;
                 document.getElementById("incomingOfferCard").classList.add("hidden");
             } else {
@@ -817,8 +783,8 @@
                 return isUnassigned && id && !prevUnassignedIds.has(id);
             });
 
-            if (hasNewUnassigned && currentDriver && currentDriver.online) {
-                playBellMp3();
+            if (hasNewUnassigned && currentDriver && currentDriver.online && !activeOfferOrderId) {
+                playBellMp3(BELL_REPEAT_COUNT);
             }
 
             if (status) status.textContent = "Actualizado " + new Date().toLocaleTimeString();
@@ -961,8 +927,7 @@
 
             if (!alertedOfferIds.has(activeOfferOrderId)) {
                 alertedOfferIds.add(activeOfferOrderId);
-                playBellMp3();
-                triggerLoudSireneAlert(false);
+                playBellMp3(BELL_REPEAT_COUNT);
             }
 
             clearOfferTimer();
@@ -1074,7 +1039,7 @@
             lastKnownFloatingIds = currentFloatingIds;
 
             if (hasNewFloating && currentDriver && currentDriver.online && !isBusy) {
-                playBellMp3();
+                playBellMp3(BELL_REPEAT_COUNT);
             }
 
             if (badge) badge.textContent = floating.length;
