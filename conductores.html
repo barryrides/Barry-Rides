@@ -194,7 +194,7 @@
                 <div id="incomingOfferCard" class="hidden bg-amber-500/15 border-2 border-amber-400 rounded-2xl p-4 space-y-3 shadow-xl animate-pulse">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-bell"></i> ¡Nueva Solicitud! 
+                            <i class="fa-solid fa-bell"></i> Nueva solicitud
                         </span>
                         <span id="offerCountdownBadge" class="px-3 py-1 rounded-full text-xs font-mono font-extrabold bg-amber-400 text-slate-950">
                             30s
@@ -331,7 +331,7 @@
         const FLEET_CACHE_KEY = "barry_driver_fleet_cache";
         const ORDERS_CACHE_KEY = "barry_rides_orders";
         const BELL_SOUND_SRC = "bell-notify.mp3";
-        const BELL_REPEAT_COUNT = 3; // Cambia a 2 si prefieres dos repeticiones
+        const BELL_REPEAT_COUNT = 3;
         const BELL_REPEAT_DELAY_MS = 1100;
 
         let fleetDrivers = JSON.parse(localStorage.getItem(FLEET_CACHE_KEY)) || [];
@@ -378,18 +378,14 @@
                             if (pendingBellRepeats > 0) {
                                 bellRepeatTimer = setTimeout(stepPlay, BELL_REPEAT_DELAY_MS);
                             }
-                        }).catch(() => {
-                            // Mantiene pendingBellRepeats para reproducir tras la próxima interacción del usuario
-                        });
+                        }).catch(() => {});
                     } else {
                         pendingBellRepeats -= 1;
                         if (pendingBellRepeats > 0) {
                             bellRepeatTimer = setTimeout(stepPlay, BELL_REPEAT_DELAY_MS);
                         }
                     }
-                } catch (e) {
-                    // Mantiene pendingBellRepeats para reintentar al interactuar
-                }
+                } catch (e) {}
             };
 
             stepPlay();
@@ -440,7 +436,9 @@
             const waPhone = normalizeWhatsAppPhone(rawPhone);
             const cleanId = String(order.id || "").replace(/^#/, "");
             const driverLabel = currentDriver && currentDriver.name ? currentDriver.name : "Conductor Barry Rides";
-            const msg = `Hola, te escribe ${driverLabel} de Barry Rides por tu solicitud #${cleanId}.`;
+            const msg = order.arrivedAtOrigin && !order.tripStarted
+                ? `Hola, ya llegué al punto. Te escribe ${driverLabel} de Barry Rides por tu solicitud #${cleanId}.`
+                : `Hola, te escribe ${driverLabel} de Barry Rides por tu solicitud #${cleanId}.`;
             const url = waPhone
                 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
                 : `https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -511,10 +509,17 @@
                 const data = await res.json();
 
                 if (Array.isArray(data.orders)) {
-                    driverOrders = data.orders.map(item => ({
-                        ...item,
-                        netAmount: Number(parseFloat(item.netAmount)) || 0
-                    }));
+                    const prevById = new Map(driverOrders.map(item => [String(item.id), item]));
+                    driverOrders = data.orders.map(item => {
+                        const prev = prevById.get(String(item.id)) || {};
+                        return {
+                            ...item,
+                            netAmount: Number(parseFloat(item.netAmount)) || 0,
+                            arrivedAtOrigin: Boolean(item.arrivedAtOrigin || prev.arrivedAtOrigin),
+                            tripStarted: Boolean(item.tripStarted || prev.tripStarted),
+                            clientArrivalNotified: Boolean(item.clientArrivalNotified || prev.clientArrivalNotified)
+                        };
+                    });
                     saveOrdersCache();
                 }
 
@@ -974,6 +979,9 @@
                 driverOrders[idx].driverName = currentDriver.name;
                 driverOrders[idx].driverPhone = currentDriver.phone;
                 driverOrders[idx].status = "En Curso";
+                driverOrders[idx].arrivedAtOrigin = false;
+                driverOrders[idx].tripStarted = false;
+                driverOrders[idx].clientArrivalNotified = false;
                 saveOrdersCache();
                 updateSingleTripLockBanner();
                 renderEnRuta();
@@ -1084,6 +1092,92 @@
             }).join("");
         }
 
+        async function notifyClientArrivedInApp(orderId) {
+            const idx = driverOrders.findIndex(o => String(o.id) === String(orderId));
+            if (idx < 0) return;
+
+            const arrivedAt = new Date().toISOString();
+            driverOrders[idx].arrivedAtOrigin = true;
+            driverOrders[idx].clientArrivalNotified = true;
+            driverOrders[idx].arrivedAt = arrivedAt;
+            saveOrdersCache();
+            renderEnRuta();
+
+            try {
+                await fetch(CLOUD_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "notifyClientArrived",
+                        orderId: orderId,
+                        driverName: currentDriver ? currentDriver.name : "",
+                        driverPhone: currentDriver ? currentDriver.phone : "",
+                        arrivedAt: arrivedAt,
+                        clientMessage: "El conductor ha llegado al punto."
+                    })
+                });
+            } catch (e) {
+                console.warn("Error enviando aviso de llegada al cliente:", e);
+            }
+        }
+
+        async function startTripForOrder(orderId) {
+            const idx = driverOrders.findIndex(o => String(o.id) === String(orderId));
+            if (idx < 0) return;
+
+            const startedAt = new Date().toISOString();
+            driverOrders[idx].arrivedAtOrigin = true;
+            driverOrders[idx].tripStarted = true;
+            driverOrders[idx].tripStartedAt = startedAt;
+            saveOrdersCache();
+            renderEnRuta();
+
+            try {
+                await fetch(CLOUD_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "startTripOrder",
+                        orderId: orderId,
+                        driverName: currentDriver ? currentDriver.name : "",
+                        driverPhone: currentDriver ? currentDriver.phone : "",
+                        tripStartedAt: startedAt
+                    })
+                });
+            } catch (e) {
+                console.warn("Error registrando inicio de viaje:", e);
+            }
+        }
+
+        function renderStageActionButton(order) {
+            if (!order.arrivedAtOrigin) {
+                return `
+                    <button type="button" onclick="notifyClientArrivedInApp('${order.id}')"
+                        class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer">
+                        He llegado
+                    </button>
+                `;
+            }
+
+            if (!order.tripStarted) {
+                return `
+                    <button type="button" onclick="startTripForOrder('${order.id}')"
+                        class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer">
+                        Comenzar viaje
+                    </button>
+                `;
+            }
+
+            return `
+                <button type="button" onclick="markOrderCompleted('${order.id}')"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                    Completado
+                </button>
+            `;
+        }
+
         function renderEnRuta() {
             const container = document.getElementById("enRutaList");
             const countBadge = document.getElementById("enRutaCount");
@@ -1103,8 +1197,17 @@
 
             container.innerHTML = activeList.map(o => {
                 const lines = formatDriverMessageLines(o);
+                const statusBadge = o.tripStarted
+                    ? '<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Viaje en curso</span>'
+                    : (o.arrivedAtOrigin
+                        ? '<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Llegada avisada al cliente</span>'
+                        : '<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">En camino al punto</span>');
+
                 return `
                     <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            ${statusBadge}
+                        </div>
                         <div class="text-xs space-y-1 text-slate-200">
                             ${lines.map(l => `<p>${l}</p>`).join("")}
                         </div>
@@ -1113,10 +1216,7 @@
                                 class="bg-green-600 hover:bg-green-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
                                 <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp Cliente
                             </button>
-                            <button type="button" onclick="markOrderCompleted('${o.id}')"
-                                class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
-                                Marcar Completado
-                            </button>
+                            ${renderStageActionButton(o)}
                         </div>
                     </div>
                 `;
