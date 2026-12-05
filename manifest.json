@@ -1,0 +1,25 @@
+{
+  "name": "Barry Rides - Conductores",
+  "short_name": "Barry Rides",
+  "description": "Portal de conductores Barry Rides - Traslados, Delivery y Encomiendas.",
+  "start_url": "/Barry-Rides/conductores.html",
+  "scope": "/Barry-Rides/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/Barry-Rides/logo-barry-rides.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Barry-Rides/logo-barry-rides.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
