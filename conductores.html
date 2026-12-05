@@ -667,6 +667,10 @@
             loadDriverPhoto();
             renderOnlineState();
             syncDriverNow(false);
+
+            if (typeof window.registerAndSyncDriverFcmToken === "function") {
+                window.registerAndSyncDriverFcmToken(currentDriver);
+            }
         }
 
         function logoutDriver() {
@@ -717,6 +721,9 @@
             unlockBellAudio();
             if (online) {
                 playBellMp3(2);
+                if (typeof window.registerAndSyncDriverFcmToken === "function") {
+                    window.registerAndSyncDriverFcmToken(currentDriver);
+                }
             }
             currentDriver.online = online;
             localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
@@ -1374,6 +1381,104 @@
                 }
             }, 15000);
         });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+        const VAPID_PUBLIC_KEY = "BDHAC83L6ud8OetU_Shl2ecf-95K4elNkWvyW261O5w3MBWrutMvmNpbmduKwh64OivQsnyxI1CT4orqWEswCeo";
+        const SW_PATH = "/Barry-Rides/firebase-messaging-sw.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD3TSbIgU8eVNA7i0Qts2HgR2vKBXonN6Y",
+            authDomain: "barry-rides-push.firebaseapp.com",
+            projectId: "barry-rides-push",
+            storageBucket: "barry-rides-push.firebasestorage.app",
+            messagingSenderId: "120791586672",
+            appId: "1:120791586672:web:ff8c9a54154676bd65a1b5",
+            measurementId: "G-8CP73W7MZ6"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const messaging = getMessaging(app);
+
+        async function registerAndSyncDriverFcmToken(driverData = {}) {
+            try {
+                if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+                    return { ok: false, reason: "Navegador sin soporte para notificaciones push" };
+                }
+
+                const permission = await Notification.requestPermission();
+                if (permission !== "granted") {
+                    return { ok: false, reason: "Permiso de notificaciones no concedido" };
+                }
+
+                const swRegistration = await navigator.serviceWorker.register(SW_PATH);
+                const fcmToken = await getToken(messaging, {
+                    vapidKey: VAPID_PUBLIC_KEY,
+                    serviceWorkerRegistration: swRegistration
+                });
+
+                if (!fcmToken) {
+                    return { ok: false, reason: "No se obtuvo el token FCM" };
+                }
+
+                const activeDriver = driverData && (driverData.name || driverData.driverName)
+                    ? {
+                        driverName: driverData.name || driverData.driverName || "",
+                        driverPhone: driverData.phone || driverData.driverPhone || ""
+                    }
+                    : JSON.parse(localStorage.getItem(SESSION_KEY) || "{}");
+
+                if (typeof CLOUD_URL !== "undefined" && CLOUD_URL) {
+                    await fetch(CLOUD_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "saveDriverPushToken",
+                            driverName: activeDriver.driverName || activeDriver.name || "",
+                            driverPhone: activeDriver.driverPhone || activeDriver.phone || "",
+                            fcmToken: fcmToken
+                        })
+                    });
+                }
+
+                localStorage.setItem("barry_driver_fcm_token", fcmToken);
+                return { ok: true, token: fcmToken };
+            } catch (err) {
+                console.warn("Error registrando token FCM:", err);
+                return { ok: false, error: err.message };
+            }
+        }
+
+        onMessage(messaging, (payload) => {
+            const title = payload?.notification?.title || payload?.data?.title || "Nueva solicitud - Barry Rides";
+            const body = payload?.notification?.body || payload?.data?.body || "Tienes una nueva solicitud disponible.";
+
+            if (typeof syncDriverNow === "function") {
+                syncDriverNow(false);
+            }
+
+            if (typeof playBellMp3 === "function") {
+                playBellMp3(3);
+            }
+
+            if (Notification.permission === "granted" && navigator.serviceWorker?.controller) {
+                navigator.serviceWorker.ready.then((reg) => {
+                    reg.showNotification(title, {
+                        body: body,
+                        icon: "/Barry-Rides/logo-barry-rides.png",
+                        badge: "/Barry-Rides/logo-barry-rides.png",
+                        requireInteraction: true,
+                        data: payload?.data || {}
+                    });
+                });
+            }
+        });
+
+        window.registerAndSyncDriverFcmToken = registerAndSyncDriverFcmToken;
     </script>
 </body>
 </html>
