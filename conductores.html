@@ -7,7 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-   <script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
         tailwind.config = {
             theme: {
                 extend: {
@@ -25,6 +27,34 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Barry Rides">
     <link rel="apple-touch-icon" href="/Barry-Rides/logo-barry-rides.png">
+    <style>
+        .leaflet-container {
+            background: #020617;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            z-index: 10;
+        }
+        .driver-pin-pulse {
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #38bdf8;
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.35);
+        }
+        .route-marker-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 12px;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+    </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-emerald-500 selection:text-white">
 
@@ -222,13 +252,80 @@
                     </div>
                 </div>
 
-                <!-- Sub-apartado: En Ruta -->
+                <!-- Sub-apartado: En Ruta + Mapa Interactivo de 3 Fases -->
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
                         <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
                             <i class="fa-solid fa-route text-emerald-400"></i> En Ruta
                         </h2>
                         <span id="enRutaCount" class="text-xs font-bold bg-emerald-500/15 text-emerald-300 px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+
+                    <!-- Panel del Mapa Interactivo (Visible automáticamente al aceptar una orden) -->
+                    <div id="activeOrderMapWrapper" class="hidden bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                        <!-- Indicador de Fase Activa (1, 2 o 3) -->
+                        <div class="px-3.5 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span id="mapPhaseBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40 shrink-0">
+                                    Fase 1/3
+                                </span>
+                                <span id="mapPhaseTitle" class="text-xs font-bold text-white truncate">
+                                    En camino al punto de origen
+                                </span>
+                            </div>
+                            <span id="mapRouteMetrics" class="text-[11px] font-mono text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-lg border border-emerald-500/20">
+                                Calculando...
+                            </span>
+                        </div>
+
+                        <!-- Barra visual de progreso de 3 fases -->
+                        <div class="grid grid-cols-3 bg-slate-950 border-b border-slate-800 text-[10px] font-bold text-center">
+                            <div id="phaseStep1" class="py-1.5 px-1 border-r border-slate-800 bg-sky-500/15 text-sky-300">
+                                1. Ir al Origen
+                            </div>
+                            <div id="phaseStep2" class="py-1.5 px-1 border-r border-slate-800 text-slate-500">
+                                2. En Origen → Destino
+                            </div>
+                            <div id="phaseStep3" class="py-1.5 px-1 text-slate-500">
+                                3. Rumbo al Destino
+                            </div>
+                        </div>
+
+                        <!-- Contenedor Leaflet -->
+                        <div class="relative">
+                            <div id="driverInteractiveMap" class="w-full h-64 sm:h-72"></div>
+                            <button type="button" onclick="recenterDriverMap()"
+                                class="absolute bottom-3 right-3 z-20 bg-slate-900/95 hover:bg-slate-800 text-white px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 shadow-lg flex items-center gap-1.5 cursor-pointer"
+                                title="Centrar ruta">
+                                <i class="fa-solid fa-crosshairs text-sky-400"></i> Centrar
+                            </button>
+                        </div>
+
+                        <!-- Estado GPS y botones de navegación externa según fase -->
+                        <div class="p-3 bg-slate-900/70 border-t border-slate-800 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 text-[11px]">
+                                <span id="mapGpsStatusText" class="text-slate-400 flex items-center gap-1.5 truncate">
+                                    <i class="fa-solid fa-location-dot text-sky-400"></i> Obteniendo ubicación GPS...
+                                </span>
+                                <button type="button" onclick="requestDriverGpsLocation(true)"
+                                    class="text-sky-400 hover:text-sky-300 font-bold shrink-0 cursor-pointer">
+                                    Actualizar GPS
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <a id="btnOpenGoogleMaps" href="#" target="_blank" rel="noopener noreferrer"
+                                    class="bg-blue-600 hover:bg-blue-500 text-white py-2 px-3 rounded-xl text-xs font-bold text-center inline-flex items-center justify-center gap-1.5 transition">
+                                    <i class="fa-solid fa-diamond-turn-right"></i>
+                                    <span id="labelGoogleMapsBtn">Google Maps (Origen)</span>
+                                </a>
+                                <a id="btnOpenWaze" href="#" target="_blank" rel="noopener noreferrer"
+                                    class="bg-cyan-600 hover:bg-cyan-500 text-white py-2 px-3 rounded-xl text-xs font-bold text-center inline-flex items-center justify-center gap-1.5 transition">
+                                    <i class="fa-brands fa-waze text-sm"></i>
+                                    <span id="labelWazeBtn">Waze (Origen)</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
 
                     <div id="enRutaList" class="space-y-3"></div>
@@ -451,6 +548,413 @@
                 : `https://wa.me/?text=${encodeURIComponent(msg)}`;
 
             window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        /* =========================================================================
+           MÓDULO DE MAPA INTERACTIVO EN 3 FASES (LEAFLET + GPS + OSRM + GOOGLE/WAZE)
+           Fase 1: Ubicación actual GPS del conductor -> Origen (!arrivedAtOrigin)
+           Fase 2: Origen -> Destino (arrivedAtOrigin && !tripStarted)
+           Fase 3: Ubicación actual GPS del conductor -> Destino (tripStarted)
+        ========================================================================= */
+        let driverMapInstance = null;
+        let driverMapLayerGroup = null;
+        let driverCurrentCoords = null;
+        let driverGeoWatchId = null;
+        let lastRenderedMapSignature = "";
+        let lastDriverFitCoords = null;
+        const geocodeCache = new Map();
+
+        function extractCoordsFromText(rawText) {
+            const text = String(rawText || "").trim();
+            if (!text) return null;
+
+            const patterns = [
+                /@(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/,
+                /[?&](?:q|ll|destination|origin)=(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/i,
+                /(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/
+            ];
+
+            for (const regex of patterns) {
+                const match = text.match(regex);
+                if (match) {
+                    const lat = parseFloat(match[1]);
+                    const lng = parseFloat(match[2]);
+                    if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+                        return { lat, lng, source: "coords" };
+                    }
+                }
+            }
+            return null;
+        }
+
+        async function resolveLocationCoords(rawText) {
+            const clean = String(rawText || "").trim();
+            if (!clean) return null;
+
+            const direct = extractCoordsFromText(clean);
+            if (direct) return direct;
+
+            if (geocodeCache.has(clean)) {
+                return geocodeCache.get(clean);
+            }
+
+            try {
+                const query = /venezuela/i.test(clean) ? clean : `${clean}, Miranda, Venezuela`;
+                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+                const res = await fetch(url, { headers: { "Accept-Language": "es" } });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        const resolved = {
+                            lat: parseFloat(data[0].lat),
+                            lng: parseFloat(data[0].lon),
+                            source: "geocoded"
+                        };
+                        geocodeCache.set(clean, resolved);
+                        return resolved;
+                    }
+                }
+            } catch (e) {
+                console.warn("No se pudo geocodificar dirección:", clean, e);
+            }
+
+            geocodeCache.set(clean, null);
+            return null;
+        }
+
+        function ensureDriverMapInitialized() {
+            const mapEl = document.getElementById("driverInteractiveMap");
+            if (!mapEl || typeof L === "undefined") return null;
+
+            if (!driverMapInstance) {
+                driverMapInstance = L.map("driverInteractiveMap", {
+                    zoomControl: true,
+                    attributionControl: false
+                }).setView([10.4745, -66.5425], 13);
+
+                L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+                    maxZoom: 19
+                }).addTo(driverMapInstance);
+
+                driverMapLayerGroup = L.layerGroup().addTo(driverMapInstance);
+            }
+            return driverMapInstance;
+        }
+
+        function stopDriverGpsWatch() {
+            if (driverGeoWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(driverGeoWatchId);
+                driverGeoWatchId = null;
+            }
+        }
+
+        function startDriverGpsWatch() {
+            if (!navigator.geolocation) {
+                const gpsEl = document.getElementById("mapGpsStatusText");
+                if (gpsEl) gpsEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Este navegador no soporta GPS';
+                return;
+            }
+
+            if (driverGeoWatchId !== null) return;
+
+            driverGeoWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    driverCurrentCoords = {
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude
+                    };
+                    const gpsEl = document.getElementById("mapGpsStatusText");
+                    if (gpsEl) {
+                        gpsEl.innerHTML = `<i class="fa-solid fa-location-dot text-emerald-400"></i> GPS activo (${driverCurrentCoords.lat.toFixed(4)}, ${driverCurrentCoords.lng.toFixed(4)})`;
+                    }
+                    const movedEnough = !lastDriverFitCoords ||
+                        Math.abs(driverCurrentCoords.lat - lastDriverFitCoords.lat) > 0.00035 ||
+                        Math.abs(driverCurrentCoords.lng - lastDriverFitCoords.lng) > 0.00035;
+
+                    if (movedEnough) {
+                        lastDriverFitCoords = { ...driverCurrentCoords };
+                        updateActiveOrderMap(false);
+                    }
+                },
+                (err) => {
+                    const gpsEl = document.getElementById("mapGpsStatusText");
+                    if (gpsEl) {
+                        gpsEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Activa el GPS del teléfono para ver tu posición en tiempo real';
+                    }
+                    console.warn("Error GPS conductor:", err);
+                },
+                {
+                    enableHighAccuracy: true,
+                    maximumAge: 8000,
+                    timeout: 12000
+                }
+            );
+        }
+
+        function requestDriverGpsLocation(forceRecenter = true) {
+            if (!navigator.geolocation) return;
+            const gpsEl = document.getElementById("mapGpsStatusText");
+            if (gpsEl) {
+                gpsEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sky-400"></i> Actualizando ubicación GPS...';
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    driverCurrentCoords = {
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude
+                    };
+                    lastDriverFitCoords = { ...driverCurrentCoords };
+                    if (gpsEl) {
+                        gpsEl.innerHTML = `<i class="fa-solid fa-location-dot text-emerald-400"></i> GPS actualizado (${driverCurrentCoords.lat.toFixed(4)}, ${driverCurrentCoords.lng.toFixed(4)})`;
+                    }
+                    updateActiveOrderMap(forceRecenter);
+                },
+                () => {
+                    if (gpsEl) {
+                        gpsEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> No se pudo obtener el GPS';
+                    }
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        function getOrderNavigationPhase(order) {
+            if (!order.arrivedAtOrigin) return 1; // GPS actual -> Origen
+            if (!order.tripStarted) return 2;     // Origen -> Destino (conductor ya en el punto)
+            return 3;                             // GPS actual -> Destino (viaje iniciado)
+        }
+
+        function updatePhaseHeaderUI(phase) {
+            const badge = document.getElementById("mapPhaseBadge");
+            const title = document.getElementById("mapPhaseTitle");
+            const s1 = document.getElementById("phaseStep1");
+            const s2 = document.getElementById("phaseStep2");
+            const s3 = document.getElementById("phaseStep3");
+            const gLabel = document.getElementById("labelGoogleMapsBtn");
+            const wLabel = document.getElementById("labelWazeBtn");
+
+            const inactiveCls = "py-1.5 px-1 text-slate-500";
+            if (s1) s1.className = "py-1.5 px-1 border-r border-slate-800 text-slate-500";
+            if (s2) s2.className = "py-1.5 px-1 border-r border-slate-800 text-slate-500";
+            if (s3) s3.className = inactiveCls;
+
+            if (phase === 1) {
+                if (badge) {
+                    badge.textContent = "Fase 1/3";
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40 shrink-0";
+                }
+                if (title) title.textContent = "En camino al punto de Origen";
+                if (s1) s1.className = "py-1.5 px-1 border-r border-slate-800 bg-sky-500/20 text-sky-300";
+                if (gLabel) gLabel.textContent = "Google Maps (Origen)";
+                if (wLabel) wLabel.textContent = "Waze (Origen)";
+            } else if (phase === 2) {
+                if (badge) {
+                    badge.textContent = "Fase 2/3";
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0";
+                }
+                if (title) title.textContent = "En Origen · Vista hacia Destino";
+                if (s2) s2.className = "py-1.5 px-1 border-r border-slate-800 bg-amber-500/20 text-amber-300";
+                if (gLabel) gLabel.textContent = "Google Maps (Destino)";
+                if (wLabel) wLabel.textContent = "Waze (Destino)";
+            } else {
+                if (badge) {
+                    badge.textContent = "Fase 3/3";
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0";
+                }
+                if (title) title.textContent = "Viaje en curso hacia Destino";
+                if (s3) s3.className = "py-1.5 px-1 bg-emerald-500/20 text-emerald-300";
+                if (gLabel) gLabel.textContent = "Google Maps (Destino)";
+                if (wLabel) wLabel.textContent = "Waze (Destino)";
+            }
+        }
+
+        function updateExternalNavLinks(phase, originCoords, destCoords, originText, destText) {
+            const gBtn = document.getElementById("btnOpenGoogleMaps");
+            const wBtn = document.getElementById("btnOpenWaze");
+            if (!gBtn || !wBtn) return;
+
+            const targetCoords = phase === 1 ? originCoords : destCoords;
+            const targetText = phase === 1 ? originText : destText;
+
+            if (targetCoords) {
+                const destParam = `${targetCoords.lat},${targetCoords.lng}`;
+                const originParam = driverCurrentCoords
+                    ? `&origin=${driverCurrentCoords.lat},${driverCurrentCoords.lng}`
+                    : "";
+                gBtn.href = `https://www.google.com/maps/dir/?api=1${originParam}&destination=${encodeURIComponent(destParam)}&travelmode=driving`;
+                wBtn.href = `https://waze.com/ul?ll=${targetCoords.lat},${targetCoords.lng}&navigate=yes`;
+            } else {
+                const fallbackQuery = targetText || "Guatire, Venezuela";
+                gBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fallbackQuery)}`;
+                wBtn.href = `https://waze.com/ul?q=${encodeURIComponent(fallbackQuery)}&navigate=yes`;
+            }
+        }
+
+        async function drawRoadOrStraightRoute(startCoords, endCoords, strokeColor) {
+            const metricsEl = document.getElementById("mapRouteMetrics");
+            if (!driverMapLayerGroup || !startCoords || !endCoords) return;
+
+            try {
+                const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${startCoords.lng},${startCoords.lat};${endCoords.lng},${endCoords.lat}?overview=full&geometries=geojson`;
+                const res = await fetch(osrmUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.routes && data.routes.length > 0) {
+                        const route = data.routes[0];
+                        const latLngs = route.geometry.coordinates.map(c => [c[1], c[0]]);
+                        L.polyline(latLngs, {
+                            color: strokeColor,
+                            weight: 5,
+                            opacity: 0.9
+                        }).addTo(driverMapLayerGroup);
+
+                        if (metricsEl) {
+                            const km = (route.distance / 1000).toFixed(1);
+                            const mins = Math.max(1, Math.round(route.duration / 60));
+                            metricsEl.textContent = `${km} km · ~${mins} min`;
+                        }
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("OSRM no disponible, trazando línea directa:", e);
+            }
+
+            L.polyline(
+                [[startCoords.lat, startCoords.lng], [endCoords.lat, endCoords.lng]],
+                { color: strokeColor, weight: 4, dashArray: "8, 8", opacity: 0.85 }
+            ).addTo(driverMapLayerGroup);
+
+            if (metricsEl) {
+                metricsEl.textContent = "Ruta directa";
+            }
+        }
+
+        function createPinIcon(label, bgColor) {
+            return L.divIcon({
+                className: "",
+                html: `<div class="route-marker-badge" style="background:${bgColor};">${label}</div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+        }
+
+        function createDriverGpsIcon() {
+            return L.divIcon({
+                className: "",
+                html: `<div class="driver-pin-pulse"></div>`,
+                iconSize: [18, 18],
+                iconAnchor: [9, 9]
+            });
+        }
+
+        function recenterDriverMap() {
+            updateActiveOrderMap(true);
+        }
+
+        async function updateActiveOrderMap(forceFit = true) {
+            const wrapper = document.getElementById("activeOrderMapWrapper");
+            if (!wrapper || !currentDriver) return;
+
+            const activeOrder = driverOrders.find(o =>
+                String(o.driverName || "").trim().toLowerCase() === currentDriver.name.toLowerCase() &&
+                (o.status === "En Curso" || o.status === "Pendiente")
+            );
+
+            if (!activeOrder) {
+                wrapper.classList.add("hidden");
+                stopDriverGpsWatch();
+                lastRenderedMapSignature = "";
+                return;
+            }
+
+            wrapper.classList.remove("hidden");
+            startDriverGpsWatch();
+
+            const map = ensureDriverMapInitialized();
+            if (!map || !driverMapLayerGroup) return;
+
+            setTimeout(() => map.invalidateSize(), 120);
+
+            const phase = getOrderNavigationPhase(activeOrder);
+            updatePhaseHeaderUI(phase);
+
+            const [originCoords, destCoords] = await Promise.all([
+                resolveLocationCoords(activeOrder.origin),
+                resolveLocationCoords(activeOrder.destination)
+            ]);
+
+            updateExternalNavLinks(phase, originCoords, destCoords, activeOrder.origin, activeOrder.destination);
+
+            const signature = [
+                activeOrder.id,
+                phase,
+                driverCurrentCoords ? `${driverCurrentCoords.lat.toFixed(4)},${driverCurrentCoords.lng.toFixed(4)}` : "nogps",
+                originCoords ? `${originCoords.lat},${originCoords.lng}` : "noorig",
+                destCoords ? `${destCoords.lat},${destCoords.lng}` : "nodest"
+            ].join("|");
+
+            if (!forceFit && signature === lastRenderedMapSignature) {
+                return;
+            }
+            lastRenderedMapSignature = signature;
+
+            driverMapLayerGroup.clearLayers();
+            const boundsPoints = [];
+            const metricsEl = document.getElementById("mapRouteMetrics");
+
+            if (driverCurrentCoords) {
+                L.marker([driverCurrentCoords.lat, driverCurrentCoords.lng], { icon: createDriverGpsIcon() })
+                    .bindPopup("<strong>Tu ubicación actual</strong>")
+                    .addTo(driverMapLayerGroup);
+                boundsPoints.push([driverCurrentCoords.lat, driverCurrentCoords.lng]);
+            }
+
+            if (originCoords) {
+                L.marker([originCoords.lat, originCoords.lng], { icon: createPinIcon("A", "#f59e0b") })
+                    .bindPopup(`<strong>Origen:</strong> ${activeOrder.origin || ""}`)
+                    .addTo(driverMapLayerGroup);
+                if (phase === 1 || phase === 2) {
+                    boundsPoints.push([originCoords.lat, originCoords.lng]);
+                }
+            }
+
+            if (destCoords) {
+                L.marker([destCoords.lat, destCoords.lng], { icon: createPinIcon("B", "#10b981") })
+                    .bindPopup(`<strong>Destino:</strong> ${activeOrder.destination || ""}`)
+                    .addTo(driverMapLayerGroup);
+                if (phase === 2 || phase === 3) {
+                    boundsPoints.push([destCoords.lat, destCoords.lng]);
+                }
+            }
+
+            if (phase === 1) {
+                if (driverCurrentCoords && originCoords) {
+                    await drawRoadOrStraightRoute(driverCurrentCoords, originCoords, "#38bdf8");
+                } else if (metricsEl) {
+                    metricsEl.textContent = originCoords ? "Esperando GPS..." : "Sin coords de origen";
+                }
+            } else if (phase === 2) {
+                if (originCoords && destCoords) {
+                    await drawRoadOrStraightRoute(originCoords, destCoords, "#f59e0b");
+                } else if (metricsEl) {
+                    metricsEl.textContent = "Verifica destino en Maps/Waze";
+                }
+            } else {
+                if (driverCurrentCoords && destCoords) {
+                    await drawRoadOrStraightRoute(driverCurrentCoords, destCoords, "#10b981");
+                } else if (originCoords && destCoords) {
+                    await drawRoadOrStraightRoute(originCoords, destCoords, "#10b981");
+                } else if (metricsEl) {
+                    metricsEl.textContent = "Navega en Google Maps / Waze";
+                }
+            }
+
+            if (boundsPoints.length >= 2) {
+                map.fitBounds(boundsPoints, { padding: [36, 36], maxZoom: 16 });
+            } else if (boundsPoints.length === 1) {
+                map.setView(boundsPoints[0], 15);
+            }
         }
 
         function hasActiveServiceForCurrentDriver() {
@@ -683,6 +1187,7 @@
         function logoutDriver() {
             clearOfferTimer();
             clearBellRepeatTimer();
+            stopDriverGpsWatch();
             pendingBellRepeats = 0;
             localStorage.removeItem(SESSION_KEY);
             currentDriver = null;
@@ -701,7 +1206,9 @@
                     : "driver-nav-btn py-3 flex flex-col items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer relative";
             });
 
-            if (sectionName === "flotantes") {
+            if (sectionName === "pedidos") {
+                updateActiveOrderMap(true);
+            } else if (sectionName === "flotantes") {
                 renderFlotantesSection();
             } else if (sectionName === "completado") {
                 renderCompletedMonFri();
@@ -895,7 +1402,6 @@
             for (let k = 0; k < minBatchSize; k++) {
                 batchIndices.add((rotationOffset + k) % activeOnline.length);
             }
-
             return batchIndices.has(myIndex);
         }
 
@@ -1001,6 +1507,7 @@
                 renderEnRuta();
                 renderFlotantesSection();
                 switchDriverSection("pedidos");
+                requestDriverGpsLocation(true);
 
                 try {
                     await fetch(CLOUD_URL, {
@@ -1206,6 +1713,7 @@
 
             if (!activeList.length) {
                 container.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No tienes pedidos en ruta en este momento.</p>';
+                updateActiveOrderMap(true);
                 return;
             }
 
@@ -1235,6 +1743,8 @@
                     </div>
                 `;
             }).join("");
+
+            updateActiveOrderMap(true);
         }
 
         async function markOrderCompleted(orderId) {
