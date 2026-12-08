@@ -33,6 +33,9 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             z-index: 10;
         }
+        .leaflet-tile-pane {
+            filter: brightness(0.72) contrast(1.12) saturate(0.85);
+        }
         .driver-pin-pulse {
             width: 18px;
             height: 18px;
@@ -632,7 +635,7 @@
                     attributionControl: false
                 }).setView([10.4745, -66.5425], 13);
 
-                L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+                L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
                     maxZoom: 19
                 }).addTo(driverMapInstance);
 
