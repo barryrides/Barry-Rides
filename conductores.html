@@ -105,65 +105,103 @@
                 </button>
             </form>
 
-            <!-- Form Postularme -->
+            <!-- Form Postularme con Verificación por Correo -->
             <form id="driverApplyForm" onsubmit="handleDriverApplication(event)" class="space-y-3 hidden">
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nombre y Apellido *</label>
-                    <input type="text" id="applyName" required placeholder="Ej. Luis Martínez"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <div id="applyStep1Fields" class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nombre y Apellido *</label>
+                        <input type="text" id="applyName" required placeholder="Ej. Luis Martínez"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Teléfono / WhatsApp *</label>
+                            <input type="text" id="applyPhone" required placeholder="04141234567"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Cédula *</label>
+                            <input type="text" id="applyIdDoc" required placeholder="V-20123456"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Correo Electrónico *</label>
+                        <input type="email" id="applyEmail" required placeholder="conductor@correo.com"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Vehículo</label>
+                            <select id="applyVehicle" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                <option value="Moto">Moto</option>
+                                <option value="Carro Ejecutivo">Carro Ejecutivo</option>
+                                <option value="Camioneta">Camioneta</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Placa *</label>
+                            <input type="text" id="applyPlate" required placeholder="AB123CD"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-sm text-white uppercase focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Año *</label>
+                            <input type="number" id="applyVehicleYear" required min="1985" max="2027" placeholder="2022"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Clave de Acceso *</label>
+                        <input type="password" id="applyPin" required placeholder="Mín. 4 dígitos"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <button type="button" id="btnSendVerificationCode" onclick="sendDriverVerificationCode()"
+                        class="w-full bg-sky-600 hover:bg-sky-500 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-sky-600/25 transition cursor-pointer">
+                        Enviar Código al Correo
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Teléfono / WhatsApp *</label>
-                        <input type="text" id="applyPhone" required placeholder="04141234567"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <!-- Paso 2: Ingresar Código Enviado al Correo -->
+                <div id="applyVerificationStep" class="hidden bg-slate-950/90 border border-sky-500/30 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold uppercase text-sky-300">
+                            Verificación de Correo
+                        </span>
+                        <button type="button" onclick="resetDriverVerificationStep()"
+                            class="text-[11px] text-slate-400 hover:text-white underline cursor-pointer">
+                            Editar datos
+                        </button>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Cédula *</label>
-                        <input type="text" id="applyIdDoc" required placeholder="V-20123456"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                    </div>
-                </div>
 
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Correo Electrónico *</label>
-                    <input type="email" id="applyEmail" required placeholder="conductor@correo.com"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                </div>
+                    <p id="verificationTargetHint" class="text-xs text-slate-300">
+                        Ingresa el código de 6 dígitos enviado a tu correo.
+                    </p>
 
-                <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Vehículo</label>
-                        <select id="applyVehicle" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                            <option value="Moto">Moto</option>
-                            <option value="Carro Ejecutivo">Carro Ejecutivo</option>
-                            <option value="Camioneta">Camioneta</option>
-                        </select>
+                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Código de Verificación *</label>
+                        <input type="text" id="applyVerificationCode" maxlength="6" inputmode="numeric" placeholder="123456"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono tracking-widest text-center text-white focus:outline-none focus:border-sky-500">
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Placa *</label>
-                        <input type="text" id="applyPlate" required placeholder="AB123CD"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-sm text-white uppercase focus:outline-none focus:border-emerald-500">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Año *</label>
-                        <input type="number" id="applyVehicleYear" required min="1985" max="2027" placeholder="2022"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                    </div>
-                </div>
 
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Clave de Acceso *</label>
-                    <input type="password" id="applyPin" required placeholder="Mín. 4 dígitos"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" id="btnResendVerificationCode" onclick="sendDriverVerificationCode()"
+                            class="text-xs font-bold text-sky-400 hover:text-sky-300 cursor-pointer">
+                            Reenviar código
+                        </button>
+                    </div>
+
+                    <button type="submit" id="applySubmitBtn"
+                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+                        Verificar y Enviar Postulación
+                    </button>
                 </div>
 
                 <div id="applyFeedback" class="hidden text-xs rounded-xl p-3 border font-medium"></div>
-
-                <button type="submit" id="applySubmitBtn" class="w-full bg-sky-600 hover:bg-sky-500 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-sky-600/25 transition cursor-pointer">
-                    Enviar Postulación
-                </button>
             </form>
         </div>
     </div>
@@ -722,9 +760,9 @@
         }
 
         function getOrderNavigationPhase(order) {
-            if (!order.arrivedAtOrigin) return 1; // GPS actual -> Origen
-            if (!order.tripStarted) return 2;     // Origen -> Destino (conductor ya en el punto)
-            return 3;                             // GPS actual -> Destino (viaje iniciado)
+            if (!order.arrivedAtOrigin) return 1;
+            if (!order.tripStarted) return 2;
+            return 3;
         }
 
         function updatePhaseHeaderUI(phase) {
@@ -1016,6 +1054,103 @@
             }
         }
 
+        function showApplyFeedback(msg, type) {
+            const feedback = document.getElementById("applyFeedback");
+            if (!feedback) return;
+            feedback.classList.remove("hidden");
+            if (type === "error") {
+                feedback.className = "text-xs rounded-xl p-3 border font-medium bg-red-500/10 border-red-500/30 text-red-300";
+            } else if (type === "warn") {
+                feedback.className = "text-xs rounded-xl p-3 border font-medium bg-amber-500/10 border-amber-500/30 text-amber-300";
+            } else {
+                feedback.className = "text-xs rounded-xl p-3 border font-medium bg-emerald-500/10 border-emerald-500/30 text-emerald-300";
+            }
+            feedback.textContent = msg;
+        }
+
+        function collectDriverApplicationFormData() {
+            return {
+                name: document.getElementById("applyName").value.trim(),
+                phone: document.getElementById("applyPhone").value.trim(),
+                idDocument: document.getElementById("applyIdDoc").value.trim().toUpperCase(),
+                email: document.getElementById("applyEmail").value.trim().toLowerCase(),
+                vehicle: document.getElementById("applyVehicle").value,
+                plate: document.getElementById("applyPlate").value.trim().toUpperCase(),
+                vehicleYear: document.getElementById("applyVehicleYear").value.trim(),
+                pin: document.getElementById("applyPin").value.trim(),
+                status: "Postulado",
+                online: false,
+                createdAt: new Date().toISOString()
+            };
+        }
+
+        function resetDriverVerificationStep() {
+            document.getElementById("applyVerificationStep").classList.add("hidden");
+            document.getElementById("applyStep1Fields").classList.remove("hidden");
+            document.getElementById("applyVerificationCode").value = "";
+        }
+
+        async function postCloudJson(payload) {
+            const res = await fetch(CLOUD_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                redirect: "follow",
+                body: JSON.stringify(payload)
+            });
+            const rawText = await res.text();
+            try {
+                return JSON.parse(rawText);
+            } catch (_) {
+                return { ok: res.ok, raw: rawText };
+            }
+        }
+
+        async function sendDriverVerificationCode() {
+            const data = collectDriverApplicationFormData();
+            if (!data.name || !data.phone || !data.idDocument || !data.email || !data.plate || !data.vehicleYear || !data.pin) {
+                showApplyFeedback("Completa todos los campos obligatorios antes de solicitar el código.", "error");
+                return;
+            }
+
+            const sendBtn = document.getElementById("btnSendVerificationCode");
+            const resendBtn = document.getElementById("btnResendVerificationCode");
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                sendBtn.textContent = "Enviando código...";
+            }
+            if (resendBtn) resendBtn.disabled = true;
+
+            try {
+                const resp = await postCloudJson({
+                    action: "sendDriverVerificationCode",
+                    name: data.name,
+                    email: data.email,
+                    phone: data.phone,
+                    idDocument: data.idDocument
+                });
+
+                if (resp && resp.ok === false) {
+                    showApplyFeedback(resp.message || "No se pudo enviar el código de verificación.", "error");
+                    return;
+                }
+
+                document.getElementById("applyStep1Fields").classList.add("hidden");
+                document.getElementById("applyVerificationStep").classList.remove("hidden");
+                document.getElementById("verificationTargetHint").textContent =
+                    `Enviamos un código de 6 dígitos a ${data.email}. Revísalo (también en spam) e ingrésalo aquí:`;
+                showApplyFeedback(`Código enviado a ${data.email}.`, "success");
+            } catch (err) {
+                console.warn("Error enviando código de verificación:", err);
+                showApplyFeedback("No se pudo conectar con el servidor para enviar el código.", "error");
+            } finally {
+                if (sendBtn) {
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = "Enviar Código al Correo";
+                }
+                if (resendBtn) resendBtn.disabled = false;
+            }
+        }
+
         async function fetchCloudSnapshot() {
             try {
                 const res = await fetch(`${CLOUD_URL}?action=portalData`, { method: "GET", redirect: "follow" });
@@ -1101,47 +1236,42 @@
         async function handleDriverApplication(e) {
             e.preventDefault();
             const btn = document.getElementById("applySubmitBtn");
-            const feedback = document.getElementById("applyFeedback");
+            const verificationCode = document.getElementById("applyVerificationCode").value.trim();
 
-            const application = {
-                name: document.getElementById("applyName").value.trim(),
-                phone: document.getElementById("applyPhone").value.trim(),
-                idDocument: document.getElementById("applyIdDoc").value.trim().toUpperCase(),
-                email: document.getElementById("applyEmail").value.trim().toLowerCase(),
-                vehicle: document.getElementById("applyVehicle").value,
-                plate: document.getElementById("applyPlate").value.trim().toUpperCase(),
-                vehicleYear: document.getElementById("applyVehicleYear").value.trim(),
-                pin: document.getElementById("applyPin").value.trim(),
-                status: "Postulado",
-                online: false,
-                createdAt: new Date().toISOString()
-            };
+            if (!verificationCode) {
+                showApplyFeedback("Primero solicita y escribe el código de verificación enviado a tu correo.", "error");
+                return;
+            }
 
+            const application = collectDriverApplicationFormData();
             if (!application.name || !application.phone || !application.pin) return;
 
             btn.disabled = true;
-            btn.textContent = "Enviando...";
+            btn.textContent = "Verificando...";
 
             try {
-                await fetch(CLOUD_URL, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({
-                        action: "registerDriverApplication",
-                        driver: application
-                    })
+                const resp = await postCloudJson({
+                    action: "verifyDriverCodeAndRegister",
+                    email: application.email,
+                    verificationCode: verificationCode,
+                    driver: application
                 });
+
+                if (resp && resp.ok === false) {
+                    showApplyFeedback(resp.message || "Código inválido o expirado. Verifica e inténtalo de nuevo.", "error");
+                    return;
+                }
+
                 await fetchCloudSnapshot();
+                showApplyFeedback("Correo verificado y postulación enviada con estado Postulado. Espera aprobación para ingresar.", "success");
+                document.getElementById("driverApplyForm").reset();
+                resetDriverVerificationStep();
             } catch (err) {
-                console.warn("Error enviando postulación:", err);
+                console.warn("Error verificando y enviando postulación:", err);
+                showApplyFeedback("Error de conexión al verificar el código y registrar la postulación.", "error");
             } finally {
                 btn.disabled = false;
-                btn.textContent = "Enviar Postulación";
-                feedback.classList.remove("hidden");
-                feedback.className = "text-xs rounded-xl p-3 border font-medium bg-emerald-500/10 border-emerald-500/30 text-emerald-300";
-                feedback.textContent = "Postulación enviada con estado Postulado. Espera aprobación para ingresar.";
-                document.getElementById("driverApplyForm").reset();
+                btn.textContent = "Verificar y Enviar Postulación";
             }
         }
 
