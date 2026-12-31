@@ -8,6 +8,63 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
+    /* Flotar arriba y abajo */
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .car-glide {
+      animation: floatLogo 3s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    /* Estructura de acceso y marca */
+    .login-screen {
+      width: 100%;
+      max-width: 28rem;
+      margin: 0 auto;
+    }
+
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      text-align: center;
+    }
+
+    .brand-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-text h1 {
+      line-height: 1.2;
+    }
+
+    .auth-card {
+      width: 100%;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.25rem;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     /* MODO 1: BLANCO PERLADO CON FRENTE AZUL */
     body.modo-perla-azul {
       background-color: #f4f6fa;
@@ -122,7 +179,7 @@
 <body class="modo-perla-azul min-h-screen flex items-center justify-center p-4">
 
   <!-- PANTALLA DE ACCESO / REGISTRO -->
-  <div id="authSection" class="br-card w-full max-w-md border rounded-3xl p-7 shadow-xl space-y-6">
+  <div id="authSection" class="login-screen br-card w-full max-w-md border rounded-3xl p-7 shadow-xl space-y-6">
     <div class="flex items-center justify-between gap-2">
       <span class="text-[11px] font-semibold text-slate-300">Tema de pantalla</span>
       <button type="button" id="themeSwitchAuth" role="switch" aria-checked="false"
@@ -134,98 +191,100 @@
       </button>
     </div>
 
-    <div class="text-center space-y-3">
-      <div class="w-24 h-24 bg-white border border-slate-200 rounded-2xl mx-auto flex items-center justify-center shadow-md p-2 overflow-hidden relative">
-        <img src="logo-barry-rides.png" alt="Barry Rides Logo"
+    <header class="brand-header text-center space-y-3">
+      <div class="brand-icon car-glide w-24 h-24 bg-white border border-slate-200 rounded-2xl mx-auto flex items-center justify-center shadow-md p-2 overflow-hidden relative">
+        <img src="logo-barry-rides.png" alt="Barry Rides"
           onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');"
           onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
           class="w-full h-full object-contain">
         <span class="hidden text-xl font-black tracking-tight text-slate-900">BR</span>
       </div>
-      <div>
+      <div class="brand-text">
         <h1 class="text-2xl font-bold text-white tracking-tight">BARRY RIDES</h1>
         <p class="text-xs text-slate-300">Nos encargamos de tu movilidad</p>
       </div>
-    </div>
+    </header>
 
-    <div class="grid grid-cols-2 br-subcard p-1 rounded-xl border">
-      <button type="button" id="tabLogin" onclick="switchAuthTab('login')"
-        class="py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
-        Iniciar Sesión
-      </button>
-      <button type="button" id="tabRegister" onclick="switchAuthTab('register')"
-        class="py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
-        Registrarse
-      </button>
-    </div>
-
-    <!-- Login -->
-    <form id="loginForm" class="space-y-4">
-      <div>
-        <label class="block text-xs font-semibold text-slate-200 mb-1">Usuario o Correo</label>
-        <input type="text" id="loginUser" required placeholder="Ej. usuario@correo.com"
-          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-200 mb-1">Contraseña</label>
-        <input type="password" id="loginPass" required placeholder="••••••••"
-          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-      </div>
-      <button type="submit" id="btnLogin"
-        class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-950/40 transition cursor-pointer">
-        Ingresar
-      </button>
-    </form>
-
-    <!-- Registro -->
-    <form id="registerForm" class="space-y-3.5 hidden">
-      <div>
-        <label class="block text-xs font-semibold text-slate-200 mb-1">Nombre o Empresa *</label>
-        <input type="text" id="regName" required placeholder="Ej. Ana Gómez / Empresa XYZ"
-          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+    <main class="auth-card space-y-4">
+      <div class="auth-tabs grid grid-cols-2 br-subcard p-1 rounded-xl border" role="tablist">
+        <button type="button" id="tabLogin" role="tab" onclick="switchAuthTab('login')"
+          class="tab active py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
+          Iniciar Sesión
+        </button>
+        <button type="button" id="tabRegister" role="tab" onclick="switchAuthTab('register')"
+          class="tab py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
+          Registrarse
+        </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- Login -->
+      <form id="loginForm" class="auth-form space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-200 mb-1">Cédula o RIF *</label>
-          <input type="text" id="regIdDoc" required placeholder="Ej. V-12345678 o J-12345678-9"
-            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm uppercase" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-200 mb-1">Número Telefónico *</label>
-          <input type="tel" id="regPhone" required placeholder="Ej. 04120000000"
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Usuario o Correo</label>
+          <input type="text" id="loginUser" required placeholder="Ej. usuario@correo.com"
             class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
-      </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Contraseña</label>
+          <input type="password" id="loginPass" required placeholder="••••••••"
+            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button type="submit" id="btnLogin"
+          class="btn-primary w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-950/40 transition cursor-pointer">
+          Ingresar
+        </button>
+      </form>
 
-      <div>
-        <label class="block text-xs font-semibold text-slate-200 mb-1">Usuario o Correo *</label>
-        <input type="text" id="regUser" required placeholder="Ej. anagomez o correo@empresa.com"
-          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-      </div>
+      <!-- Registro -->
+      <form id="registerForm" class="auth-form space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Nombre o Empresa *</label>
+          <input type="text" id="regName" required placeholder="Ej. Ana Gómez / Empresa XYZ"
+            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
 
-      <div>
-        <label class="block text-xs font-semibold text-slate-200 mb-1">Contraseña *</label>
-        <input type="password" id="regPass" required minlength="4" placeholder="Tu contraseña"
-          class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-      </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1">Cédula o RIF *</label>
+            <input type="text" id="regIdDoc" required placeholder="Ej. V-12345678 o J-12345678-9"
+              class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1">Número Telefónico *</label>
+            <input type="tel" id="regPhone" required placeholder="Ej. 04120000000"
+              class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
 
-      <div class="flex items-start gap-2.5 br-subcard border rounded-xl p-3">
-        <input type="checkbox" id="regTerms" required class="mt-0.5 accent-amber-400 cursor-pointer" />
-        <label for="regTerms" class="text-xs text-slate-200 leading-snug cursor-pointer">
-          Acepto los
-          <button type="button" onclick="openTermsModal()" class="text-amber-300 underline hover:text-amber-200 font-semibold">
-            Términos y Condiciones
-          </button>
-          de Barry Rides.
-        </label>
-      </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Usuario o Correo *</label>
+          <input type="text" id="regUser" required placeholder="Ej. anagomez o correo@empresa.com"
+            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
 
-      <button type="submit" id="btnRegister"
-        class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl shadow-lg shadow-amber-950/30 transition cursor-pointer">
-        Registrarme y Entrar
-      </button>
-    </form>
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Contraseña *</label>
+          <input type="password" id="regPass" required minlength="4" placeholder="Tu contraseña"
+            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <div class="flex items-start gap-2.5 br-subcard border rounded-xl p-3">
+          <input type="checkbox" id="regTerms" required class="mt-0.5 accent-amber-400 cursor-pointer" />
+          <label for="regTerms" class="text-xs text-slate-200 leading-snug cursor-pointer">
+            Acepto los
+            <button type="button" onclick="openTermsModal()" class="text-amber-300 underline hover:text-amber-200 font-semibold">
+              Términos y Condiciones
+            </button>
+            de Barry Rides.
+          </label>
+        </div>
+
+        <button type="submit" id="btnRegister"
+          class="btn-primary w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl shadow-lg shadow-amber-950/30 transition cursor-pointer">
+          Registrarme y Entrar
+        </button>
+      </form>
+    </main>
 
     <div id="authError" class="hidden bg-red-500/15 border border-red-400/40 rounded-xl p-3 text-xs text-red-200 text-center"></div>
   </div>
@@ -595,7 +654,7 @@
             </div>
 
             <button type="submit" id="btnSubmitOrder"
-              class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-950/30 transition cursor-pointer mt-2">
+              class="btn-primary w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-950/30 transition cursor-pointer mt-2">
               Enviar Solicitud
             </button>
           </form>
@@ -1616,13 +1675,13 @@
       if (tab === "login") {
         loginForm.classList.remove("hidden");
         registerForm.classList.add("hidden");
-        tabLogin.className = "py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer";
-        tabRegister.className = "py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
+        tabLogin.className = "tab active py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer";
+        tabRegister.className = "tab py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
       } else {
         loginForm.classList.add("hidden");
         registerForm.classList.remove("hidden");
-        tabRegister.className = "py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 transition cursor-pointer";
-        tabLogin.className = "py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
+        tabRegister.className = "tab active py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 transition cursor-pointer";
+        tabLogin.className = "tab py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
       }
     }
 
