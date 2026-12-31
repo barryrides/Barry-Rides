@@ -11,7 +11,20 @@
     /* Flotar arriba y abajo */
     @keyframes floatLogo {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes trailPulse {
+      0%, 100% { opacity: 0.55; transform: translateY(-50%) scaleX(1); }
+      50% { opacity: 0.95; transform: translateY(-50%) scaleX(1.08); }
+    }
+
+    /* Líneas en movimiento de fondo */
+    @keyframes flowLine {
+      0% { transform: translateX(-120%); opacity: 0; }
+      12% { opacity: var(--line-opacity, 0.55); }
+      85% { opacity: var(--line-opacity, 0.55); }
+      100% { transform: translateX(120vw); opacity: 0; }
     }
 
     .car-glide {
@@ -19,57 +32,276 @@
       will-change: transform;
     }
 
-    /* Estructura de acceso y marca */
-    .login-screen {
-      width: 100%;
-      max-width: 28rem;
-      margin: 0 auto;
+    /* Fondo degradado con colores de marca Barry Rides */
+    body.modo-perla-azul {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 42%),
+        radial-gradient(circle at 85% 82%, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0) 38%),
+        linear-gradient(155deg, #071636 0%, #0d2557 42%, #0f1e3a 75%, #060e21 100%);
+      color: #f8fafc;
+    }
+    body.modo-nocturno-ejecutivo {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.12) 0%, rgba(56, 189, 248, 0) 40%),
+        radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.08) 0%, rgba(251, 191, 36, 0) 36%),
+        linear-gradient(155deg, #030712 0%, #071126 48%, #0a152e 82%, #040814 100%);
+      color: #e2e8f0;
     }
 
-    .brand-header {
+    /* Contenedor de líneas animadas en el fondo */
+    .bg-lines {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .speed-line {
+      position: absolute;
+      left: 0;
+      height: var(--line-h, 2px);
+      width: var(--line-w, 220px);
+      border-radius: 9999px;
+      background: var(--line-bg);
+      filter: blur(var(--line-blur, 0px));
+      transform: translateX(-120%);
+      animation: flowLine var(--line-dur, 7s) linear infinite;
+      animation-delay: var(--line-delay, 0s);
+      will-change: transform, opacity;
+    }
+
+    .l1 { top: 9%;  --line-w: 240px; --line-h: 2px; --line-dur: 7.5s; --line-delay: -1s;  --line-opacity: 0.55; --line-bg: linear-gradient(90deg, transparent, rgba(56,189,248,0.85), transparent); }
+    .l2 { top: 18%; --line-w: 160px; --line-h: 1.5px; --line-dur: 5.5s; --line-delay: -3.2s; --line-opacity: 0.4;  --line-bg: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); }
+    .l3 { top: 27%; --line-w: 320px; --line-h: 2.5px; --line-dur: 9s;   --line-delay: -2s;  --line-opacity: 0.45; --line-blur: 0.5px; --line-bg: linear-gradient(90deg, transparent, rgba(37,99,235,0.9), rgba(56,189,248,0.9), transparent); }
+    .l4 { top: 36%; --line-w: 140px; --line-h: 1.5px; --line-dur: 6s;   --line-delay: -4.4s; --line-opacity: 0.5;  --line-bg: linear-gradient(90deg, transparent, rgba(251,191,36,0.75), transparent); }
+    .l5 { top: 48%; --line-w: 280px; --line-h: 2px; --line-dur: 8.2s; --line-delay: -5.5s; --line-opacity: 0.35; --line-bg: linear-gradient(90deg, transparent, rgba(56,189,248,0.75), transparent); }
+    .l6 { top: 61%; --line-w: 200px; --line-h: 1.5px; --line-dur: 6.4s; --line-delay: -1.8s; --line-opacity: 0.4;  --line-bg: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent); }
+    .l7 { top: 73%; --line-w: 340px; --line-h: 2.5px; --line-dur: 10s;  --line-delay: -6.2s; --line-opacity: 0.42; --line-blur: 0.6px; --line-bg: linear-gradient(90deg, transparent, rgba(245,158,11,0.65), rgba(251,191,36,0.75), transparent); }
+    .l8 { top: 84%; --line-w: 220px; --line-h: 2px; --line-dur: 7.2s; --line-delay: -3.7s; --line-opacity: 0.5;  --line-bg: linear-gradient(90deg, transparent, rgba(59,130,246,0.9), transparent); }
+    .l9 { top: 92%; --line-w: 180px; --line-h: 1.5px; --line-dur: 5.8s; --line-delay: -0.6s; --line-opacity: 0.38; --line-bg: linear-gradient(90deg, transparent, rgba(56,189,248,0.7), transparent); }
+
+    /* Estructura de acceso y marca */
+    .login-screen {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 26rem;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.75rem;
-      text-align: center;
+      gap: 1.75rem;
+    }
+
+    .brand-header {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 0.95rem;
+      text-align: left;
+      width: 100%;
+    }
+
+    .brand-trail {
+      position: absolute;
+      left: -22rem;
+      right: 54%;
+      top: 50%;
+      height: 10px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0) 0%, rgba(37, 99, 235, 0.32) 65%, rgba(56, 189, 248, 0.72) 100%);
+      filter: blur(4px);
+      border-radius: 9999px;
+      pointer-events: none;
+      transform-origin: right center;
+      animation: trailPulse 3s ease-in-out infinite;
     }
 
     .brand-icon {
+      position: relative;
+      z-index: 1;
+      width: 3.9rem;
+      height: 3.9rem;
+      border-radius: 1.05rem;
+      background: #ffffff;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.42), 0 0 0 4px rgba(56, 189, 248, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      position: relative;
+      z-index: 1;
     }
 
     .brand-text h1 {
-      line-height: 1.2;
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: #ffffff;
     }
 
+    .brand-text p {
+      font-size: 0.8125rem;
+      color: rgba(186, 230, 253, 0.9);
+      margin-top: 0.2rem;
+    }
+
+    /* Tarjeta blanca de acceso */
     .auth-card {
       width: 100%;
+      background-color: #ffffff;
+      border-radius: 1.75rem;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(3, 10, 26, 0.48);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+    .modo-nocturno-ejecutivo .auth-card {
+      background-color: rgba(14, 22, 38, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid #1e355e;
+      color: #f1f5f9;
     }
 
     .auth-tabs {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.25rem;
+      background-color: #f1f5f9;
+      padding: 0.3rem;
+      border-radius: 1rem;
+    }
+    .modo-nocturno-ejecutivo .auth-tabs {
+      background-color: #090f1d;
+      border: 1px solid #1c2942;
+    }
+
+    .auth-tabs .tab {
+      padding: 0.65rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      color: #64748b;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .auth-tabs .tab:hover {
+      color: #0f1e3a;
+    }
+    .auth-tabs .tab.active {
+      background-color: #ffffff;
+      color: #0f1e3a;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(15, 30, 58, 0.1);
+    }
+    .modo-nocturno-ejecutivo .auth-tabs .tab {
+      color: #94a3b8;
+    }
+    .modo-nocturno-ejecutivo .auth-tabs .tab:hover {
+      color: #ffffff;
+    }
+    .modo-nocturno-ejecutivo .auth-tabs .tab.active {
+      background-color: #162a4d;
+      color: #ffffff;
+      box-shadow: none;
     }
 
     .auth-form {
       display: flex;
       flex-direction: column;
+      gap: 1rem;
+    }
+
+    .auth-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 0.4rem;
+    }
+    .modo-nocturno-ejecutivo .auth-label {
+      color: #cbd5e1;
+    }
+
+    .auth-input {
+      width: 100%;
+      background-color: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.875rem;
+      padding: 0.78rem 1rem;
+      font-size: 0.875rem;
+      color: #0f172a;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .auth-input::placeholder {
+      color: #94a3b8;
+    }
+    .auth-input:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .modo-nocturno-ejecutivo .auth-input {
+      background-color: #070c17;
+      border-color: #1e355e;
+      color: #f1f5f9;
+    }
+    .modo-nocturno-ejecutivo .auth-input:focus {
+      background-color: #0a1428;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
 
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 100%;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.85rem 1rem;
+      border-radius: 0.875rem;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.34);
+      transition: transform 0.12s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+    .btn-primary:active {
+      transform: scale(0.99);
     }
 
-    /* MODO 1: BLANCO PERLADO CON FRENTE AZUL */
-    body.modo-perla-azul {
-      background-color: #f4f6fa;
-      color: #f8fafc;
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      box-shadow: 0 10px 22px rgba(245, 158, 11, 0.3);
     }
+
+    .terms-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+    }
+    .modo-nocturno-ejecutivo .terms-box {
+      background-color: #090f1d;
+      border-color: #1e355e;
+      color: #cbd5e1;
+    }
+
+    /* MODO 1: BLANCO PERLADO CON FRENTE AZUL (PORTAL INTERNO) */
     .modo-perla-azul .br-card {
       background-color: #0f1e3a;
       border-color: #1e355e;
@@ -99,11 +331,7 @@
       border-color: #1e355e;
     }
 
-    /* MODO 2: NOCTURNO EJECUTIVO */
-    body.modo-nocturno-ejecutivo {
-      background-color: #070b14;
-      color: #e2e8f0;
-    }
+    /* MODO 2: NOCTURNO EJECUTIVO (PORTAL INTERNO) */
     .modo-nocturno-ejecutivo .br-card {
       background-color: #0e1626;
       border-color: #1c2942;
@@ -143,13 +371,14 @@
       height: 28px;
       padding: 0 6px;
       border-radius: 9999px;
-      border: 1px solid rgba(148, 163, 184, 0.32);
-      background-color: #081020;
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      background-color: rgba(8, 16, 32, 0.55);
+      backdrop-filter: blur(8px);
       transition: background-color 0.25s ease, border-color 0.25s ease;
       cursor: pointer;
     }
     .sun-moon-switch[aria-checked="true"] {
-      background-color: #111d36;
+      background-color: rgba(15, 23, 42, 0.72);
       border-color: rgba(251, 191, 36, 0.45);
     }
     .sun-moon-thumb {
@@ -174,119 +403,136 @@
       line-height: 1;
       user-select: none;
     }
+
+    #portalSection {
+      position: relative;
+      z-index: 1;
+    }
   </style>
 </head>
-<body class="modo-perla-azul min-h-screen flex items-center justify-center p-4">
+<body class="modo-perla-azul min-h-screen flex items-center justify-center p-4 overflow-x-hidden">
+
+  <!-- LÍNEAS ANIMADAS EN EL FONDO (COLORES BARRY RIDES) -->
+  <div class="bg-lines" aria-hidden="true">
+    <span class="speed-line l1"></span>
+    <span class="speed-line l2"></span>
+    <span class="speed-line l3"></span>
+    <span class="speed-line l4"></span>
+    <span class="speed-line l5"></span>
+    <span class="speed-line l6"></span>
+    <span class="speed-line l7"></span>
+    <span class="speed-line l8"></span>
+    <span class="speed-line l9"></span>
+  </div>
+
+  <!-- Interruptor Día / Noche discreto en la esquina superior derecha (pantalla de login) -->
+  <div id="themeSwitchAuthWrapper" class="fixed top-4 right-4 z-30">
+    <button type="button" id="themeSwitchAuth" role="switch" aria-checked="false"
+      aria-label="Cambiar entre modo día y modo nocturno" onclick="toggleThemeMode()"
+      class="sun-moon-switch" title="Alternar Día (Sol) / Noche (Luna)">
+      <span class="sun-moon-icon">☀️</span>
+      <span class="sun-moon-icon">🌙</span>
+      <span class="sun-moon-thumb"></span>
+    </button>
+  </div>
 
   <!-- PANTALLA DE ACCESO / REGISTRO -->
-  <div id="authSection" class="login-screen br-card w-full max-w-md border rounded-3xl p-7 shadow-xl space-y-6">
-    <div class="flex items-center justify-between gap-2">
-      <span class="text-[11px] font-semibold text-slate-300">Tema de pantalla</span>
-      <button type="button" id="themeSwitchAuth" role="switch" aria-checked="false"
-        aria-label="Cambiar entre modo día y modo nocturno" onclick="toggleThemeMode()"
-        class="sun-moon-switch" title="Alternar Día (Sol) / Noche (Luna)">
-        <span class="sun-moon-icon">☀️</span>
-        <span class="sun-moon-icon">🌙</span>
-        <span class="sun-moon-thumb"></span>
-      </button>
-    </div>
-
-    <header class="brand-header text-center space-y-3">
-      <div class="brand-icon car-glide w-24 h-24 bg-white border border-slate-200 rounded-2xl mx-auto flex items-center justify-center shadow-md p-2 overflow-hidden relative">
+  <div id="authSection" class="login-screen">
+    <header class="brand-header">
+      <div class="brand-trail" aria-hidden="true"></div>
+      <div class="brand-icon car-glide p-1.5">
         <img src="logo-barry-rides.png" alt="Barry Rides"
           onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');"
           onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
-          class="w-full h-full object-contain">
-        <span class="hidden text-xl font-black tracking-tight text-slate-900">BR</span>
+          class="w-full h-full object-contain rounded-lg">
+        <!-- Fallback SVG con colores Barry Rides si no se carga el PNG -->
+        <svg class="hidden w-9 h-9 text-[#0f1e3a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 17H3a1 1 0 0 1-1-1v-4l2.4-5.2A2 2 0 0 1 6.2 5.5h11.6a2 2 0 0 1 1.8 1.3L22 12v4a1 1 0 0 1-1 1h-2" />
+          <circle cx="7" cy="17" r="2" fill="#2563eb" stroke="#0f1e3a" />
+          <circle cx="17" cy="17" r="2" fill="#f59e0b" stroke="#0f1e3a" />
+          <path d="M9 17h6" />
+          <path d="M4 12h16" />
+        </svg>
       </div>
       <div class="brand-text">
-        <h1 class="text-2xl font-bold text-white tracking-tight">BARRY RIDES</h1>
-        <p class="text-xs text-slate-300">Nos encargamos de tu movilidad</p>
+        <h1>Barry Rides</h1>
+        <p>Nos encargamos de tu movilidad</p>
       </div>
     </header>
 
-    <main class="auth-card space-y-4">
-      <div class="auth-tabs grid grid-cols-2 br-subcard p-1 rounded-xl border" role="tablist">
+    <main class="auth-card space-y-5">
+      <div class="auth-tabs" role="tablist">
         <button type="button" id="tabLogin" role="tab" onclick="switchAuthTab('login')"
-          class="tab active py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
-          Iniciar Sesión
+          class="tab active">
+          Iniciar sesión
         </button>
         <button type="button" id="tabRegister" role="tab" onclick="switchAuthTab('register')"
-          class="tab py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
-          Registrarse
+          class="tab">
+          Crear perfil
         </button>
       </div>
 
       <!-- Login -->
-      <form id="loginForm" class="auth-form space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-200 mb-1">Usuario o Correo</label>
-          <input type="text" id="loginUser" required placeholder="Ej. usuario@correo.com"
-            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-200 mb-1">Contraseña</label>
-          <input type="password" id="loginPass" required placeholder="••••••••"
-            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-        </div>
-        <button type="submit" id="btnLogin"
-          class="btn-primary w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-950/40 transition cursor-pointer">
-          Ingresar
+      <form id="loginForm" class="auth-form">
+        <label class="block">
+          <span class="auth-label">Correo electrónico</span>
+          <input type="text" id="loginUser" required placeholder="tu@correo.com" class="auth-input" />
+        </label>
+        <label class="block">
+          <span class="auth-label">Contraseña</span>
+          <input type="password" id="loginPass" required placeholder="••••••••" class="auth-input" />
+        </label>
+        <button type="submit" id="btnLogin" class="btn-primary mt-1">
+          Entrar a Barry Rides
         </button>
       </form>
 
       <!-- Registro -->
-      <form id="registerForm" class="auth-form space-y-3.5 hidden">
-        <div>
-          <label class="block text-xs font-semibold text-slate-200 mb-1">Nombre o Empresa *</label>
-          <input type="text" id="regName" required placeholder="Ej. Ana Gómez / Empresa XYZ"
-            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-        </div>
+      <form id="registerForm" class="auth-form hidden">
+        <label class="block">
+          <span class="auth-label">Nombre o Empresa *</span>
+          <input type="text" id="regName" required placeholder="Ej. Ana Gómez / Empresa XYZ" class="auth-input" />
+        </label>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-200 mb-1">Cédula o RIF *</label>
-            <input type="text" id="regIdDoc" required placeholder="Ej. V-12345678 o J-12345678-9"
-              class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm uppercase" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-200 mb-1">Número Telefónico *</label>
-            <input type="tel" id="regPhone" required placeholder="Ej. 04120000000"
-              class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-          </div>
+          <label class="block">
+            <span class="auth-label">Cédula o RIF *</span>
+            <input type="text" id="regIdDoc" required placeholder="Ej. V-12345678" class="auth-input uppercase" />
+          </label>
+          <label class="block">
+            <span class="auth-label">Número Telefónico *</span>
+            <input type="tel" id="regPhone" required placeholder="Ej. 04120000000" class="auth-input" />
+          </label>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-200 mb-1">Usuario o Correo *</label>
-          <input type="text" id="regUser" required placeholder="Ej. anagomez o correo@empresa.com"
-            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-        </div>
+        <label class="block">
+          <span class="auth-label">Usuario o Correo *</span>
+          <input type="text" id="regUser" required placeholder="tu@correo.com" class="auth-input" />
+        </label>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-200 mb-1">Contraseña *</label>
-          <input type="password" id="regPass" required minlength="4" placeholder="Tu contraseña"
-            class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-        </div>
+        <label class="block">
+          <span class="auth-label">Contraseña *</span>
+          <input type="password" id="regPass" required minlength="4" placeholder="••••••••" class="auth-input" />
+        </label>
 
-        <div class="flex items-start gap-2.5 br-subcard border rounded-xl p-3">
-          <input type="checkbox" id="regTerms" required class="mt-0.5 accent-amber-400 cursor-pointer" />
-          <label for="regTerms" class="text-xs text-slate-200 leading-snug cursor-pointer">
+        <div class="terms-box flex items-start gap-2.5 rounded-xl p-3">
+          <input type="checkbox" id="regTerms" required class="mt-0.5 accent-amber-500 cursor-pointer" />
+          <label for="regTerms" class="text-xs leading-snug cursor-pointer">
             Acepto los
-            <button type="button" onclick="openTermsModal()" class="text-amber-300 underline hover:text-amber-200 font-semibold">
+            <button type="button" onclick="openTermsModal()" class="text-amber-600 underline hover:text-amber-500 font-semibold">
               Términos y Condiciones
             </button>
             de Barry Rides.
           </label>
         </div>
 
-        <button type="submit" id="btnRegister"
-          class="btn-primary w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl shadow-lg shadow-amber-950/30 transition cursor-pointer">
-          Registrarme y Entrar
+        <button type="submit" id="btnRegister" class="btn-primary btn-amber mt-1">
+          Crear perfil y entrar
         </button>
       </form>
-    </main>
 
-    <div id="authError" class="hidden bg-red-500/15 border border-red-400/40 rounded-xl p-3 text-xs text-red-200 text-center"></div>
+      <div id="authError" class="hidden bg-red-500/10 border border-red-400/40 rounded-xl p-3 text-xs text-red-700 text-center"></div>
+    </main>
   </div>
 
   <!-- MODAL DE TÉRMINOS Y CONDICIONES -->
@@ -383,7 +629,6 @@
           </ul>
         </div>
       </div>
-
       <div class="pt-2 flex justify-end">
         <button type="button" onclick="acceptAndCloseTerms()"
           class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
@@ -1675,13 +1920,13 @@
       if (tab === "login") {
         loginForm.classList.remove("hidden");
         registerForm.classList.add("hidden");
-        tabLogin.className = "tab active py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer";
-        tabRegister.className = "tab py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
       } else {
         loginForm.classList.add("hidden");
         registerForm.classList.remove("hidden");
-        tabRegister.className = "tab active py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 transition cursor-pointer";
-        tabLogin.className = "tab py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
       }
     }
 
@@ -1728,6 +1973,8 @@
       currentClient = client;
       previousOrderSnapshots = {};
       document.getElementById("authSection").classList.add("hidden");
+      const authSwitchWrap = document.getElementById("themeSwitchAuthWrapper");
+      if (authSwitchWrap) authSwitchWrap.classList.add("hidden");
       document.getElementById("portalSection").classList.remove("hidden");
       applyThemeMode(currentThemeMode);
       renderClientAvatarAndName(client);
@@ -1749,6 +1996,8 @@
       previousOrderSnapshots = {};
       document.getElementById("portalSection").classList.add("hidden");
       document.getElementById("authSection").classList.remove("hidden");
+      const authSwitchWrap = document.getElementById("themeSwitchAuthWrapper");
+      if (authSwitchWrap) authSwitchWrap.classList.remove("hidden");
       document.getElementById("orderConfirmation").classList.add("hidden");
       document.getElementById("portalNotice").classList.add("hidden");
     }
@@ -2134,7 +2383,7 @@
           showAuthError("Error de conexión: " + err.message);
         } finally {
           btn.disabled = false;
-          btn.textContent = "Registrarme y Entrar";
+          btn.textContent = "Crear perfil y entrar";
         }
       });
 
@@ -2172,7 +2421,7 @@
           showAuthError("Error de conexión: " + err.message);
         } finally {
           btn.disabled = false;
-          btn.textContent = "Ingresar";
+          btn.textContent = "Entrar a Barry Rides";
         }
       });
 
@@ -2309,3 +2558,4 @@
   </script>
 </body>
 </html>
+
