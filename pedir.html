@@ -849,17 +849,13 @@
             <span id="clientAvatarFallback" class="text-sm font-extrabold text-amber-300">BR</span>
           </button>
           <div class="min-w-0">
-            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight truncate">
-              ¿A dónde nos movemos hoy?
-            </h2>
-            <p class="text-xs text-slate-300 truncate mt-0.5">
-              <strong id="clientIdentityName" class="text-white font-semibold">Cliente</strong>
-              <span class="mx-1 text-slate-500">·</span>
-              <span id="welcomeLabel">Cuenta activa</span>
-            </p>
-          </div>
-        </div>
-      </div>
+  <h2 id="clientIdentityName" class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight truncate">
+    Cliente
+  </h2>
+  <p id="welcomeLabel" class="text-xs text-slate-300 truncate mt-0.5">
+    Cuenta activa
+  </p>
+</div>
 
       <!-- Navegación rápida superior: Pedir / Mi Perfil / Mis Solicitudes -->
       <nav class="grid grid-cols-3 gap-2 pt-0.5" aria-label="Secciones de la cuenta">
@@ -918,7 +914,7 @@
       <div id="viewOrder" class="space-y-5">
         <!-- BOTONES DE SERVICIOS DISPONIBLES -->
         <div class="space-y-2.5">
-          <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-300">Servicios disponibles</p>
+          <p class="text-sm sm:text-base font-extrabold text-white text-center">¿A dónde nos movemos hoy?</p>
           <div class="grid grid-cols-3 gap-2.5 sm:gap-3" role="group" aria-label="Seleccionar tipo de servicio">
             <button type="button" id="tileTraslados" onclick="openOrderWizard('Traslados')"
               class="service-tile active border">
