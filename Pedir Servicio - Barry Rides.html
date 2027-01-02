@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedir Servicio - Barry Rides</title>
+
+  <!-- Open Graph (WhatsApp, Facebook, Telegram, LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Barry Rides" />
+  <meta property="og:title" content="Barry Rides — Pedir Servicio" />
+  <meta property="og:description" content="Nos encargamos de tu movilidad. Solicita traslados, delivery y encomiendas en segundos." />
+  <meta property="og:url" content="https://barryrides.github.io/Barry-Rides/pedir.html" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/barryrides/Barry-Rides/refs/heads/main/IMG-20261231-WA0000.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Barry Rides — Pedir Servicio" />
+  <meta name="twitter:description" content="Nos encargamos de tu movilidad. Solicita traslados, delivery y encomiendas en segundos." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/barryrides/Barry-Rides/refs/heads/main/IMG-20261231-WA0000.jpg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    /* Flotar arriba y abajo */
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes trailPulse {
+      0%, 100% { opacity: 0.55; transform: translateY(-50%) scaleX(1); }
+      50% { opacity: 0.95; transform: translateY(-50%) scaleX(1.08); }
+    }
+
+    /* Líneas en movimiento de fondo */
+    @keyframes flowLine {
+      0% { transform: translateX(-120%); opacity: 0; }
+      12% { opacity: var(--line-opacity, 0.55); }
+      85% { opacity: var(--line-opacity, 0.55); }
+      100% { transform: translateX(120vw); opacity: 0; }
+    }
+
+    .car-glide {
+      animation: floatLogo 3s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    /* Fondo degradado con colores de marca Barry Rides */
+    body.modo-perla-azul {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 42%),
+        radial-gradient(circle at 85% 82%, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0) 38%),
+        linear-gradient(155deg, #071636 0%, #0d2557 42%, #0f1e3a 75%, #060e21 100%);
+      color: #f8fafc;
+    }
+    body.modo-nocturno-ejecutivo {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.12) 0%, rgba(56, 189, 248, 0) 40%),
+        radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.08) 0%, rgba(251, 191, 36, 0) 36%),
+        linear-gradient(155deg, #030712 0%, #071126 48%, #0a152e 82%, #040814 100%);
+      color: #e2e8f0;
+    }
+
+    /* Contenedor de líneas animadas en el fondo */
+    .bg-lines {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .speed-line {
+      position: absolute;
+      left: 0;
+      height: var(--line-h, 2px);
+      width: var(--line-w, 220px);
+      border-radius: 9999px;
+      background: var(--line-bg);
+      filter: blur(var(--line-blur, 0px));
+      transform: translateX(-120%);
+      animation: flowLine var(--line-dur, 7s) linear infinite;
+      animation-delay: var(--line-delay, 0s);
+      will-change: transform, opacity;
+    }
+
+    .l1 { top: 9%;  --line-w: 240px; --line-h: 2px; --line-dur: 7.5s; --line-delay: -1s;  --line-opacity: 0.55; --line-bg: linear-gradient(90deg, transparent, rgba(56,189,248,0.85), transparent); }
+    .l2 { top: 18%; --line-w: 160px; --line-h: 1.5px; --line-dur: 5.5s; --line-delay: -3.2s; --line-opacity: 0.4;  --line-bg: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); }
+    .l3 { top: 27%; --line-w: 320px; --line-h: 2.5px; --line-dur: 9s;   --line-delay: -2s;  --line-opacity: 0.45; --line-blur: 0.5px; --line-bg: linear-gradient(90deg, transparent, rgba(37,99,235,0.9), rgba(56,189,248,0.9), transparent); }
+    .l4 { top: 36%; --line-w: 140px; --line-h: 1.5px; --line-dur: 6s;   --line-delay: -4.4s; --line-opacity: 0.5;  --line-bg: linear-gradient(90deg, transparent, rgba(251,191,36,0.75), transparent); }
+    .l5 { top: 48%; --line-w: 280px; --line-h: 2px; --line-dur: 8.2s; --line-delay: -5.5s; --line-opacity: 0.35; --line-bg: linear-gradient(90deg, transparent, rgba(56,189,248,0.75), transparent); }
+    .l6 { top: 61%; --line-w: 200px; --line-h: 1.5px; --line-dur: 6.4s; --line-delay: -1.8s; --line-opacity: 0.4;  --line-bg: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent); }
+    .l7 { top: 73%; --line-w: 340px; --line-h: 2.5px; --line-dur: 10s;  --line-delay: -6.2s; --line-opacity: 0.42; --line-blur: 0.6px; --line-bg: linear-gradient(90deg, transparent, rgba(245,158,11,0.65), rgba(251,191,36,0.75), transparent); }
+    .l8 { top: 84%; --line-w: 220px; --line-h: 2px; --line-dur: 7.2s; --line-delay: -3.7s; --line-opacity: 0.5;  --line-bg: linear-gradient(90deg, transparent, rgba(59,130,246,0.9), transparent); }
+    .l9 { top: 92%; --line-w: 180px; --line-h: 1.5px; --line-dur: 5.8s; --line-delay: -0.6s; --line-opacity: 0.38; --line-bg: linear-gradient(90deg, transparent, rgba(56,189,248,0.7), transparent); }
+
+    /* Estructura de acceso y marca */
+    .login-screen {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 26rem;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    .brand-header {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 0.95rem;
+      text-align: left;
+      width: 100%;
+    }
+
+    .brand-trail {
+      position: absolute;
+      left: -22rem;
+      right: 54%;
+      top: 50%;
+      height: 10px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0) 0%, rgba(37, 99, 235, 0.32) 65%, rgba(56, 189, 248, 0.72) 100%);
+      filter: blur(4px);
+      border-radius: 9999px;
+      pointer-events: none;
+      transform-origin: right center;
+      animation: trailPulse 3s ease-in-out infinite;
+    }
+
+    .brand-icon {
+      position: relative;
+      z-index: 1;
+      width: 3.9rem;
+      height: 3.9rem;
+      border-radius: 1.05rem;
+      background: #ffffff;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.42), 0 0 0 4px rgba(56, 189, 248, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-text h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .brand-text p {
+      font-size: 0.8125rem;
+      color: rgba(186, 230, 253, 0.9);
+      margin-top: 0.2rem;
+    }
+
+    /* Tarjeta blanca de acceso */
+    .auth-card {
+      width: 100%;
+      background-color: #ffffff;
+      border-radius: 1.75rem;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(3, 10, 26, 0.48);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+    .modo-nocturno-ejecutivo .auth-card {
+      background-color: rgba(14, 22, 38, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid #1e355e;
+      color: #f1f5f9;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.25rem;
+      background-color: #f1f5f9;
+      padding: 0.3rem;
+      border-radius: 1rem;
+    }
+    .modo-nocturno-ejecutivo .auth-tabs {
+      background-color: #090f1d;
+      border: 1px solid #1c2942;
+    }
+
+    .auth-tabs .tab {
+      padding: 0.65rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      color: #64748b;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .auth-tabs .tab:hover {
+      color: #0f1e3a;
+    }
+    .auth-tabs .tab.active {
+      background-color: #ffffff;
+      color: #0f1e3a;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(15, 30, 58, 0.1);
+    }
+    .modo-nocturno-ejecutivo .auth-tabs .tab {
+      color: #94a3b8;
+    }
+    .modo-nocturno-ejecutivo .auth-tabs .tab:hover {
+      color: #ffffff;
+    }
+    .modo-nocturno-ejecutivo .auth-tabs .tab.active {
+      background-color: #162a4d;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .auth-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 0.4rem;
+    }
+    .modo-nocturno-ejecutivo .auth-label {
+      color: #cbd5e1;
+    }
+
+    .auth-input {
+      width: 100%;
+      background-color: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.875rem;
+      padding: 0.78rem 1rem;
+      font-size: 0.875rem;
+      color: #0f172a;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .auth-input::placeholder {
+      color: #94a3b8;
+    }
+    .auth-input:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .modo-nocturno-ejecutivo .auth-input {
+      background-color: #070c17;
+      border-color: #1e355e;
+      color: #f1f5f9;
+    }
+    .modo-nocturno-ejecutivo .auth-input:focus {
+      background-color: #0a1428;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.85rem 1rem;
+      border-radius: 0.875rem;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.34);
+      transition: transform 0.12s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      box-shadow: 0 10px 22px rgba(245, 158, 11, 0.3);
+    }
+
+    .terms-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+    }
+    .modo-nocturno-ejecutivo .terms-box {
+      background-color: #090f1d;
+      border-color: #1e355e;
+      color: #cbd5e1;
+    }
+
+    /* MODO 1: BLANCO PERLADO CON FRENTE AZUL (PORTAL INTERNO) */
+    .modo-perla-azul .br-card {
+      background-color: #0f1e3a;
+      border-color: #1e355e;
+      color: #f8fafc;
+    }
+    .modo-perla-azul .br-subcard {
+      background-color: #0a1428;
+      border-color: #192d50;
+    }
+    .modo-perla-azul .br-input {
+      background-color: #081020;
+      border-color: #243f6e;
+      color: #f8fafc;
+    }
+    .modo-perla-azul .br-input::placeholder {
+      color: #7c93b8;
+    }
+    .modo-perla-azul .br-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+    .modo-perla-azul .br-hover:hover {
+      background-color: #132442;
+    }
+    .modo-perla-azul .br-divider {
+      border-color: #1e355e;
+    }
+
+    /* MODO 2: NOCTURNO EJECUTIVO (PORTAL INTERNO) */
+    .modo-nocturno-ejecutivo .br-card {
+      background-color: #0e1626;
+      border-color: #1c2942;
+      color: #e2e8f0;
+    }
+    .modo-nocturno-ejecutivo .br-subcard {
+      background-color: #090f1d;
+      border-color: #182338;
+    }
+    .modo-nocturno-ejecutivo .br-input {
+      background-color: #070c17;
+      border-color: #1e2d48;
+      color: #f1f5f9;
+    }
+    .modo-nocturno-ejecutivo .br-input::placeholder {
+      color: #64748b;
+    }
+    .modo-nocturno-ejecutivo .br-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+    .modo-nocturno-ejecutivo .br-hover:hover {
+      background-color: #132038;
+    }
+    .modo-nocturno-ejecutivo .br-divider {
+      border-color: #1c2942;
+    }
+
+    /* BOTÓN CÁPSULA SOL / LUNA */
+    .sun-moon-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 56px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      background-color: rgba(8, 16, 32, 0.55);
+      backdrop-filter: blur(8px);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+    }
+    .sun-moon-switch[aria-checked="true"] {
+      background-color: rgba(15, 23, 42, 0.72);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .sun-moon-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #38bdf8;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .sun-moon-switch[aria-checked="true"] .sun-moon-thumb {
+      transform: translateX(28px);
+      background-color: #fbbf24;
+    }
+    .sun-moon-icon {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* Tarjetas de selección de servicio en el dashboard */
+    .service-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 1rem 0.5rem;
+      border-radius: 1.25rem;
+      border-width: 1px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .service-tile-icon {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .service-tile.active {
+      background: linear-gradient(145deg, #2563eb 0%, #1d4ed8 100%);
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #ffffff;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.38);
+      transform: translateY(-2px);
+    }
+    .service-tile.active .service-tile-icon {
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+    .service-tile:not(.active) .service-tile-icon {
+      background-color: rgba(56, 189, 248, 0.08);
+      color: #bae6fd;
+    }
+
+    #portalSection {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden { display: none !important; }
+
+    /* SPLASH SCREEN DE INICIO - BARRY RIDES (FONDO PERLA DE ALTO CONTRASTE) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 48%, #dbeafe 85%, #cbd5e1 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      animation: subirTelon 0.75s cubic-bezier(0.77, 0, 0.175, 1) 2.10s forwards;
+    }
+    body.modo-nocturno-ejecutivo #splash-screen {
+      background:
+        radial-gradient(circle at 50% 42%, #f8fafc 0%, #e2e8f0 55%, #cbd5e1 100%);
+    }
+    .splash-content {
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 24px;
+    }
+    .splash-logo-img {
+      width: 240px;
+      max-width: 74vw;
+      height: auto;
+      opacity: 0;
+      transform: scale(0.9);
+      filter: drop-shadow(0 12px 28px rgba(15, 30, 58, 0.18));
+      animation: logoZoomFade 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.10s forwards;
+    }
+    .splash-line-track {
+      width: 210px;
+      max-width: 70vw;
+      height: 3.5px;
+      margin: 18px auto 14px auto;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(15, 30, 58, 0.12);
+    }
+    .splash-line {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #0b63ce 0%, #2563eb 65%, #f59e0b 100%);
+      border-radius: 999px;
+      box-shadow: 0 0 14px rgba(37, 99, 235, 0.45);
+      animation: dibujarRuta 0.80s cubic-bezier(0.65, 0, 0.35, 1) 0.65s forwards;
+    }
+    .splash-slogan {
+      color: #0f1e3a;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      margin: 0;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.70s ease-out 1.05s forwards;
+    }
+    @keyframes logoZoomFade { to { opacity: 1; transform: scale(1); } }
+    @keyframes dibujarRuta { to { width: 100%; } }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes subirTelon { to { transform: translateY(-100%); visibility: hidden; pointer-events: none; } }
+  </style>
+</head>
+<body class="modo-perla-azul min-h-screen flex items-center justify-center p-4 overflow-x-hidden">
+  <!-- SPLASH SCREEN DE INICIO -->
+  <div id="splash-screen">
+    <div class="splash-content">
+      <img src="https://raw.githubusercontent.com/barryrides/Barry-Rides/refs/heads/main/logo-br-rides.PNG" alt="Barry Rides" class="splash-logo-img" />
+      <div class="splash-line-track">
+        <div class="splash-line"></div>
+      </div>
+      <p class="splash-slogan">Nos encargamos de tu movilidad</p>
+    </div>
+  </div>
+
+
+  <!-- LÍNEAS ANIMADAS EN EL FONDO (COLORES BARRY RIDES) -->
+  <div class="bg-lines" aria-hidden="true">
+    <span class="speed-line l1"></span>
+    <span class="speed-line l2"></span>
+    <span class="speed-line l3"></span>
+    <span class="speed-line l4"></span>
+    <span class="speed-line l5"></span>
+    <span class="speed-line l6"></span>
+    <span class="speed-line l7"></span>
+    <span class="speed-line l8"></span>
+    <span class="speed-line l9"></span>
+  </div>
+
+  <!-- Interruptor Día / Noche discreto en la esquina superior derecha (pantalla de login) -->
+  <div id="themeSwitchAuthWrapper" class="fixed top-4 right-4 z-30">
+    <button type="button" id="themeSwitchAuth" role="switch" aria-checked="false"
+      aria-label="Cambiar entre modo día y modo nocturno" onclick="toggleThemeMode()"
+      class="sun-moon-switch" title="Alternar Día (Sol) / Noche (Luna)">
+      <span class="sun-moon-icon">☀️</span>
+      <span class="sun-moon-icon">🌙</span>
+      <span class="sun-moon-thumb"></span>
+    </button>
+  </div>
+
+  <!-- PANTALLA DE ACCESO / REGISTRO -->
+  <div id="authSection" class="login-screen">
+    <header class="brand-header">
+      <div class="brand-trail" aria-hidden="true"></div>
+      <div class="brand-icon car-glide p-1.5">
+        <img src="https://raw.githubusercontent.com/barryrides/Barry-Rides/refs/heads/main/logo-br-rides.PNG" alt="Barry Rides"
+          onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');"
+          onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+          class="w-full h-full object-contain rounded-lg">
+        <svg class="hidden w-9 h-9 text-[#0f1e3a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 17H3a1 1 0 0 1-1-1v-4l2.4-5.2A2 2 0 0 1 6.2 5.5h11.6a2 2 0 0 1 1.8 1.3L22 12v4a1 1 0 0 1-1 1h-2" />
+          <circle cx="7" cy="17" r="2" fill="#2563eb" stroke="#0f1e3a" />
+          <circle cx="17" cy="17" r="2" fill="#f59e0b" stroke="#0f1e3a" />
+          <path d="M9 17h6" />
+          <path d="M4 12h16" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Barry Rides</h1>
+        <p>Nos encargamos de tu movilidad</p>
+      </div>
+    </header>
+
+    <main class="auth-card space-y-5">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tabLogin" role="tab" onclick="switchAuthTab('login')" class="tab active">
+          Iniciar sesión
+        </button>
+        <button type="button" id="tabRegister" role="tab" onclick="switchAuthTab('register')" class="tab">
+          Crear perfil
+        </button>
+      </div>
+
+      <!-- Login -->
+      <form id="loginForm" class="auth-form">
+        <label class="block">
+          <span class="auth-label">Correo electrónico</span>
+          <input type="text" id="loginUser" required placeholder="tu@correo.com" class="auth-input" />
+        </label>
+        <label class="block">
+          <span class="auth-label">Contraseña</span>
+          <input type="password" id="loginPass" required placeholder="••••••••" class="auth-input" />
+        </label>
+        <button type="submit" id="btnLogin" class="btn-primary mt-1">
+          Entrar a Barry Rides
+        </button>
+      </form>
+
+      <!-- Registro -->
+      <form id="registerForm" class="auth-form hidden">
+        <label class="block">
+          <span class="auth-label">Nombre o Empresa *</span>
+          <input type="text" id="regName" required placeholder="Ej. Ana Gómez / Empresa XYZ" class="auth-input" />
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block">
+            <span class="auth-label">Cédula o RIF *</span>
+            <input type="text" id="regIdDoc" required placeholder="Ej. V-12345678" class="auth-input uppercase" />
+          </label>
+          <label class="block">
+            <span class="auth-label">Número Telefónico *</span>
+            <input type="tel" id="regPhone" required placeholder="Ej. 04120000000" class="auth-input" />
+          </label>
+        </div>
+
+        <label class="block">
+          <span class="auth-label">Usuario o Correo *</span>
+          <input type="text" id="regUser" required placeholder="tu@correo.com" class="auth-input" />
+        </label>
+
+        <label class="block">
+          <span class="auth-label">Contraseña *</span>
+          <input type="password" id="regPass" required minlength="4" placeholder="••••••••" class="auth-input" />
+        </label>
+
+        <div class="terms-box flex items-start gap-2.5 rounded-xl p-3">
+          <input type="checkbox" id="regTerms" required class="mt-0.5 accent-amber-500 cursor-pointer" />
+          <label for="regTerms" class="text-xs leading-snug cursor-pointer">
+            Acepto los
+            <button type="button" onclick="openTermsModal()" class="text-amber-600 underline hover:text-amber-500 font-semibold">
+              Términos y Condiciones
+            </button>
+            de Barry Rides.
+          </label>
+        </div>
+
+        <button type="submit" id="btnRegister" class="btn-primary btn-amber mt-1">
+          Crear perfil y entrar
+        </button>
+      </form>
+
+      <div id="authError" class="hidden bg-red-500/10 border border-red-400/40 rounded-xl p-3 text-xs text-red-700 text-center"></div>
+    </main>
+  </div>
+
+  <!-- MODAL DE TÉRMINOS Y CONDICIONES -->
+  <div id="termsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+    <div class="br-card w-full max-w-2xl border rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b br-divider pb-3">
+        <h3 class="text-base font-bold text-white">Términos y Condiciones — Barry Rides</h3>
+        <button type="button" onclick="closeTermsModal()" class="text-xs text-slate-300 hover:text-white cursor-pointer">Cerrar</button>
+      </div>
+      <div id="termsBody" class="max-h-80 overflow-y-auto text-xs text-slate-200 space-y-3 leading-relaxed pr-2">
+        <div class="space-y-1">
+          <p class="font-bold text-white text-sm">TÉRMINOS Y CONDICIONES DE USO Y SERVICIO — BARRY RIDES</p>
+          <p class="text-slate-300">Última actualización: Noviembre de 2026<br>Ámbito de aplicación: República Bolivariana de Venezuela</p>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-white">1. Aceptación de los Términos</p>
+          <p>Al solicitar, contratar o utilizar cualquiera de los servicios de BARRY RIDES (en adelante, "LA EMPRESA"), ya sea a través de nuestros canales de atención, mensajería directa, plataformas web o formularios de despacho, el USUARIO o REMITENTE (en adelante, "EL CLIENTE") acepta de manera plena y sin reservas los presentes Términos y Condiciones.</p>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-white">2. Servicios Ofrecidos</p>
+          <p>BARRY RIDES presta servicios de movilidad y logística urbana/interurbana dentro del territorio de la República Bolivariana de Venezuela, principalmente mediante flota motorizada y/o unidades asignadas, abarcando las siguientes modalidades:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Traslados:</strong> Servicio de movilidad y transporte de pasajeros desde un punto de origen a un punto de destino acordado previamente.</li>
+            <li><strong>Delivery:</strong> Retiro y entrega rápida de alimentos, compras, pedidos o productos adquiridos en comercios, restaurantes o establecimientos afiliados/indicados por EL CLIENTE.</li>
+            <li><strong>Encomiendas:</strong> Recepción, traslado y entrega de paquetes, documentos, sobres o bultos entre un remitente y un destinatario designado.</li>
+          </ul>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-white">3. Condiciones Operativas por Servicio</p>
+          <p class="font-semibold text-white">3.1. Traslados</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>EL CLIENTE debe encontrarse disponible en el punto de recogida a la hora coordinada y proporcionar una dirección clara y segura.</li>
+            <li>Los conductores/operadores se reservan el derecho de rechazar o finalizar el traslado si el pasajero presenta conductas agresivas, estado de embriaguez o intoxicación que comprometa la seguridad vial, o si intenta transportar objetos peligrosos o ilícitos.</li>
+            <li>El uso de casco y demás elementos de seguridad exigidos por la normativa de tránsito vigente es obligatorio cuando aplique.</li>
+          </ul>
+          <p class="font-semibold text-white pt-1">3.2. Delivery</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>EL CLIENTE es responsable de verificar las características, disponibilidad y condiciones del pedido con el comercio o proveedor correspondiente, salvo que se haya pactado expresamente una gestión de compra específica.</li>
+            <li>BARRY RIDES no se responsabiliza por el sabor, temperatura, estado interno o calidad de manufactura de alimentos o productos sellados de fábrica, siempre que el transporte se haya realizado con diligencia razonable y dentro de los parámetros operativos habituales.</li>
+          </ul>
+          <p class="font-semibold text-white pt-1">3.3. Encomiendas</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Todo envío debe estar debidamente embalado, cerrado y rotulado con los datos completos del remitente y del destinatario (nombre, teléfono, dirección exacta y referencias).</li>
+            <li>EL CLIENTE acepta expresamente la Declaración Jurada de Contenido y Descargo de Responsabilidad contenida en la Sección 7 de este documento.</li>
+          </ul>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-white">4. Tarifas, Facturación y Pagos</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Las tarifas se calculan y comunican antes o al momento de confirmar la orden de servicio, según distancia, modalidad, tiempo de espera, complejidad o acuerdos especiales.</li>
+            <li><strong>Modalidades de pago:</strong> BARRY RIDES admite los medios de pago habilitados y acordados con EL CLIENTE (incluyendo, según corresponda, transferencias, Pago Móvil, efectivo u otras modalidades vigentes, así como cuentas corporativas o convenios previamente pactados).</li>
+            <li>En servicios con crédito, corte o convenios/cuentas corporativas, EL CLIENTE se obliga a cumplir con los plazos y condiciones de facturación y pago acordados. El retraso en los pagos podrá suspender nuevas asignaciones hasta regularizar el saldo.</li>
+          </ul>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-white">5. Tiempos de Espera, Cancelaciones y Reprogramaciones</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Los tiempos estimados de llegada y entrega son referenciales y pueden variar por condiciones de tráfico, clima, fallas eléctricas o de conectividad, bloqueos o situaciones de fuerza mayor.</li>
+            <li>Tiempos de espera prolongados en el punto de origen o destino, así como cancelaciones realizadas una vez que la unidad ya se ha desplazado o asignado, podrán generar cargos adicionales o de cancelación previamente informados.</li>
+            <li>En caso de que el destinatario de una encomienda o delivery no se encuentre o rechace la recepción sin justificación válida, se coordinará un retorno o reintento bajo las condiciones tarifarias aplicables.</li>
+          </ul>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-white">6. Limitación General de Responsabilidad</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>BARRY RIDES actúa con diligencia en la coordinación y ejecución logística de los servicios solicitados, pero no será responsable por retrasos, interrupciones o daños derivados de caso fortuito o fuerza mayor (incluyendo fallas de servicios públicos, condiciones climáticas adversas, congestión vial o actuaciones de terceros ajenos a la operación).</li>
+            <li>En envíos de encomiendas o delivery, cualquier observación visible sobre el estado externo del paquete o derrames evidentes deberá reportarse al momento de la entrega.</li>
+          </ul>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-white">7. DECLARACIÓN JURADA DE CONTENIDO Y DESCARGO DE RESPONSABILIDAD</p>
+          <p>El REMITENTE declara bajo fe de juramento que el paquete o encomienda entregado a BARRY RIDES contiene única y exclusivamente los artículos lícitos descritos en la presente guía/orden de servicio, los cuales son de su legítima propiedad o tenencia y cumplen con la legislación vigente de la República Bolivariana de Venezuela.</p>
+          <p>Queda estrictamente prohibido el envío de sustancias estupefacientes o psicotrópicas, armas, municiones, explosivos, dinero en efectivo, mercancía de contrabando, bienes provenientes de delitos, materiales peligrosos o cualquier otro artículo de tenencia o circulación ilícita.</p>
+          <p>BARRY RIDES y sus conductores/repartidores actúan únicamente como intermediarios logísticos de buena fe y no tienen la obligación ni la facultad de violar la privacidad de los paquetes cerrados, salvo sospecha fundada o requerimiento de autoridad competente. En consecuencia, el REMITENTE asume la total y exclusiva responsabilidad civil, administrativa y penal por el contenido del envío, eximiendo expresamente a BARRY RIDES, a sus directivos y a los conductores afiliados o empleados de cualquier sanción, multa, retención de vehículos o proceso judicial derivado de la falsedad, omisión o incumplimiento de esta declaración. El REMITENTE se obliga a indemnizar y mantener indemne a la empresa por cualquier daño, perjuicio o gasto legal ocasionado por dicho incumplimiento.</p>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-white">8. Datos de Contacto y Atención</p>
+          <p>Para consultas, reportes de servicio, gestión de cuentas o reclamaciones relacionadas con una orden específica, EL CLIENTE puede comunicarse a través de los canales oficiales de atención de BARRY RIDES, indicando el código o referencia de la orden de servicio.</p>
+        </div>
+        <div class="space-y-1">
+          <p class="font-bold text-white">9. Modificaciones y Ley Aplicable</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>BARRY RIDES podrá actualizar estos Términos y Condiciones en cualquier momento para adaptarlos a cambios operativos o legales; la versión vigente regirá para los servicios solicitados a partir de su publicación o comunicación.</li>
+            <li>Estos Términos y Condiciones se rigen por las leyes de la República Bolivariana de Venezuela.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="acceptAndCloseTerms()"
+          class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+          Entendido y Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POP-UP DIARIO DE BIENVENIDA -->
+  <div id="dailyWelcomeModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/70 backdrop-blur-[2px] p-4">
+    <div class="br-card w-full max-w-lg border rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b br-divider pb-3.5">
+        <div class="space-y-1">
+          <p class="text-base font-bold text-white">¡Hola! 👋 ¿Cómo va tu día?</p>
+          <p class="text-xs text-slate-200 leading-relaxed">
+            En Barry Rides nos encargamos de tu movilidad al 100% elige la modalidad que usaras hoy:
+          </p>
+        </div>
+        <button type="button" onclick="closeDailyWelcomeModal()" title="Cerrar"
+          class="br-hover text-slate-300 hover:text-white text-sm px-2 py-1 rounded-lg transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <button type="button" onclick="selectDailyMode('Traslados')"
+          class="br-subcard br-hover w-full text-left border hover:border-sky-400/50 rounded-2xl p-3.5 transition cursor-pointer block">
+          <span class="font-bold text-white block">🚗 Traslados: <span class="font-normal text-slate-200">Viaja seguro y cómodo a tus reuniones.</span></span>
+        </button>
+
+        <button type="button" onclick="selectDailyMode('Delivery')"
+          class="br-subcard br-hover w-full text-left border hover:border-sky-400/50 rounded-2xl p-3.5 transition cursor-pointer block">
+          <span class="font-bold text-white block">📦 Delivery: <span class="font-normal text-slate-200">Entregas rápidas y seguras para tus clientes.</span></span>
+        </button>
+
+        <button type="button" onclick="selectDailyMode('Encomiendas')"
+          class="br-subcard br-hover w-full text-left border hover:border-amber-400/50 rounded-2xl p-3.5 transition cursor-pointer block">
+          <span class="font-bold text-white block">📋 Encomiendas: <span class="font-normal text-slate-200">Envía documentos o paquetes sin complicaciones.</span></span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <span class="text-xs font-semibold text-slate-100">¿Cuál activamos hoy?</span>
+        <button type="button" onclick="closeDailyWelcomeModal()"
+          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+          Continuar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE PEDIDO Y SEGUIMIENTO (NUEVO DASHBOARD) -->
+  <div id="portalSection" class="br-card hidden w-full max-w-2xl border rounded-3xl overflow-hidden shadow-2xl">
+    <!-- CABECERA SUPERIOR DEL DASHBOARD -->
+    <div class="br-subcard border-b br-divider px-5 sm:px-6 pt-5 pb-5 space-y-4">
+      <!-- Fila 1: Marca + controles -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 bg-white rounded-lg p-1 flex items-center justify-center overflow-hidden relative shrink-0 shadow-sm">
+            <img src="https://raw.githubusercontent.com/barryrides/Barry-Rides/refs/heads/main/logo-br-rides.PNG" alt="BARRY RIDES"
+              onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+              class="w-full h-full object-contain">
+            <span class="hidden text-[10px] font-black text-slate-900">BR</span>
+          </div>
+          <span class="text-xs font-black tracking-[0.14em] text-amber-400 uppercase">Barry Rides</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="themeSwitchPortal" role="switch" aria-checked="false"
+            aria-label="Cambiar entre modo día y modo nocturno" onclick="toggleThemeMode()"
+            class="sun-moon-switch" title="Alternar Día (Sol) / Noche (Luna)">
+            <span class="sun-moon-icon">☀️</span>
+            <span class="sun-moon-icon">🌙</span>
+            <span class="sun-moon-thumb"></span>
+          </button>
+          <button type="button" onclick="refreshClientOrders()" title="Recargar solicitudes"
+            class="br-card br-hover w-8 h-8 flex items-center justify-center text-sm text-slate-200 hover:text-white border hover:border-sky-400/50 rounded-xl transition cursor-pointer">
+            ↻
+          </button>
+          <button type="button" onclick="logoutClient()" title="Cerrar sesión"
+            class="br-card br-hover text-[11px] font-semibold text-slate-300 hover:text-red-300 border hover:border-red-400/40 px-2.5 py-1.5 rounded-xl transition cursor-pointer">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <!-- Fila 2: Saludo + Nombre/Avatar + Navegación superior (Perfil / Mis Solicitudes) -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0 flex items-center gap-3">
+          <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+          <button type="button" onclick="document.getElementById('avatarFileInput').click()" title="Cambiar foto de perfil"
+            class="w-12 h-12 rounded-full bg-[#162a4d] border-2 border-amber-400/50 hover:border-amber-300 overflow-hidden flex items-center justify-center shrink-0 transition cursor-pointer">
+            <img id="clientAvatarImg" alt="Avatar del cliente" class="hidden w-full h-full object-cover" />
+            <span id="clientAvatarFallback" class="text-sm font-extrabold text-amber-300">BR</span>
+          </button>
+          <div class="min-w-0">
+            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight truncate">
+              ¿A dónde nos movemos hoy?
+            </h2>
+            <p class="text-xs text-slate-300 truncate mt-0.5">
+              <strong id="clientIdentityName" class="text-white font-semibold">Cliente</strong>
+              <span class="mx-1 text-slate-500">·</span>
+              <span id="welcomeLabel">Cuenta activa</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación rápida superior: Pedir / Mi Perfil / Mis Solicitudes -->
+      <nav class="grid grid-cols-3 gap-2 pt-0.5" aria-label="Secciones de la cuenta">
+        <button type="button" id="navOrder" onclick="switchPortalView('order')"
+          class="px-3 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white border border-sky-400/50 transition cursor-pointer text-center">
+          Pedir
+        </button>
+        <button type="button" id="navProfile" onclick="switchPortalView('profile')"
+          class="br-card br-hover px-3 py-2 text-xs font-bold rounded-xl text-slate-200 hover:text-white border transition cursor-pointer text-center">
+          Mi Perfil
+        </button>
+        <button type="button" id="navHistory" onclick="switchPortalView('history')"
+          class="br-card br-hover px-3 py-2 text-xs font-bold rounded-xl text-slate-200 hover:text-white border transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span class="truncate">Mis Solicitudes</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-[#162a4d] text-[10px] font-bold text-amber-300 shrink-0" id="completedCountBadge">0</span>
+        </button>
+      </nav>
+
+      <!-- Barra superior de Ubicación Actual (siempre primera opción) -->
+      <div class="br-input border rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+              <circle cx="12" cy="11" r="2.2" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ubicación actual</span>
+            <p id="currentLocationBarText" class="text-xs font-semibold text-white truncate">Detectando ubicación actual...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="applyDetectedLocationToOrigin()" title="Usar como origen"
+            class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-sky-400/35 text-[11px] font-bold text-sky-200 transition cursor-pointer">
+            Usar
+          </button>
+          <button type="button" onclick="detectCurrentLocationBar(true)" title="Actualizar GPS" aria-label="Actualizar ubicación GPS"
+            class="br-card br-hover w-8 h-8 rounded-lg border flex items-center justify-center text-amber-300 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+              <circle cx="12" cy="12" r="7" opacity="0.45" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUERPO PRINCIPAL DEL DASHBOARD -->
+    <main class="p-5 sm:p-6 space-y-5">
+      <div id="portalNotice" class="hidden rounded-2xl border p-3 text-xs"></div>
+
+      <!-- DESPLIEGUE: PEDIR SERVICIO -->
+      <div id="viewOrder" class="space-y-5">
+        <!-- BOTONES DE SERVICIOS DISPONIBLES -->
+        <div class="space-y-2.5">
+          <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-300">Servicios disponibles</p>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3" role="group" aria-label="Seleccionar tipo de servicio">
+            <button type="button" id="tileTraslados" onclick="openOrderWizard('Traslados')"
+              class="service-tile active border">
+              <span class="service-tile-icon">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 16l-4-4 4-4" />
+                  <path d="M3 12h14" />
+                  <path d="M17 8l4 4-4 4" />
+                  <path d="M21 12H7" />
+                </svg>
+              </span>
+              <span class="text-xs font-bold">Traslados</span>
+            </button>
+
+            <button type="button" id="tileDelivery" onclick="openOrderWizard('Delivery')"
+              class="service-tile br-subcard br-hover border text-slate-200 hover:border-sky-400/50">
+              <span class="service-tile-icon">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 7h12l1 13H5L6 7z" />
+                  <path d="M9 7a3 3 0 0 1 6 0" />
+                </svg>
+              </span>
+              <span class="text-xs font-bold">Delivery</span>
+            </button>
+
+            <button type="button" id="tileEncomiendas" onclick="openOrderWizard('Encomiendas')"
+              class="service-tile br-subcard br-hover border text-slate-200 hover:border-amber-400/50">
+              <span class="service-tile-icon">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                  <line x1="12" y1="22.08" x2="12" y2="12" />
+                </svg>
+              </span>
+              <span class="text-xs font-bold">Encomiendas</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="orderConfirmation" class="hidden bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-4 text-sm text-emerald-200"></div>
+
+        <!-- ESTADO DE LA SOLICITUD ACTUAL -->
+        <div class="border-t br-divider pt-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">Solicitudes Activas</h3>
+            <span class="text-[11px] text-slate-300">Se mueven a "Mis Solicitudes" al completarse</span>
+          </div>
+          <div id="activeOrdersList" class="space-y-2.5">
+            <p class="text-xs text-slate-300">Cargando solicitudes...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESPLIEGUE: MI PERFIL -->
+      <div id="viewProfile" class="hidden space-y-4">
+        <div class="br-subcard border rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b br-divider pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Mi Perfil</h3>
+              <p class="text-[11px] text-slate-300">Datos registrados bloqueados para proteger la integridad de tu cuenta</p>
+            </div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full br-card border text-amber-300">
+              Solo lectura
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-300 mb-1">Nombre</label>
+              <input type="text" id="cName" readonly
+                class="br-card w-full border rounded-xl px-3 py-2.5 text-sm text-slate-200 cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-300 mb-1">Número Telefónico</label>
+              <input type="tel" id="cPhone" readonly
+                class="br-card w-full border rounded-xl px-3 py-2.5 text-sm text-slate-200 cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-300 mb-1">Cédula / RIF</label>
+              <input type="text" id="cIdDoc" readonly
+                class="br-card w-full border rounded-xl px-3 py-2.5 text-sm text-slate-200 cursor-not-allowed" />
+            </div>
+          </div>
+
+          <div class="pt-1 flex justify-end">
+            <button type="button" onclick="document.getElementById('avatarFileInput').click()"
+              class="br-card br-hover text-xs font-semibold text-slate-100 hover:text-white border px-3.5 py-2 rounded-xl transition cursor-pointer">
+              Cambiar foto de perfil
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESPLIEGUE: MIS SOLICITUDES -->
+      <div id="viewHistory" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Mis Solicitudes Completadas</h3>
+          <span class="text-xs text-slate-300">Historial de servicios finalizados</span>
+        </div>
+        <div id="completedOrdersList" class="space-y-2.5">
+          <p class="text-xs text-slate-300">No hay solicitudes completadas aún.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Selector de Ubicación en Mapa -->
+  <div id="mapPickerModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/70 backdrop-blur-[2px] p-4">
+    <div class="br-card w-full max-w-2xl rounded-2xl border p-4 text-slate-100 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="mapPickerTitle" class="text-sm font-bold">Seleccionar ubicación exacta</h3>
+        <button type="button" onclick="closeMapPicker()" class="text-slate-300 hover:text-white text-sm px-2 py-1 cursor-pointer">Cerrar</button>
+      </div>
+      <div id="mapPickerCanvas" class="w-full h-72 rounded-xl overflow-hidden border br-divider"></div>
+      <div class="br-subcard rounded-xl border px-3 py-2">
+        <span class="block text-[10px] uppercase tracking-wider text-slate-300">Lugar seleccionado</span>
+        <span id="mapSelectedPlace" class="text-xs font-semibold text-amber-300">Toca el mapa o mueve el pin</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="mapSelectedCoords" class="text-[11px] text-slate-300">Ajusta el pin en el lugar deseado</span>
+        <div class="flex gap-2">
+          <button type="button" onclick="useCurrentGpsInPicker()" class="br-subcard br-hover px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Usar mi GPS</button>
+          <button type="button" onclick="confirmMapLocation()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white cursor-pointer">Confirmar punto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ASISTENTE PASO A PASO: SOLICITAR SERVICIO -->
+  <div id="orderWizardModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-[3px] flex items-center justify-center p-3 sm:p-4 z-50"
+    onclick="if(event.target === this) closeOrderWizard();">
+    <div class="br-card w-full max-w-lg border rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]" role="dialog" aria-modal="true" aria-labelledby="wizardStepTitle">
+      <!-- Encabezado del asistente -->
+      <div class="p-4 sm:p-5 border-b br-divider space-y-3 shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="wizardStepCounter" class="inline-block text-[10px] font-bold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-blue-600/25 text-sky-300 border border-sky-400/35">
+                Paso 1 de 2
+              </span>
+              <span id="wizardServiceBadge" class="inline-block text-[10px] font-bold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/35">
+                Traslados
+              </span>
+            </div>
+            <h3 id="wizardStepTitle" class="text-base sm:text-lg font-extrabold text-white mt-1.5 leading-snug">
+              Origen y Destino
+            </h3>
+            <p id="wizardStepSubtitle" class="text-xs text-slate-300 mt-0.5">
+              Indica desde dónde salimos y hacia dónde vamos.
+            </p>
+          </div>
+          <button type="button" onclick="closeOrderWizard()" aria-label="Cerrar asistente"
+            class="br-subcard br-hover w-9 h-9 rounded-xl border text-slate-300 hover:text-white flex items-center justify-center shrink-0 cursor-pointer text-base font-bold">
+            ×
+          </button>
+        </div>
+        <!-- Barra de progreso -->
+        <div class="w-full h-1.5 rounded-full bg-slate-700/40 overflow-hidden">
+          <div id="wizardProgressBar" class="h-full bg-gradient-to-r from-[#2563eb] via-[#38bdf8] to-[#f59e0b] transition-all duration-300" style="width: 25%"></div>
+        </div>
+      </div>
+
+      <!-- Cuerpo desplazable del formulario -->
+      <form id="clientOrderForm" class="flex flex-col flex-1 min-h-0">
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+          <!-- Aviso de validación del paso actual -->
+          <div id="wizardErrorBox" class="hidden rounded-xl border border-rose-400/45 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200"></div>
+
+          <!-- Select oculto sincronizado con los botones de servicio -->
+          <select id="cType" onchange="handleServiceTypeChange()" required class="hidden">
+            <option value="Traslados">Traslados</option>
+            <option value="Delivery">Delivery</option>
+            <option value="Encomiendas">Encomiendas</option>
+          </select>
+
+          <!-- PASO 1: ORIGEN Y DESTINO -->
+          <div id="wizardStep1" class="space-y-3">
+            <div class="relative">
+              <label class="block text-xs font-semibold text-slate-200 mb-1">Origen *</label>
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input type="text" id="cOrigin" autocomplete="off" required placeholder="Tu ubicación o punto de partida"
+                    oninput="handleLocationInput('cOrigin', 'originSuggestions'); invalidateQuoteIfRouteChanged();"
+                    onchange="invalidateQuoteIfRouteChanged();"
+                    onfocus="handleLocationInput('cOrigin', 'originSuggestions')"
+                    class="br-input w-full border rounded-xl pl-8 pr-3.5 py-2.5 text-sm" />
+                </div>
+                <button type="button" onclick="openMapPicker('cOrigin', 'Ubicación')" title="Seleccionar en el mapa"
+                  aria-label="Seleccionar origen en el mapa"
+                  class="br-subcard br-hover w-10 h-10 flex items-center justify-center rounded-xl border text-sky-300 hover:text-white shrink-0 transition cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+                    <circle cx="12" cy="11" r="2.2" />
+                  </svg>
+                </button>
+              </div>
+              <div id="originSuggestions" class="br-card hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border shadow-2xl max-h-56 overflow-y-auto divide-y br-divider"></div>
+            </div>
+
+            <div class="relative">
+              <label class="block text-xs font-semibold text-slate-200 mb-1">Destino *</label>
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                  <input type="text" id="cDestination" autocomplete="off" required placeholder="¿Cuál es tu destino?"
+                    oninput="handleLocationInput('cDestination', 'destinationSuggestions'); invalidateQuoteIfRouteChanged();"
+                    onchange="invalidateQuoteIfRouteChanged();"
+                    onfocus="handleLocationInput('cDestination', 'destinationSuggestions')"
+                    class="br-input w-full border rounded-xl pl-8 pr-3.5 py-2.5 text-sm" />
+                </div>
+                <button type="button" onclick="openMapPicker('cDestination', 'Destino')" title="Seleccionar en el mapa"
+                  aria-label="Seleccionar destino en el mapa"
+                  class="br-subcard br-hover w-10 h-10 flex items-center justify-center rounded-xl border text-amber-300 hover:text-white shrink-0 transition cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+                    <circle cx="12" cy="11" r="2.2" />
+                  </svg>
+                </button>
+              </div>
+              <div id="destinationSuggestions" class="br-card hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border shadow-2xl max-h-56 overflow-y-auto divide-y br-divider"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div id="recentPlacesBar" class="hidden flex-wrap items-center gap-1.5 text-[11px] text-slate-300"></div>
+              <button type="button" id="btnSwapRoute" onclick="swapOriginAndDestination()"
+                class="br-subcard br-hover ml-auto px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold text-slate-200 hover:text-white transition cursor-pointer">
+                ⇄ Intercambiar origen y destino
+              </button>
+            </div>
+          </div>
+
+          <!-- PASO 3: DATOS SEGÚN EL TIPO DE VIAJE -->
+          <div id="wizardStep3" class="hidden space-y-3">
+            <div id="wizardTrasladosNote" class="br-subcard border rounded-2xl p-4 space-y-1.5">
+              <p class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Traslado directo</p>
+              <p class="text-xs text-slate-200 leading-relaxed">
+                No necesitas datos adicionales para un traslado. Solo verifica tu ruta y avanza al método de pago.
+              </p>
+            </div>
+
+            <div id="deliveryFields" class="br-subcard hidden border rounded-2xl p-4 space-y-3">
+              <p class="text-xs font-bold text-sky-300 uppercase tracking-wider">Datos de Recepción (Delivery)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-200 mb-1">Nombre de quien recibe *</label>
+                  <input type="text" id="delReceiverName" placeholder="Nombre completo"
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-200 mb-1">Teléfono de quien recibe *</label>
+                  <input type="tel" id="delReceiverPhone" placeholder="Ej. 04140000000"
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <div id="parcelFields" class="br-subcard hidden border rounded-2xl p-4 space-y-3.5">
+              <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Detalles de Encomienda</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-200 mb-1">1. Nombre de quien entrega *</label>
+                  <input type="text" id="parSenderName" placeholder="Quien entrega el paquete"
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-200 mb-1">Teléfono de quien entrega *</label>
+                  <input type="tel" id="parSenderPhone" placeholder="Ej. 04120000000"
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-200 mb-1">2. ¿Qué se está enviando? *</label>
+                <input type="text" id="parItemDesc" placeholder="Ej. Documentos, repuesto, caja pequeña..."
+                  class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-200 mb-1">3. Nombre de quien recibe *</label>
+                  <input type="text" id="parReceiverName" placeholder="Nombre de quien recibe"
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-200 mb-1">Teléfono de quien recibe *</label>
+                  <input type="tel" id="parReceiverPhone" placeholder="Ej. 04140000000"
+                    class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-relaxed border-t br-divider pt-2.5">
+                - Declaración de contenido: Al solicitar este envío declaro bajo mi responsabilidad que el paquete no contiene sustancias, objetos o materiales prohibidos o ilegales de acuerdo con las regulaciones vigentes en Venezuela.
+              </p>
+            </div>
+          </div>
+
+          <!-- PASO 4: MÉTODO DE PAGO -->
+          <div id="wizardStep4" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-200 mb-1">Modalidad de Pago *</label>
+              <select id="cPayment" onchange="handlePaymentChange(); updateOrderWizardUI();" required
+                class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm">
+                <option value="Corporativo">Corporativo</option>
+                <option value="Convenio">Convenio</option>
+                <option value="Pago Móvil">Pago Móvil</option>
+              </select>
+            </div>
+
+            <div id="legacyReferenceWrapper">
+              <label class="block text-xs font-semibold text-slate-200 mb-1">Referencia</label>
+              <input type="text" id="cReference" value="N/A" readonly
+                class="br-subcard w-full border rounded-xl px-3.5 py-2.5 text-sm text-slate-300 cursor-not-allowed" />
+            </div>
+
+            <p class="text-[11px] text-slate-300">
+              Si eliges <strong>Pago Móvil</strong> pasarás a un último paso para cotizar, ver los datos bancarios y cargar tu referencia.
+            </p>
+          </div>
+
+          <!-- PASO 5: PAGO Y REFERENCIA (SOLO PARA PAGO MÓVIL) -->
+          <div id="wizardStep5" class="hidden space-y-3">
+            <div id="pagoMovilMountPoint"></div>
+          </div>
+
+        </div>
+
+        <!-- Pie fijo con navegación -->
+        <div class="p-4 sm:p-5 border-t br-divider flex items-center gap-2.5 shrink-0">
+          <button type="button" id="btnWizardBack" onclick="wizardPrevStep()"
+            class="br-subcard br-hover hidden px-4 py-3 rounded-xl border text-xs font-bold text-slate-200 hover:text-white transition cursor-pointer shrink-0">
+            Atrás
+          </button>
+          <button type="button" id="btnWizardNext" onclick="wizardNextStep()"
+            class="btn-primary flex-1">
+            Siguiente
+          </button>
+          <button type="submit" id="btnSubmitOrder" class="btn-primary btn-amber hidden flex-1">
+            Confirmar Solicitud
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CLOUD_URL = "https://script.google.com/macros/s/AKfycbxJJME1yKmZMPaaFjd3i7Aq8BkPp4qRtXlAs71Tjd-Arw1jTYkdYavIowa2AXRkum_i/exec";
+    const STORAGE_KEY = "barry_rides_client_session";
+    const THEME_STORAGE_KEY = "barry_rides_theme_mode";
+    const RATE_STORAGE_KEY = "barry_rides_ves_rate";
+    const RECENT_PLACES_KEY = "barry_rides_recent_places";
+    const AVATAR_STORAGE_PREFIX = "barry_rides_avatar_";
+    const DAILY_WELCOME_PREFIX = "barry_rides_daily_welcome_";
+    const DEFAULT_VES_RATE = 48.00;
+
+    // Radio operativo: Guarenas, Guatire y Caracas (Gran Caracas / Miranda)
+    const SERVICE_VIEWBOX = "-67.05,10.58,-66.45,10.35";
+
+    const PAGO_MOVIL_DATA = {
+      phone: "04125484181",
+      idDoc: "30349697",
+      bank: "0114 Bancaribe"
+    };
+
+    let currentThemeMode = "light";
+    let currentClient = null;
+    let clientSyncInterval = null;
+    let isRefreshingClientOrders = false;
+    let previousOrderSnapshots = {};
+    let portalNoticeTimer = null;
+    let bellAudioCtx = null;
+
+    let currentQuote = {
+      netAmount: 0,
+      distanceKm: 0,
+      vesAmount: 0,
+      vesRate: DEFAULT_VES_RATE,
+      rateUpdatedAt: "",
+      quotedOrigin: "",
+      quotedDestination: "",
+      step: "cotizar"
+    };
+
+    let suggestionTimers = {};
+    let reverseGeocodeTimer = null;
+    let lastReverseRequestId = 0;
+
+    let mapPickerInstance = null;
+    let mapPickerMarker = null;
+    let mapTargetInputId = null;
+    let pickedLatLng = { lat: 10.4685, lng: -66.6075 };
+    let pickedPlaceName = "";
+    let detectedLocationLabel = "";
+
+    function playBellSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!bellAudioCtx) {
+          bellAudioCtx = new AudioContextClass();
+        }
+        if (bellAudioCtx.state === "suspended") {
+          bellAudioCtx.resume();
+        }
+
+        const now = bellAudioCtx.currentTime;
+        const notes = [880, 1318.5];
+
+        notes.forEach((freq, idx) => {
+          const osc = bellAudioCtx.createOscillator();
+          const gain = bellAudioCtx.createGain();
+
+          osc.type = idx === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.07, now + idx * 0.06 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 0.55);
+
+          osc.connect(gain);
+          gain.connect(bellAudioCtx.destination);
+
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.58);
+        });
+      } catch (e) {}
+    }
+
+    function getInitialThemeMode() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        return "dark";
+      }
+      return "light";
+    }
+
+    function applyThemeMode(mode) {
+      currentThemeMode = mode === "dark" ? "dark" : "light";
+      const body = document.body;
+      body.classList.remove("modo-perla-azul", "modo-nocturno-ejecutivo");
+      body.classList.add(currentThemeMode === "dark" ? "modo-nocturno-ejecutivo" : "modo-perla-azul");
+
+      const isNight = currentThemeMode === "dark";
+      ["themeSwitchAuth", "themeSwitchPortal"].forEach((id) => {
+        const sw = document.getElementById(id);
+        if (sw) sw.setAttribute("aria-checked", isNight ? "true" : "false");
+      });
+    }
+
+    function toggleThemeMode() {
+      const next = currentThemeMode === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+      applyThemeMode(next);
+    }
+
+    function getClientStorageKey(client) {
+      return String(client?.username || client?.phone || client?.name || "guest").trim().toLowerCase();
+    }
+
+    function getInitialsFromName(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "BR";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function renderClientAvatarAndName(client) {
+      const nameEl = document.getElementById("clientIdentityName");
+      const subEl = document.getElementById("welcomeLabel");
+      const imgEl = document.getElementById("clientAvatarImg");
+      const fallbackEl = document.getElementById("clientAvatarFallback");
+
+      if (nameEl) nameEl.textContent = client?.name || "Cliente";
+      if (subEl) subEl.textContent = client?.phone ? `Tel: ${client.phone}` : "Cuenta activa";
+      if (fallbackEl) fallbackEl.textContent = getInitialsFromName(client?.name);
+
+      const savedAvatar = localStorage.getItem(AVATAR_STORAGE_PREFIX + getClientStorageKey(client));
+      if (savedAvatar && imgEl && fallbackEl) {
+        imgEl.src = savedAvatar;
+        imgEl.classList.remove("hidden");
+        fallbackEl.classList.add("hidden");
+      } else if (imgEl && fallbackEl) {
+        imgEl.removeAttribute("src");
+        imgEl.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+      }
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file || !currentClient) return;
+
+      if (!file.type.startsWith("image/")) {
+        showPortalNotice("Selecciona un archivo de imagen válido para tu foto de perfil.", "warn");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        try {
+          localStorage.setItem(AVATAR_STORAGE_PREFIX + getClientStorageKey(currentClient), dataUrl);
+          renderClientAvatarAndName(currentClient);
+          showPortalNotice("Foto de perfil actualizada.", "success");
+        } catch (err) {
+          showPortalNotice("La imagen es muy grande para guardarse en el navegador. Elige una más ligera.", "warn");
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function detectCurrentLocationBar(manualTrigger = false) {
+      const textEl = document.getElementById("currentLocationBarText");
+      if (!textEl) return;
+
+      if (!navigator.geolocation) {
+        textEl.textContent = "GPS no disponible en este navegador";
+        if (manualTrigger) showPortalNotice("Tu navegador no soporta geolocalización.", "warn");
+        return;
+      }
+
+      textEl.textContent = "Obteniendo tu ubicación actual...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          pickedLatLng = { lat: latitude, lng: longitude };
+          const reqId = ++lastReverseRequestId;
+          const label = await reverseGeocodePlace(latitude, longitude, reqId);
+          detectedLocationLabel = label || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+          textEl.textContent = detectedLocationLabel;
+
+          const originEl = document.getElementById("cOrigin");
+          if (originEl && !originEl.value.trim()) {
+            originEl.value = detectedLocationLabel;
+            invalidateQuoteIfRouteChanged();
+          }
+          if (manualTrigger) {
+            showPortalNotice("Ubicación actual actualizada.", "success");
+          }
+        },
+        () => {
+          textEl.textContent = "Permite el GPS para detectar tu ubicación";
+          if (manualTrigger) {
+            showPortalNotice("No se pudo obtener tu ubicación GPS. Revisa los permisos del navegador.", "warn");
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function applyDetectedLocationToOrigin() {
+      const originEl = document.getElementById("cOrigin");
+      if (!detectedLocationLabel) {
+        detectCurrentLocationBar(true);
+        return;
+      }
+      if (originEl) {
+        originEl.value = detectedLocationLabel;
+        invalidateQuoteIfRouteChanged();
+        originEl.dispatchEvent(new Event("change"));
+        switchPortalView("order");
+        showPortalNotice("Ubicación actual colocada como origen.", "info");
+      }
+    }
+
+    let currentWizardStep = 1;
+
+    function getActiveWizardSteps() {
+      const type = (document.getElementById("cType") || {}).value || "Traslados";
+      const pay = (document.getElementById("cPayment") || {}).value || "Corporativo";
+      const steps = [1];
+      if (type === "Delivery" || type === "Encomiendas") {
+        steps.push(3);
+      }
+      steps.push(4);
+      if (pay === "Pago Móvil") {
+        steps.push(5);
+      }
+      return steps;
+    }
+
+    function showWizardError(msg) {
+      const errBox = document.getElementById("wizardErrorBox");
+      if (!errBox) return;
+      if (!msg) {
+        errBox.textContent = "";
+        errBox.classList.add("hidden");
+      } else {
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function openOrderWizard(serviceName) {
+      if (serviceName) {
+        selectServiceTile(serviceName);
+      } else {
+        handleServiceTypeChange();
+      }
+      handlePaymentChange();
+      currentWizardStep = 1;
+      showWizardError("");
+      const modal = document.getElementById("orderWizardModal");
+      if (modal) modal.classList.remove("hidden");
+      updateOrderWizardUI();
+    }
+
+    function closeOrderWizard() {
+      const modal = document.getElementById("orderWizardModal");
+      if (modal) modal.classList.add("hidden");
+      showWizardError("");
+    }
+
+    function updateOrderWizardUI() {
+      const steps = getActiveWizardSteps();
+      if (!steps.includes(currentWizardStep)) {
+        currentWizardStep = steps[0];
+      }
+      const pos = steps.indexOf(currentWizardStep);
+      const total = steps.length;
+      const serviceType = (document.getElementById("cType") || {}).value || "Traslados";
+
+      const meta = {
+        1: { title: "Origen y Destino", sub: "Indica desde dónde salimos y hacia dónde vamos." },
+        3: {
+          title: serviceType === "Delivery" ? "Datos de Recepción" : "Detalles de Encomienda",
+          sub: serviceType === "Delivery"
+            ? "Completa los datos de quien recibe el delivery."
+            : "Completa los datos del envío, remitente y receptor."
+        },
+        4: { title: "Método de pago", sub: "Selecciona cómo vas a cancelar la solicitud." },
+        5: { title: "Pago y referencia", sub: "Cotiza, copia los datos de Pago Móvil e ingresa tu referencia." }
+      };
+
+      [1, 3, 4, 5].forEach(i => {
+        const panel = document.getElementById(`wizardStep${i}`);
+        if (panel) panel.classList.toggle("hidden", i !== currentWizardStep);
+      });
+
+      const counterEl = document.getElementById("wizardStepCounter");
+      const badgeEl = document.getElementById("wizardServiceBadge");
+      const titleEl = document.getElementById("wizardStepTitle");
+      const subEl = document.getElementById("wizardStepSubtitle");
+      const progressEl = document.getElementById("wizardProgressBar");
+
+      if (counterEl) counterEl.textContent = `Paso ${pos + 1} de ${total}`;
+      if (badgeEl) badgeEl.textContent = serviceType;
+      if (titleEl && meta[currentWizardStep]) titleEl.textContent = meta[currentWizardStep].title;
+      if (subEl && meta[currentWizardStep]) subEl.textContent = meta[currentWizardStep].sub;
+      if (progressEl) progressEl.style.width = `${Math.round(((pos + 1) / total) * 100)}%`;
+
+      const backBtn = document.getElementById("btnWizardBack");
+      const nextBtn = document.getElementById("btnWizardNext");
+      const submitBtn = document.getElementById("btnSubmitOrder");
+
+      if (backBtn) backBtn.classList.toggle("hidden", pos === 0);
+      const isFinalStep = pos === total - 1;
+      if (nextBtn) {
+        nextBtn.classList.toggle("hidden", isFinalStep);
+        if (currentWizardStep === 4 && steps.includes(5)) {
+          nextBtn.textContent = "Siguiente · Pago y referencia";
+        } else {
+          nextBtn.textContent = "Siguiente";
+        }
+      }
+      if (submitBtn) submitBtn.classList.toggle("hidden", !isFinalStep);
+    }
+
+    function validateWizardStep(step) {
+      showWizardError("");
+      if (step === 1) {
+        const origin = document.getElementById("cOrigin").value.trim();
+        const dest = document.getElementById("cDestination").value.trim();
+        if (!origin) {
+          showWizardError("Por favor indica el punto de origen antes de continuar.");
+          document.getElementById("cOrigin").focus();
+          return false;
+        }
+        if (!dest) {
+          showWizardError("Por favor indica el destino antes de continuar.");
+          document.getElementById("cDestination").focus();
+          return false;
+        }
+      } else if (step === 3) {
+        const type = document.getElementById("cType").value;
+        if (type === "Delivery") {
+          const rName = document.getElementById("delReceiverName").value.trim();
+          const rPhone = document.getElementById("delReceiverPhone").value.trim();
+          if (!rName || !rPhone) {
+            showWizardError("Completa el nombre y teléfono de quien recibe el delivery.");
+            return false;
+          }
+        } else if (type === "Encomiendas") {
+          const sName = document.getElementById("parSenderName").value.trim();
+          const sPhone = document.getElementById("parSenderPhone").value.trim();
+          const desc = document.getElementById("parItemDesc").value.trim();
+          const rName = document.getElementById("parReceiverName").value.trim();
+          const rPhone = document.getElementById("parReceiverPhone").value.trim();
+          if (!sName || !sPhone || !desc || !rName || !rPhone) {
+            showWizardError("Completa todos los datos obligatorios de la encomienda.");
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function wizardNextStep() {
+      if (!validateWizardStep(currentWizardStep)) return;
+      const steps = getActiveWizardSteps();
+      const pos = steps.indexOf(currentWizardStep);
+      if (pos !== -1 && pos < steps.length - 1) {
+        currentWizardStep = steps[pos + 1];
+        updateOrderWizardUI();
+      }
+    }
+
+    function wizardPrevStep() {
+      showWizardError("");
+      const steps = getActiveWizardSteps();
+      const pos = steps.indexOf(currentWizardStep);
+      if (pos > 0) {
+        currentWizardStep = steps[pos - 1];
+        updateOrderWizardUI();
+      }
+    }
+
+    function selectServiceTile(serviceName) {
+      const selectEl = document.getElementById("cType");
+      if (selectEl) {
+        selectEl.value = serviceName;
+        handleServiceTypeChange();
+      }
+    }
+
+    function syncServiceTilesUI(type) {
+      const mapping = {
+        Traslados: "tileTraslados",
+        Delivery: "tileDelivery",
+        Encomiendas: "tileEncomiendas"
+      };
+      Object.entries(mapping).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (key === type) {
+          el.className = "service-tile active border";
+        } else {
+          const hoverBorder = key === "Encomiendas" ? "hover:border-amber-400/50" : "hover:border-sky-400/50";
+          el.className = `service-tile br-subcard br-hover border text-slate-200 ${hoverBorder}`;
+        }
+      });
+
+      const titleEl = document.getElementById("orderFormTitle");
+      if (titleEl) {
+        titleEl.textContent = `Solicitar ${type}`;
+      }
+
+      const wizMap = {
+        Traslados: "wizTypeTraslados",
+        Delivery: "wizTypeDelivery",
+        Encomiendas: "wizTypeEncomiendas"
+      };
+      Object.entries(wizMap).forEach(([key, id]) => {
+        const wEl = document.getElementById(id);
+        if (!wEl) return;
+        if (key === type) {
+          wEl.className = "w-full text-left border rounded-2xl p-3.5 flex items-center gap-3.5 transition cursor-pointer bg-blue-600/20 border-sky-400/70 ring-1 ring-sky-400/40";
+        } else {
+          wEl.className = "w-full text-left br-subcard br-hover border rounded-2xl p-3.5 flex items-center gap-3.5 transition cursor-pointer";
+        }
+      });
+
+      const trasladosNote = document.getElementById("wizardTrasladosNote");
+      if (trasladosNote) {
+        trasladosNote.classList.toggle("hidden", type !== "Traslados");
+      }
+    }
+
+    function getTodayDateKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function openDailyWelcomeModal() {
+      const modal = document.getElementById("dailyWelcomeModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDailyWelcomeModal() {
+      const modal = document.getElementById("dailyWelcomeModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function selectDailyMode(mode) {
+      switchPortalView("order");
+      closeDailyWelcomeModal();
+      openOrderWizard(mode);
+      showPortalNotice(`Modalidad "${mode}" activada para tu pedido de hoy.`, "info");
+    }
+
+    function maybeShowDailyWelcome(client) {
+      if (!client) return;
+      const key = `${DAILY_WELCOME_PREFIX}${getTodayDateKey()}_${getClientStorageKey(client)}`;
+      if (!sessionStorage.getItem(key) && !localStorage.getItem(key)) {
+        localStorage.setItem(key, "shown");
+        sessionStorage.setItem(key, "shown");
+        openDailyWelcomeModal();
+      }
+    }
+
+    function showPortalNotice(message, tone = "info") {
+      const box = document.getElementById("portalNotice");
+      if (!box) return;
+
+      const styles = {
+        info: "bg-sky-500/15 border-sky-400/40 text-sky-100",
+        warn: "bg-amber-500/15 border-amber-400/40 text-amber-100",
+        success: "bg-emerald-500/15 border-emerald-400/40 text-emerald-100",
+        error: "bg-red-500/15 border-red-400/40 text-red-100"
+      };
+
+      box.className = `rounded-2xl border p-3 text-xs ${styles[tone] || styles.info}`;
+      box.textContent = message;
+      box.classList.remove("hidden");
+      playBellSound();
+
+      clearTimeout(portalNoticeTimer);
+      portalNoticeTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 5000);
+    }
+
+    function getRecentPlaces() {
+      try {
+        const raw = localStorage.getItem(RECENT_PLACES_KEY);
+        const list = JSON.parse(raw);
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecentPlace(placeText) {
+      const clean = String(placeText || "").trim();
+      if (clean.length < 3) return;
+      const current = getRecentPlaces().filter(item => item.toLowerCase() !== clean.toLowerCase());
+      current.unshift(clean);
+      localStorage.setItem(RECENT_PLACES_KEY, JSON.stringify(current.slice(0, 4)));
+      renderRecentPlacesBar();
+    }
+
+    function applyRecentPlace(placeText) {
+      const originEl = document.getElementById("cOrigin");
+      const destEl = document.getElementById("cDestination");
+      if (!originEl) return;
+
+      if (!originEl.value.trim()) {
+        originEl.value = placeText;
+        invalidateQuoteIfRouteChanged();
+        originEl.dispatchEvent(new Event("change"));
+      } else if (destEl && !destEl.value.trim()) {
+        destEl.value = placeText;
+        invalidateQuoteIfRouteChanged();
+        destEl.dispatchEvent(new Event("change"));
+      } else {
+        originEl.value = placeText;
+        invalidateQuoteIfRouteChanged();
+        originEl.dispatchEvent(new Event("change"));
+      }
+    }
+
+    function renderRecentPlacesBar() {
+      const bar = document.getElementById("recentPlacesBar");
+      if (!bar) return;
+      const places = getRecentPlaces();
+      if (!places.length) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+
+      bar.innerHTML = `<span class="text-slate-300">Recientes:</span>` + places.map((p, idx) => `
+        <button type="button" data-recent-idx="${idx}"
+          class="br-card br-hover px-2 py-0.5 rounded-md border text-[11px] text-slate-200 truncate max-w-[160px] transition cursor-pointer"
+          title="${p}">
+          ${p}
+        </button>
+      `).join("");
+
+      bar.querySelectorAll("button[data-recent-idx]").forEach((btn, idx) => {
+        btn.addEventListener("click", () => applyRecentPlace(places[idx]));
+      });
+      bar.classList.remove("hidden");
+      bar.classList.add("flex");
+    }
+
+    function swapOriginAndDestination() {
+      const originEl = document.getElementById("cOrigin");
+      const destEl = document.getElementById("cDestination");
+      if (!originEl || !destEl) return;
+
+      const temp = originEl.value;
+      originEl.value = destEl.value;
+      destEl.value = temp;
+      invalidateQuoteIfRouteChanged();
+      originEl.dispatchEvent(new Event("change"));
+    }
+
+    function setOrderSubmissionLock(isLocked) {
+      const fieldsToLock = [
+        "cType", "cOrigin", "cDestination", "cPayment", "pmRefInput", "cReference", "btnCotizarViaje", "btnSwapRoute"
+      ];
+      fieldsToLock.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === "cReference" && document.getElementById("cPayment")?.value !== "Pago Móvil") return;
+        el.disabled = isLocked;
+      });
+    }
+
+    function isValidPaymentReference(ref) {
+      return /^[A-Za-z0-9-]{4,24}$/.test(String(ref || "").trim());
+    }
+
+    function copyToClipboardText(text, btnEl, defaultLabel) {
+      const val = String(text || "").trim();
+      if (!val) return;
+      const onSuccess = () => {
+        if (!btnEl) return;
+        btnEl.textContent = "¡Copiado!";
+        btnEl.classList.add("text-emerald-300", "border-emerald-400/50");
+        clearTimeout(btnEl._copyTimer);
+        btnEl._copyTimer = setTimeout(() => {
+          btnEl.textContent = defaultLabel;
+          btnEl.classList.remove("text-emerald-300", "border-emerald-400/50");
+        }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(val).then(onSuccess).catch(() => fallbackCopyText(val, onSuccess));
+      } else {
+        fallbackCopyText(val, onSuccess);
+      }
+    }
+
+    function fallbackCopyText(val, onSuccess) {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); onSuccess(); } catch (e) {} finally { document.body.removeChild(ta); }
+    }
+
+    function copyAllPagoMovilData(btnEl) {
+      const usd = Number(currentQuote.netAmount) || 0;
+      const ves = Number(currentQuote.vesAmount) || 0;
+      const lines = [
+        "Pago Móvil - Barry Rides",
+        `Teléfono: ${PAGO_MOVIL_DATA.phone}`,
+        `Cédula / RIF: ${PAGO_MOVIL_DATA.idDoc}`,
+        `Banco: ${PAGO_MOVIL_DATA.bank}`
+      ];
+      if (usd > 0) lines.push(`Monto: $${usd.toFixed(2)} (${formatBolivares(ves)})`);
+      copyToClipboardText(lines.join("\n"), btnEl, "Copiar todo");
+    }
+
+    function resetQuoteState(statusMsg) {
+      currentQuote.netAmount = 0;
+      currentQuote.distanceKm = 0;
+      currentQuote.vesAmount = 0;
+      currentQuote.quotedOrigin = "";
+      currentQuote.quotedDestination = "";
+      updatePagoMovilAmountsUI();
+
+      const statusEl = document.getElementById("pmQuoteStatus");
+      if (statusEl && statusMsg) {
+        statusEl.textContent = statusMsg;
+        statusEl.className = "text-xs text-amber-300";
+      }
+    }
+
+    function invalidateQuoteIfRouteChanged() {
+      const paymentEl = document.getElementById("cPayment");
+      if (!paymentEl || paymentEl.value !== "Pago Móvil") return;
+
+      const curOrigin = document.getElementById("cOrigin").value.trim();
+      const curDest = document.getElementById("cDestination").value.trim();
+      const hadQuote = Number(currentQuote.netAmount) > 0 || Boolean(currentQuote.quotedOrigin) || Boolean(currentQuote.quotedDestination);
+      if (!hadQuote) return;
+
+      if (curOrigin !== currentQuote.quotedOrigin || curDest !== currentQuote.quotedDestination) {
+        resetQuoteState("Cambiaste la dirección. Debes volver a cotizar el viaje.");
+        setPagoMovilStep("cotizar");
+      }
+    }
+
+    function hideSuggestions(boxId) {
+      const box = document.getElementById(boxId);
+      if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+    }
+
+    function formatShortPlaceName(item) {
+      if (!item) return "";
+      const addr = item.address || {};
+      const mainTitle = item.name || addr.neighbourhood || addr.suburb || addr.residential || addr.road || (item.display_name ? item.display_name.split(",")[0].trim() : "");
+      const zone = addr.city || addr.town || addr.municipality || addr.county || "";
+      const state = addr.state || "";
+      const parts = [];
+      if (mainTitle) parts.push(mainTitle);
+      if (zone && !parts.some(p => p.toLowerCase() === zone.toLowerCase())) parts.push(zone);
+      if (state && !parts.some(p => p.toLowerCase() === state.toLowerCase())) parts.push(state);
+      return parts.join(", ") || item.display_name || "";
+    }
+
+    function scoreLocalPriority(item) {
+      const text = `${item.display_name || ""} ${JSON.stringify(item.address || {})}`.toLowerCase();
+      let score = 0;
+      if (text.includes("guarenas")) score += 30;
+      if (text.includes("guatire")) score += 30;
+      if (text.includes("caracas") || text.includes("libertador") || text.includes("chacao") || text.includes("baruta") || text.includes("sucre") || text.includes("hatillo")) score += 25;
+      if (text.includes("miranda")) score += 10;
+      return score;
+    }
+
+    function handleLocationInput(inputId, boxId) {
+      const inputEl = document.getElementById(inputId);
+      const boxEl = document.getElementById(boxId);
+      if (!inputEl || !boxEl) return;
+
+      const query = inputEl.value.trim();
+      clearTimeout(suggestionTimers[inputId]);
+
+      if (query.length < 3) {
+        hideSuggestions(boxId);
+        return;
+      }
+
+      suggestionTimers[inputId] = setTimeout(async () => {
+        try {
+          const url = new URL("https://nominatim.openstreetmap.org/search");
+          url.searchParams.set("q", query + ", Venezuela");
+          url.searchParams.set("format", "jsonv2");
+          url.searchParams.set("addressdetails", "1");
+          url.searchParams.set("limit", "8");
+          url.searchParams.set("viewbox", SERVICE_VIEWBOX);
+          url.searchParams.set("bounded", "0");
+          url.searchParams.set("accept-language", "es");
+
+          const res = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+          if (!res.ok) return;
+          const rawResults = await res.json();
+
+          if (!Array.isArray(rawResults) || rawResults.length === 0) {
+            boxEl.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-300">No se encontraron lugares con "${query}" en el radio.</div>`;
+            boxEl.classList.remove("hidden");
+            return;
+          }
+
+          const results = [...rawResults].sort((a, b) => scoreLocalPriority(b) - scoreLocalPriority(a)).slice(0, 6);
+
+          boxEl.innerHTML = results.map((item, idx) => {
+            const shortLabel = formatShortPlaceName(item);
+            const subLabel = item.display_name || "";
+            return `
+              <button type="button" data-idx="${idx}"
+                class="br-hover w-full text-left px-3.5 py-2.5 transition cursor-pointer block">
+                <span class="block text-xs font-semibold text-white">${shortLabel}</span>
+                <span class="block text-[11px] text-slate-300 truncate">${subLabel}</span>
+              </button>
+            `;
+          }).join("");
+
+          boxEl.querySelectorAll("button[data-idx]").forEach((btn, idx) => {
+            btn.addEventListener("click", () => {
+              const chosen = results[idx];
+              inputEl.value = formatShortPlaceName(chosen);
+              if (!isNaN(Number(chosen.lat)) && !isNaN(Number(chosen.lon))) {
+                pickedLatLng = { lat: Number(chosen.lat), lng: Number(chosen.lon) };
+              }
+              hideSuggestions(boxId);
+              invalidateQuoteIfRouteChanged();
+              inputEl.dispatchEvent(new Event("change"));
+            });
+          });
+
+          boxEl.classList.remove("hidden");
+        } catch (err) {
+          hideSuggestions(boxId);
+        }
+      }, 350);
+    }
+
+    async function reverseGeocodePlace(lat, lng, requestId) {
+      const placeEl = document.getElementById("mapSelectedPlace");
+      try {
+        const url = new URL("https://nominatim.openstreetmap.org/reverse");
+        url.searchParams.set("lat", String(lat));
+        url.searchParams.set("lon", String(lng));
+        url.searchParams.set("format", "jsonv2");
+        url.searchParams.set("addressdetails", "1");
+        url.searchParams.set("accept-language", "es");
+
+        const res = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error("Error de geocodificación");
+        const data = await res.json();
+        if (requestId !== lastReverseRequestId) return "";
+
+        const formatted = formatShortPlaceName(data);
+        pickedPlaceName = formatted || `Punto en ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        if (placeEl) placeEl.textContent = pickedPlaceName;
+        return pickedPlaceName;
+      } catch (err) {
+        if (requestId !== lastReverseRequestId) return "";
+        pickedPlaceName = `Punto en ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        if (placeEl) placeEl.textContent = pickedPlaceName;
+        return pickedPlaceName;
+      }
+    }
+
+    async function fetchLatestExchangeRate() {
+      const cached = localStorage.getItem(RATE_STORAGE_KEY);
+      if (cached && Number(cached) > 0) {
+        currentQuote.vesRate = Number(cached);
+        updatePagoMovilAmountsUI();
+      }
+      try {
+        const res = await fetch(CLOUD_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "getExchangeRate" })
+        });
+        const data = await res.json();
+        if (data && data.ok && Number(data.rate) > 0) {
+          currentQuote.vesRate = Number(data.rate);
+          currentQuote.rateUpdatedAt = String(data.updatedAt || "").trim();
+          localStorage.setItem(RATE_STORAGE_KEY, currentQuote.vesRate.toFixed(2));
+          updatePagoMovilAmountsUI();
+        }
+      } catch (e) {}
+    }
+
+    function ensurePagoMovilUI() {
+      const paymentSelect = document.getElementById("cPayment");
+      if (!paymentSelect || document.getElementById("pagoMovilWorkflowBox")) return;
+
+      const container = document.createElement("div");
+      container.id = "pagoMovilWorkflowBox";
+      container.className = "br-card hidden mt-3 rounded-2xl border p-4 space-y-3";
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b br-divider pb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Pago Móvil · Barry Rides</span>
+          <span id="pmStepBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/35">Paso 1: Cotizar</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 br-subcard p-1 rounded-xl border">
+          <button type="button" id="pmTabCotizar" onclick="setPagoMovilStep('cotizar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer">
+            1. Cotizar Viaje
+          </button>
+          <button type="button" id="pmTabPagar" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
+            2. Datos de Pago
+          </button>
+          <button type="button" id="pmTabRef" onclick="setPagoMovilStep('pagar')" class="py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
+            3. Referencia
+          </button>
+        </div>
+
+        <div id="pmSectionCotizar" class="space-y-2.5">
+          <p class="text-xs text-slate-200">
+            Cotiza tu viaje antes de pedir, en Barry Rides nos encargamos de tu movilidad✅.
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnCotizarViaje" onclick="cotizarViajePagoMovil()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+              Cotizar Viaje
+            </button>
+            <span id="pmQuoteStatus" class="text-xs text-slate-300"></span>
+          </div>
+
+          <div id="pmQuoteResult" class="hidden rounded-xl border border-emerald-400/40 bg-emerald-950/35 p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-slate-200">
+              <span>Distancia estimada:</span>
+              <strong id="pmDistanceText" class="text-white">0.00 km</strong>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-100 font-semibold">Tarifa en Dólares ($):</span>
+              <strong id="pmUsdText" class="text-emerald-300 text-base">$0.00</strong>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-100 font-semibold">Total en Bolívares (Bs.):</span>
+              <strong id="pmVesText" class="text-amber-300 text-base">Bs. 0,00</strong>
+            </div>
+            <p id="pmRateCaption" class="text-[11px] text-slate-300"></p>
+            <div class="pt-1.5">
+              <button type="button" onclick="setPagoMovilStep('pagar')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+                Ir a Pagar y Reportar Referencia →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pmSectionPagar" class="hidden space-y-3">
+          <div class="br-subcard rounded-2xl border p-4 space-y-3 text-center">
+            <div class="border-b br-divider pb-2.5 space-y-1">
+              <span class="block text-[11px] uppercase tracking-wider font-bold text-amber-300">Datos Pago Móvil</span>
+              <span id="pmPayAmountBadge" class="inline-block text-sm font-extrabold text-emerald-300">$0.00 · Bs. 0,00</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-2.5 text-center">
+              <div class="w-full br-card rounded-xl px-3.5 py-2.5 border">
+                <span class="block text-[10px] text-slate-400 uppercase tracking-wider">Banco</span>
+                <strong class="text-sm text-white select-all">${PAGO_MOVIL_DATA.bank}</strong>
+              </div>
+              <div class="w-full br-card rounded-xl px-3.5 py-2.5 border">
+                <span class="block text-[10px] text-slate-400 uppercase tracking-wider">Teléfono</span>
+                <strong class="font-mono text-sm text-white select-all">${PAGO_MOVIL_DATA.phone}</strong>
+              </div>
+              <div class="w-full br-card rounded-xl px-3.5 py-2.5 border">
+                <span class="block text-[10px] text-slate-400 uppercase tracking-wider">Cédula / RIF</span>
+                <strong class="font-mono text-sm text-white select-all">${PAGO_MOVIL_DATA.idDoc}</strong>
+              </div>
+            </div>
+
+            <button type="button" id="btnCopyAllPm" onclick="copyAllPagoMovilData(this)"
+              class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+              Copiar datos
+            </button>
+
+            <p id="pmPayRateNote" class="text-[11px] text-slate-300"></p>
+          </div>
+
+          <div class="space-y-1">
+            <label for="pmRefInput" class="block text-xs font-semibold text-slate-100">
+              N° de Referencia del Pago Móvil *
+            </label>
+            <input type="text" id="pmRefInput" oninput="syncPagoMovilRefFromBox()"
+              placeholder="Ingresa los dígitos de tu referencia (mín. 4)"
+              class="br-input w-full border rounded-xl px-3.5 py-2.5 text-sm text-white" />
+            <p class="text-[11px] text-slate-300">
+              Una vez realizada la transferencia por el monto indicado, coloca la referencia y pulsa <strong>Confirmar Solicitud</strong>.
+            </p>
+          </div>
+        </div>
+      `;
+
+      const mountPoint = document.getElementById("pagoMovilMountPoint");
+      if (mountPoint) {
+        mountPoint.appendChild(container);
+      } else {
+        const parentEl = paymentSelect.closest(".sm\\:col-span-2") || paymentSelect.parentElement;
+        parentEl.appendChild(container);
+      }
+    }
+
+    function formatBolivares(amountVes) {
+      const num = Number(amountVes) || 0;
+      return "Bs. " + num.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function setPagoMovilStep(step) {
+      currentQuote.step = step;
+      const box = document.getElementById("pagoMovilWorkflowBox");
+      if (!box) return;
+
+      const tabCotizar = document.getElementById("pmTabCotizar");
+      const tabPagar = document.getElementById("pmTabPagar");
+      const tabRef = document.getElementById("pmTabRef");
+      const secCotizar = document.getElementById("pmSectionCotizar");
+      const secPagar = document.getElementById("pmSectionPagar");
+      const badge = document.getElementById("pmStepBadge");
+
+      if (step === "pagar") {
+        secCotizar.classList.add("hidden");
+        secPagar.classList.remove("hidden");
+        tabPagar.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg bg-emerald-600 text-white transition cursor-pointer";
+        tabRef.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer";
+        tabCotizar.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
+        badge.textContent = "Paso 2–3: Pagar y Referencia";
+      } else {
+        secCotizar.classList.remove("hidden");
+        secPagar.classList.add("hidden");
+        tabCotizar.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-600 text-white transition cursor-pointer";
+        tabPagar.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
+        tabRef.className = "py-1.5 px-2 text-[11px] font-bold rounded-lg text-slate-300 hover:text-white transition cursor-pointer";
+        badge.textContent = "Paso 1: Cotizar";
+      }
+      updatePagoMovilAmountsUI();
+    }
+
+    function updatePagoMovilAmountsUI() {
+      const usd = Number(currentQuote.netAmount) || 0;
+      const rate = Number(currentQuote.vesRate) || DEFAULT_VES_RATE;
+      const ves = Number((usd * rate).toFixed(2));
+      currentQuote.vesAmount = ves;
+
+      const rateSuffix = currentQuote.rateUpdatedAt ? ` (${currentQuote.rateUpdatedAt})` : "";
+      const rateInfoText = `Tasa vigente: Bs. ${rate.toFixed(2)} por $1.00${rateSuffix}`;
+
+      const kmEl = document.getElementById("pmDistanceText");
+      const usdEl = document.getElementById("pmUsdText");
+      const vesEl = document.getElementById("pmVesText");
+      const rateCaption = document.getElementById("pmRateCaption");
+      const payBadge = document.getElementById("pmPayAmountBadge");
+      const payRateNote = document.getElementById("pmPayRateNote");
+      const resultBox = document.getElementById("pmQuoteResult");
+
+      if (kmEl) kmEl.textContent = `${(Number(currentQuote.distanceKm) || 0).toFixed(2)} km`;
+      if (usdEl) usdEl.textContent = `$${usd.toFixed(2)}`;
+      if (vesEl) vesEl.textContent = formatBolivares(ves);
+      if (rateCaption) rateCaption.textContent = rateInfoText;
+      if (payRateNote) payRateNote.textContent = rateInfoText;
+      if (payBadge) {
+        payBadge.textContent = usd > 0 ? `$${usd.toFixed(2)} · ${formatBolivares(ves)}` : `Cotiza tu viaje en el Paso 1 · ${rateInfoText}`;
+      }
+      if (resultBox) {
+        if (usd > 0) resultBox.classList.remove("hidden");
+        else resultBox.classList.add("hidden");
+      }
+    }
+
+    function syncPagoMovilRefFromBox() {
+      const pmRefInput = document.getElementById("pmRefInput");
+      const mainRefInput = document.getElementById("cReference");
+      if (pmRefInput && mainRefInput) mainRefInput.value = pmRefInput.value.trim();
+    }
+
+    async function cotizarViajePagoMovil() {
+      const serviceType = document.getElementById("cType").value;
+      const origin = document.getElementById("cOrigin").value.trim();
+      const destination = document.getElementById("cDestination").value.trim();
+      const btn = document.getElementById("btnCotizarViaje");
+      const statusEl = document.getElementById("pmQuoteStatus");
+
+      if (!origin || !destination) {
+        if (statusEl) {
+          statusEl.textContent = "Escribe o selecciona primero el origen y el destino.";
+          statusEl.className = "text-xs text-amber-300";
+        }
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = "Cotizando..."; }
+      if (statusEl) { statusEl.textContent = "Calculando distancia y tarifa..."; statusEl.className = "text-xs text-slate-200"; }
+
+      try {
+        await fetchLatestExchangeRate();
+        const res = await fetch(CLOUD_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "quotePagoMovil",
+            serviceType: serviceType,
+            paymentType: "Pago Móvil",
+            origin: origin,
+            destination: destination
+          })
+        });
+        const data = await res.json();
+        const amount = Number(data.netAmount) || 0;
+        const km = Number(data.distanceKm) || 0;
+
+        if (amount > 0) {
+          currentQuote.netAmount = amount;
+          currentQuote.distanceKm = km;
+          currentQuote.quotedOrigin = origin;
+          currentQuote.quotedDestination = destination;
+          updatePagoMovilAmountsUI();
+          if (statusEl) {
+            statusEl.textContent = "Cotización calculada. Revisa el monto y pasa a Datos de Pago.";
+            statusEl.className = "text-xs text-emerald-300 font-semibold";
+          }
+        } else {
+          resetQuoteState("No se ubicó la ruta exacta; especifica sector/urbanización en Guarenas, Guatire o Caracas.");
+        }
+      } catch (err) {
+        resetQuoteState("");
+        if (statusEl) { statusEl.textContent = "Error al cotizar: " + err.message; statusEl.className = "text-xs text-red-300"; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Cotizar Viaje"; }
+      }
+    }
+
+    function startClientAutoSync() {
+      stopClientAutoSync();
+      clientSyncInterval = setInterval(() => {
+        if (!currentClient || document.hidden) return;
+        refreshClientOrders(true);
+      }, 12000);
+    }
+
+    function stopClientAutoSync() {
+      if (clientSyncInterval) { clearInterval(clientSyncInterval); clientSyncInterval = null; }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && currentClient) refreshClientOrders(true);
+    });
+
+    function openTermsModal() { document.getElementById("termsModal").classList.remove("hidden"); }
+    function closeTermsModal() { document.getElementById("termsModal").classList.add("hidden"); }
+    function acceptAndCloseTerms() { document.getElementById("regTerms").checked = true; closeTermsModal(); }
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const tabLogin = document.getElementById("tabLogin");
+      const tabRegister = document.getElementById("tabRegister");
+      document.getElementById("authError").classList.add("hidden");
+
+      if (tab === "login") {
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+      } else {
+        loginForm.classList.add("hidden");
+        registerForm.classList.remove("hidden");
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+      }
+    }
+
+    function switchPortalView(view) {
+      const viewOrder = document.getElementById("viewOrder");
+      const viewProfile = document.getElementById("viewProfile");
+      const viewHistory = document.getElementById("viewHistory");
+
+      const navOrder = document.getElementById("navOrder");
+      const navProfile = document.getElementById("navProfile");
+      const navHistory = document.getElementById("navHistory");
+
+      const inactivePlain = "br-card br-hover px-3 py-2 text-xs font-bold rounded-xl text-slate-200 hover:text-white border transition cursor-pointer text-center";
+      const inactiveFlex = "br-card br-hover px-3 py-2 text-xs font-bold rounded-xl text-slate-200 hover:text-white border transition cursor-pointer flex items-center justify-center gap-1.5";
+
+      viewOrder.classList.add("hidden");
+      viewProfile.classList.add("hidden");
+      viewHistory.classList.add("hidden");
+
+      navOrder.className = inactivePlain;
+      navProfile.className = inactivePlain;
+      navHistory.className = inactiveFlex;
+
+      if (view === "order") {
+        viewOrder.classList.remove("hidden");
+        navOrder.className = "px-3 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white border border-sky-400/50 transition cursor-pointer text-center";
+      } else if (view === "profile") {
+        viewProfile.classList.remove("hidden");
+        navProfile.className = "px-3 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white border border-sky-400/50 transition cursor-pointer text-center";
+      } else {
+        viewHistory.classList.remove("hidden");
+        navHistory.className = "px-3 py-2 text-xs font-bold rounded-xl bg-emerald-600 text-white border border-emerald-400/50 transition cursor-pointer flex items-center justify-center gap-1.5";
+      }
+      refreshClientOrders(false);
+    }
+
+    function showAuthError(msg) {
+      const errBox = document.getElementById("authError");
+      errBox.textContent = msg;
+      errBox.classList.remove("hidden");
+    }
+
+    function showOrderPortal(client) {
+      currentClient = client;
+      previousOrderSnapshots = {};
+      document.getElementById("authSection").classList.add("hidden");
+      const authSwitchWrap = document.getElementById("themeSwitchAuthWrapper");
+      if (authSwitchWrap) authSwitchWrap.classList.add("hidden");
+      document.getElementById("portalSection").classList.remove("hidden");
+      applyThemeMode(currentThemeMode);
+      renderClientAvatarAndName(client);
+      document.getElementById("cName").value = client.name;
+      document.getElementById("cPhone").value = client.phone;
+      document.getElementById("cIdDoc").value = client.idDocument || "No registrado";
+      switchPortalView("order");
+      renderRecentPlacesBar();
+      detectCurrentLocationBar(false);
+      refreshClientOrders(false);
+      startClientAutoSync();
+      maybeShowDailyWelcome(client);
+    }
+
+    function logoutClient() {
+      stopClientAutoSync();
+      closeDailyWelcomeModal();
+      localStorage.removeItem(STORAGE_KEY);
+      currentClient = null;
+      previousOrderSnapshots = {};
+      document.getElementById("portalSection").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+      const authSwitchWrap = document.getElementById("themeSwitchAuthWrapper");
+      if (authSwitchWrap) authSwitchWrap.classList.remove("hidden");
+      document.getElementById("orderConfirmation").classList.add("hidden");
+      document.getElementById("portalNotice").classList.add("hidden");
+    }
+
+    function handleServiceTypeChange() {
+      const type = document.getElementById("cType").value;
+      syncServiceTilesUI(type);
+
+      const delBox = document.getElementById("deliveryFields");
+      const parBox = document.getElementById("parcelFields");
+
+      const delInputs = [document.getElementById("delReceiverName"), document.getElementById("delReceiverPhone")];
+      const parInputs = [
+        document.getElementById("parSenderName"),
+        document.getElementById("parSenderPhone"),
+        document.getElementById("parItemDesc"),
+        document.getElementById("parReceiverName"),
+        document.getElementById("parReceiverPhone")
+      ];
+
+      if (type === "Delivery") {
+        delBox.classList.remove("hidden");
+        parBox.classList.add("hidden");
+        delInputs.forEach(el => { el.required = true; });
+        parInputs.forEach(el => { el.required = false; el.value = ""; });
+      } else if (type === "Encomiendas") {
+        parBox.classList.remove("hidden");
+        delBox.classList.add("hidden");
+        parInputs.forEach(el => { el.required = true; });
+        delInputs.forEach(el => { el.required = false; el.value = ""; });
+      } else {
+        delBox.classList.add("hidden");
+        parBox.classList.add("hidden");
+        delInputs.forEach(el => { el.required = false; el.value = ""; });
+        parInputs.forEach(el => { el.required = false; el.value = ""; });
+      }
+    }
+
+    function handlePaymentChange() {
+      ensurePagoMovilUI();
+      const paymentType = document.getElementById("cPayment").value;
+      const refInput = document.getElementById("cReference");
+      const legacyWrapper = document.getElementById("legacyReferenceWrapper");
+      const pmBox = document.getElementById("pagoMovilWorkflowBox");
+      const pmRefInput = document.getElementById("pmRefInput");
+      const statusEl = document.getElementById("pmQuoteStatus");
+
+      if (paymentType === "Pago Móvil") {
+        fetchLatestExchangeRate();
+        if (pmBox) pmBox.classList.remove("hidden");
+        if (legacyWrapper) legacyWrapper.classList.add("hidden");
+        setPagoMovilStep("cotizar");
+        if (statusEl) statusEl.textContent = "";
+        refInput.readOnly = false;
+        refInput.required = false;
+        refInput.value = "";
+        if (pmRefInput) pmRefInput.value = "";
+      } else {
+        if (pmBox) pmBox.classList.add("hidden");
+        if (legacyWrapper) legacyWrapper.classList.remove("hidden");
+        resetQuoteState("");
+        refInput.readOnly = true;
+        refInput.required = false;
+        refInput.value = "N/A";
+        refInput.placeholder = "";
+        refInput.className = "br-card w-full border rounded-xl px-3.5 py-2.5 text-sm text-slate-300 cursor-not-allowed";
+      }
+    }
+
+    function renderOrderCard(order, isCompleted, justUpdated = false) {
+      const statusText = String(order.status || "Disponible").trim();
+      const amount = parseFloat(order.netAmount) || 0;
+      const driverName = String(order.driverName || "").trim();
+      const driverPhone = String(order.driverPhone || "").trim();
+
+      const badgeColor = isCompleted
+        ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/40"
+        : (driverName || amount > 0)
+          ? "bg-sky-500/20 text-sky-200 border-sky-400/40"
+          : "bg-amber-500/20 text-amber-200 border-amber-400/40";
+
+      const priceDisplay = amount > 0
+        ? `<span class="font-bold text-emerald-300">$${amount.toFixed(2)}</span>`
+        : `<span class="text-amber-300 italic">Esperando tarifa...</span>`;
+
+      const driverDisplay = driverName
+        ? `<span class="font-bold text-white">${driverName}${driverPhone ? ` · ${driverPhone}` : ""}</span>`
+        : `<span class="text-slate-300 italic">Por asignar</span>`;
+
+      const hasAssignment = amount > 0 || Boolean(driverName);
+      const assignmentBox = `
+        <div class="mt-2 rounded-xl border ${hasAssignment ? "border-sky-400/35 bg-sky-950/35" : "br-divider br-card/70"} p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div>
+            <span class="block text-[10px] uppercase tracking-wider text-slate-300">Tarifa del Servicio</span>
+            ${priceDisplay}
+          </div>
+          <div>
+            <span class="block text-[10px] uppercase tracking-wider text-slate-300">Conductor Asignado</span>
+            ${driverDisplay}
+          </div>
+        </div>
+      `;
+
+      const highlightClass = justUpdated ? "border-emerald-300/70 ring-1 ring-emerald-300/40 br-card" : "br-divider br-subcard";
+      const updatedTag = justUpdated ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Actualizado</span>` : "";
+
+      return `
+        <div class="border rounded-2xl p-3.5 space-y-1.5 transition ${highlightClass}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold text-white">${order.id} · ${order.serviceType}</span>
+              ${updatedTag}
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeColor}">${statusText}</span>
+          </div>
+          <p class="text-xs text-slate-200"><strong>Origen:</strong> ${order.origin} → <strong>Destino:</strong> ${order.destination}</p>
+          ${assignmentBox}
+          <p class="text-[11px] text-slate-300">Pago: ${order.paymentType} (Ref: ${order.paymentReference || "N/A"})${order.createdAt ? " · " + order.createdAt : ""}</p>
+        </div>
+      `;
+    }
+
+    async function refreshClientOrders(isSilent = false) {
+      if (!currentClient || isRefreshingClientOrders) return;
+      isRefreshingClientOrders = true;
+
+      const activeContainer = document.getElementById("activeOrdersList");
+      const completedContainer = document.getElementById("completedOrdersList");
+      const badgeCount = document.getElementById("completedCountBadge");
+
+      try {
+        const res = await fetch(CLOUD_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "getClientOrders",
+            client: { name: currentClient.name, phone: currentClient.phone }
+          })
+        });
+        const data = await res.json();
+        const orders = Array.isArray(data.orders) ? data.orders : [];
+
+        const hasExistingSnapshot = Object.keys(previousOrderSnapshots).length > 0;
+        const updatedOrderIds = new Set();
+        const nextSnapshots = {};
+
+        orders.forEach((o) => {
+          const id = String(o.id || "");
+          const sig = `${String(o.status || "").trim()}|${Number(o.netAmount) || 0}|${String(o.driverName || "").trim()}|${String(o.driverPhone || "").trim()}`;
+          nextSnapshots[id] = sig;
+          if (hasExistingSnapshot && previousOrderSnapshots[id] && previousOrderSnapshots[id] !== sig) {
+            updatedOrderIds.add(id);
+          }
+        });
+
+        previousOrderSnapshots = nextSnapshots;
+
+        if (isSilent && updatedOrderIds.size > 0) {
+          showPortalNotice("Se actualizó el estado, tarifa o conductor de una de tus solicitudes.", "success");
+        }
+
+        const activeOrders = orders.filter(o => String(o.status || "").trim().toLowerCase() !== "completado");
+        const completedOrders = orders.filter(o => String(o.status || "").trim().toLowerCase() === "completado");
+
+        badgeCount.textContent = completedOrders.length;
+
+        activeContainer.innerHTML = activeOrders.length === 0
+          ? `<p class="text-xs text-slate-300">No tienes solicitudes activas en este momento.</p>`
+          : activeOrders.map(o => renderOrderCard(o, false, updatedOrderIds.has(String(o.id || "")))).join("");
+
+        completedContainer.innerHTML = completedOrders.length === 0
+          ? `<p class="text-xs text-slate-300">Aún no tienes solicitudes completadas.</p>`
+          : completedOrders.map(o => renderOrderCard(o, true, updatedOrderIds.has(String(o.id || "")))).join("");
+      } catch (err) {
+        if (!isSilent) activeContainer.innerHTML = `<p class="text-xs text-red-300">No se pudieron cargar tus solicitudes.</p>`;
+      } finally {
+        isRefreshingClientOrders = false;
+      }
+    }
+
+    function openMapPicker(inputId, labelText) {
+      mapTargetInputId = inputId;
+      const modal = document.getElementById("mapPickerModal");
+      const title = document.getElementById("mapPickerTitle");
+      const placeEl = document.getElementById("mapSelectedPlace");
+      const coordsLabel = document.getElementById("mapSelectedCoords");
+      const inputEl = document.getElementById(inputId);
+
+      if (title) title.textContent = "Seleccionar " + (labelText || "ubicación");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      const currentText = inputEl ? inputEl.value.trim() : "";
+      if (currentText) {
+        pickedPlaceName = currentText;
+        if (placeEl) placeEl.textContent = currentText;
+      } else {
+        pickedPlaceName = "";
+        if (placeEl) placeEl.textContent = "Buscando lugar...";
+      }
+
+      if (currentText.includes(",")) {
+        const parts = currentText.split(",").map(v => parseFloat(v.trim()));
+        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          pickedLatLng = { lat: parts[0], lng: parts[1] };
+        }
+      }
+
+      setTimeout(() => {
+        if (!mapPickerInstance) {
+          mapPickerInstance = L.map("mapPickerCanvas").setView([pickedLatLng.lat, pickedLatLng.lng], 13);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(mapPickerInstance);
+          mapPickerMarker = L.marker([pickedLatLng.lat, pickedLatLng.lng], { draggable: true }).addTo(mapPickerInstance);
+          mapPickerMarker.on("dragend", () => {
+            const pos = mapPickerMarker.getLatLng();
+            setPickedCoords(pos.lat, pos.lng, false, true);
+          });
+          mapPickerInstance.on("click", (e) => {
+            setPickedCoords(e.latlng.lat, e.latlng.lng, true, true);
+          });
+        } else {
+          mapPickerInstance.invalidateSize();
+          setPickedCoords(pickedLatLng.lat, pickedLatLng.lng, true, !currentText);
+        }
+        if (coordsLabel) coordsLabel.textContent = `Ref: ${pickedLatLng.lat.toFixed(5)}, ${pickedLatLng.lng.toFixed(5)}`;
+      }, 120);
+    }
+
+    function setPickedCoords(lat, lng, moveMarker, shouldReverse = true) {
+      pickedLatLng = { lat, lng };
+      if (moveMarker && mapPickerMarker) mapPickerMarker.setLatLng([lat, lng]);
+      if (mapPickerInstance && moveMarker) mapPickerInstance.panTo([lat, lng]);
+      const coordsLabel = document.getElementById("mapSelectedCoords");
+      if (coordsLabel) coordsLabel.textContent = `Ref: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      if (shouldReverse) {
+        const placeEl = document.getElementById("mapSelectedPlace");
+        if (placeEl) placeEl.textContent = "Obteniendo nombre del lugar...";
+        clearTimeout(reverseGeocodeTimer);
+        const reqId = ++lastReverseRequestId;
+        reverseGeocodeTimer = setTimeout(() => { reverseGeocodePlace(lat, lng, reqId); }, 250);
+      }
+    }
+
+    function useCurrentGpsInPicker() {
+      if (!navigator.geolocation) {
+        showPortalNotice("Tu navegador no soporta geolocalización.", "warn");
+        return;
+      }
+      const placeEl = document.getElementById("mapSelectedPlace");
+      if (placeEl) placeEl.textContent = "Obteniendo tu ubicación GPS...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (mapPickerInstance) mapPickerInstance.setView([pos.coords.latitude, pos.coords.longitude], 16);
+          setPickedCoords(pos.coords.latitude, pos.coords.longitude, true, true);
+        },
+        () => showPortalNotice("No se pudo obtener tu ubicación GPS. Revisa los permisos del navegador.", "warn")
+      );
+    }
+
+    async function confirmMapLocation() {
+      const inputEl = document.getElementById(mapTargetInputId);
+      let finalText = pickedPlaceName;
+      if (!finalText) {
+        const reqId = ++lastReverseRequestId;
+        finalText = await reverseGeocodePlace(pickedLatLng.lat, pickedLatLng.lng, reqId);
+      }
+      if (inputEl && finalText) {
+        inputEl.value = finalText;
+        invalidateQuoteIfRouteChanged();
+        inputEl.dispatchEvent(new Event("change"));
+      }
+      closeMapPicker();
+    }
+
+    function closeMapPicker() {
+      const modal = document.getElementById("mapPickerModal");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyThemeMode(getInitialThemeMode());
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const client = JSON.parse(saved);
+          if (client && client.name && client.phone) showOrderPortal(client);
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+      ensurePagoMovilUI();
+      renderRecentPlacesBar();
+      fetchLatestExchangeRate();
+      handleServiceTypeChange();
+      handlePaymentChange();
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#cOrigin") && !e.target.closest("#originSuggestions")) hideSuggestions("originSuggestions");
+        if (!e.target.closest("#cDestination") && !e.target.closest("#destinationSuggestions")) hideSuggestions("destinationSuggestions");
+      });
+
+      document.getElementById("registerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnRegister");
+        btn.disabled = true;
+        btn.textContent = "Registrando...";
+        document.getElementById("authError").classList.add("hidden");
+
+        const payload = {
+          action: "registerClient",
+          client: {
+            name: document.getElementById("regName").value.trim(),
+            idDocument: document.getElementById("regIdDoc").value.trim().toUpperCase(),
+            phone: document.getElementById("regPhone").value.trim(),
+            username: document.getElementById("regUser").value.trim(),
+            password: document.getElementById("regPass").value.trim(),
+            acceptedTerms: document.getElementById("regTerms").checked
+          }
+        };
+
+        try {
+          const res = await fetch(CLOUD_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.status === "success") {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.client));
+            showOrderPortal(data.client);
+            e.target.reset();
+          } else {
+            showAuthError(data.message || "No se pudo completar el registro.");
+          }
+        } catch (err) {
+          showAuthError("Error de conexión: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Crear perfil y entrar";
+        }
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnLogin");
+        btn.disabled = true;
+        btn.textContent = "Verificando...";
+        document.getElementById("authError").classList.add("hidden");
+
+        const payload = {
+          action: "loginClient",
+          credentials: {
+            username: document.getElementById("loginUser").value.trim(),
+            password: document.getElementById("loginPass").value.trim()
+          }
+        };
+
+        try {
+          const res = await fetch(CLOUD_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.status === "success") {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.client));
+            showOrderPortal(data.client);
+            e.target.reset();
+          } else {
+            showAuthError(data.message || "Credenciales inválidas.");
+          }
+        } catch (err) {
+          showAuthError("Error de conexión: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Entrar a Barry Rides";
+        }
+      });
+
+      document.getElementById("clientOrderForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnSubmitOrder");
+        const box = document.getElementById("orderConfirmation");
+        box.classList.add("hidden");
+
+        const serviceType = document.getElementById("cType").value;
+        const originVal = document.getElementById("cOrigin").value.trim();
+        const destVal = document.getElementById("cDestination").value.trim();
+        const paymentType = document.getElementById("cPayment").value;
+        const pmRefInput = document.getElementById("pmRefInput");
+        const pmRefVal = pmRefInput ? pmRefInput.value.trim() : "";
+        const mainRefVal = document.getElementById("cReference").value.trim();
+        const chosenRef = pmRefVal || mainRefVal;
+
+        if (paymentType === "Pago Móvil") {
+          const routeChanged = !currentQuote.quotedOrigin || !currentQuote.quotedDestination || originVal !== currentQuote.quotedOrigin || destVal !== currentQuote.quotedDestination || Number(currentQuote.netAmount) <= 0;
+          if (routeChanged) {
+            resetQuoteState("Cambiaste la dirección o falta cotizar. Cotiza nuevamente antes de enviar.");
+            setPagoMovilStep("cotizar");
+            showPortalNotice("Cambiaste el origen o destino después de cotizar (o aún no has cotizado). Cotiza el viaje nuevamente.", "warn");
+            const cotizarBtn = document.getElementById("btnCotizarViaje");
+            if (cotizarBtn) cotizarBtn.focus();
+            return;
+          }
+          if (!chosenRef) {
+            setPagoMovilStep("pagar");
+            showPortalNotice("Realiza el Pago Móvil con los datos indicados e ingresa el número de referencia antes de enviar.", "warn");
+            if (pmRefInput) pmRefInput.focus();
+            return;
+          }
+          if (!isValidPaymentReference(chosenRef)) {
+            setPagoMovilStep("pagar");
+            showPortalNotice("Ingresa una referencia válida de al menos 4 caracteres sin espacios extra.", "warn");
+            if (pmRefInput) pmRefInput.focus();
+            return;
+          }
+        }
+
+        const paymentReference = paymentType === "Pago Móvil" ? chosenRef : "N/A";
+        const netAmountToSend = paymentType === "Pago Móvil" ? (Number(currentQuote.netAmount) || 0) : 0;
+
+        btn.disabled = true;
+        btn.textContent = "Enviando...";
+        setOrderSubmissionLock(true);
+
+        let recName = "", recPhone = "", senInfo = "", parContent = "", extraSummary = "";
+        if (serviceType === "Delivery") {
+          recName = document.getElementById("delReceiverName").value.trim();
+          recPhone = document.getElementById("delReceiverPhone").value.trim();
+          extraSummary = ` | Recibe: ${recName} (${recPhone})`;
+        } else if (serviceType === "Encomiendas") {
+          const senName = document.getElementById("parSenderName").value.trim();
+          const senPhone = document.getElementById("parSenderPhone").value.trim();
+          const itemDesc = document.getElementById("parItemDesc").value.trim();
+          recName = document.getElementById("parReceiverName").value.trim();
+          recPhone = document.getElementById("parReceiverPhone").value.trim();
+          senInfo = `${senName} (${senPhone})`;
+          parContent = `${itemDesc} | Declara legalidad VE`;
+          extraSummary = ` | Entrega: ${senInfo} | Envía: ${itemDesc} | Recibe: ${recName} (${recPhone}) | Declara legalidad VE`;
+        }
+
+        const idDocVal = document.getElementById("cIdDoc").value.trim();
+        const orderId = "BR-" + Date.now().toString().slice(-6);
+
+        const order = {
+          id: orderId,
+          createdAt: new Date().toISOString(),
+          clientName: document.getElementById("cName").value.trim(),
+          clientPhone: document.getElementById("cPhone").value.trim(),
+          serviceType: serviceType,
+          origin: originVal,
+          destination: destVal,
+          netAmount: netAmountToSend,
+          paymentType: paymentType,
+          paymentReference: paymentReference,
+          status: "Disponible",
+          driverName: "",
+          driverPhone: "",
+          idDocument: idDocVal,
+          recipientName: recName,
+          recipientPhone: recPhone,
+          senderInfo: senInfo,
+          parcelContent: parContent,
+          notes: `ID/RIF: ${idDocVal} | Pago: ${paymentType} | Ref: ${paymentReference}${extraSummary}`
+        };
+
+        try {
+          await fetch(CLOUD_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "addOrder", order: order })
+          });
+
+          saveRecentPlace(originVal);
+          saveRecentPlace(destVal);
+
+          document.getElementById("cOrigin").value = "";
+          document.getElementById("cDestination").value = "";
+          document.getElementById("cPayment").value = "Corporativo";
+          resetQuoteState("");
+          handleServiceTypeChange();
+          handlePaymentChange();
+
+          closeOrderWizard();
+          currentWizardStep = 1;
+          box.innerHTML = `<strong>¡Solicitud enviada!</strong> Código <strong>${orderId}</strong>. Ya está registrada con tu referencia y en cola de asignación.`;
+          box.classList.remove("hidden");
+          refreshClientOrders(false);
+        } catch (err) {
+          showPortalNotice("No se pudo enviar la solicitud: " + err.message, "error");
+        } finally {
+          setOrderSubmissionLock(false);
+          btn.disabled = false;
+          btn.textContent = "Confirmar Solicitud";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
